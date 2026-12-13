@@ -271,18 +271,17 @@ body.finale-mode #openStudioBtn {
 
 /* ACT I: ENVELOPE GATE */
 #gateStage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 76px 18px 32px;
+  display: block;
+  padding: 76px 16px 32px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .envelope-wrapper {
   position: relative;
   width: min(560px, 100%);
-  margin: auto 0;
+  margin: 0 auto;
   perspective: 1200px;
 }
 
@@ -572,11 +571,16 @@ body.finale-mode #openStudioBtn {
 .cinema-world {
   position: absolute;
   inset: 0;
+}
+
+.celestial-layer,
+.horizon-layer {
   transform: scale(1);
   transition: transform 12s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body.cinema-zoom .cinema-world {
+body.cinema-zoom .celestial-layer,
+body.cinema-zoom .horizon-layer {
   transform: scale(1.06);
 }
 
@@ -1030,24 +1034,25 @@ body.finale-mode .winter-moon {
 
 /* Scene 4: Finale Personalized Card */
 .scene-finale {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
+  inset: 0;
+  display: block;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: rgba(234, 185, 92, 0.4) transparent;
-  padding: 54px 16px 14px;
+  scrollbar-color: rgba(234, 185, 92, 0.45) transparent;
+  padding: calc(var(--cinema-bar-height) + 54px) 16px calc(var(--cinema-bar-height) + 64px);
+  transform: none !important;
 }
 
 .finale-card {
   position: relative;
   width: min(670px, 100%);
-  margin: auto 0;
-  padding: clamp(14px, 2.2vw, 24px) clamp(18px, 3.8vw, 38px);
+  margin: 0 auto;
+  padding: clamp(16px, 2.4vw, 26px) clamp(18px, 3.8vw, 38px);
   border-radius: 24px;
   text-align: center;
-  background: linear-gradient(160deg, rgba(14, 28, 41, 0.88) 0%, rgba(7, 15, 24, 0.94) 100%);
+  background: linear-gradient(160deg, rgba(14, 28, 41, 0.9) 0%, rgba(7, 15, 24, 0.95) 100%);
   border: 1px solid rgba(234, 185, 92, 0.42);
   box-shadow:
     0 30px 90px rgba(0, 0, 0, 0.72),
@@ -1242,7 +1247,13 @@ body.finale-mode .winter-moon {
   justify-content: space-between;
   gap: 16px;
   padding: 0 clamp(16px, 4vw, 40px);
+  pointer-events: none;
   transition: bottom 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+}
+
+.chapter-pills,
+.skip-btn {
+  pointer-events: auto;
 }
 
 .chapter-pills {
@@ -2010,9 +2021,8 @@ body.finale-mode .skip-btn {
   }
 }
 
-/* Sweeping Gold Foil Sheen on Keepsake Cards */
-.keepsake-card::after,
-.finale-card::after {
+/* Sweeping Gold Foil Sheen on Keepsake Envelope */
+.keepsake-card::after {
   content: '';
   position: absolute;
   inset: -40% -80%;
@@ -2027,10 +2037,6 @@ body.finale-mode .skip-btn {
   transform: translateX(-55%);
   animation: foilSweep 8.5s ease-in-out infinite;
   pointer-events: none;
-}
-
-.finale-card {
-  overflow: hidden;
 }
 
 @keyframes foilSweep {

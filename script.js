@@ -354,6 +354,10 @@
     }
 
     startFallbackMelody() {
+      this.clearUnlockListeners();
+      if (audioLabel && !state.muted) {
+        audioLabel.textContent = 'Sound On';
+      }
       if (!this.ensureContext() || this.isPlaying) return;
       this.isPlaying = true;
       this.scheduleNextNote();
@@ -1416,6 +1420,7 @@
     } else if (chapterNumber === 4) {
       document.body.classList.remove('cinema-mode');
       document.body.classList.add('finale-mode');
+      if (scenes[4]) scenes[4].scrollTop = 0;
       timelineFill.style.width = '100%';
       spawnBurst(state.width * 0.5, state.height * 0.38, 86, 0.72);
       for (let i = 0; i < 4; i++) {
@@ -1429,6 +1434,7 @@
 
   function startAnimaticSequence() {
     clearAllTimers();
+    disableSantaRoamer();
     applyNamesToDOM();
 
     gateStage.classList.remove('stage-active');
@@ -1549,22 +1555,27 @@
       if (current) wrappedLines.push(current);
     });
 
-    const visibleLines = wrappedLines.slice(0, 6);
-    const startY = Math.max(318, 415 - (visibleLines.length * 44) / 2);
+    const visibleLines = wrappedLines.slice(0, 8);
+    const lineStep = visibleLines.length > 6 ? 37 : 44;
+    if (visibleLines.length > 6) {
+      ctx.font = 'italic 25px "Cormorant Garamond", Georgia, serif';
+    }
+    const startY = Math.max(298, 425 - (visibleLines.length * lineStep) / 2);
     visibleLines.forEach((line, idx) => {
-      ctx.fillText(line, 600, startY + idx * 44);
+      ctx.fillText(line, 600, startY + idx * lineStep);
     });
 
     ctx.fillStyle = 'rgba(250, 245, 235, 0.62)';
     ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('WITH WARMEST CHRISTMAS WISHES FROM', 600, 605);
+    ctx.fillText('WITH WARMEST CHRISTMAS WISHES FROM', 600, 620);
 
     ctx.fillStyle = '#f5cb73';
     ctx.font = 'italic 64px "Great Vibes", Georgia, cursive';
-    ctx.fillText(sender, 600, 678);
+    ctx.fillText(sender, 600, 690);
 
+    const safeFileName = (receiver || 'Friend').replace(/[^a-z0-9]/gi, '_') || 'Friend';
     const link = document.createElement('a');
-    link.download = `Christmas-Wish-for-${receiver.replace(/[^a-z0-9]/gi, '_')}.png`;
+    link.download = `Christmas-Wish-for-${safeFileName}.png`;
     link.href = canvas.toDataURL('image/png');
     document.body.appendChild(link);
     link.click();
@@ -2053,6 +2064,10 @@
 
   // Catch falling parachute gifts or tap sky for fireworks + gift drop
   window.addEventListener('click', (e) => {
+    if (e.target.closest('button, a, input, textarea, .finale-card, .studio-panel, .hud-bar, .cinema-controls')) {
+      return;
+    }
+
     for (let i = 0; i < fallingGifts.length; i++) {
       const g = fallingGifts[i];
       const dx = e.clientX - g.x;
@@ -2066,10 +2081,7 @@
       }
     }
 
-    if (
-      state.currentChapter === 4 &&
-      !e.target.closest('button, a, input, textarea, .finale-card, .studio-panel, .hud-bar, .cinema-controls')
-    ) {
+    if (state.currentChapter === 4) {
       spawnParachuteGift(
         santaRoamer.active ? santaRoamer.x : e.clientX,
         santaRoamer.active ? santaRoamer.y + 18 : Math.min(e.clientY, state.height * 0.35)
@@ -2132,6 +2144,7 @@
     leaveReplyForm.classList.toggle('hidden');
     if (!leaveReplyForm.classList.contains('hidden')) {
       replyMessageInput.focus();
+      leaveReplyForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   });
 
@@ -2366,9 +2379,9 @@
         delBtn.type = 'button';
         delBtn.className = 'mini-btn';
         delBtn.textContent = 'Delete';
-        delBtn.addEventListener('click', () => {
+        delBtn.addEventListener('click', async () => {
           const updated = getDefaultWishes().filter((_, i) => i !== idx);
-          saveDefaultWishes(updated);
+          await saveDefaultWishes(updated);
           renderDefaultWishesTab();
         });
         actions.appendChild(delBtn);
