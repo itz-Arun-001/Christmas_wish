@@ -1,0 +1,2251 @@
+(() => {
+  'use strict';
+
+  // DOM References
+  const skyCanvas = document.getElementById('skyCanvas');
+  const fxCanvas = document.getElementById('fxCanvas');
+  const skyCtx = skyCanvas.getContext('2d');
+  const fxCtx = fxCanvas.getContext('2d');
+
+  const HOST_CONFIG = window.CHRISTMAS_WISH_CONFIG || {};
+  const FALLBACK_DEFAULT_WISHES = [
+    'May this winter season wrap your world in quiet wonder, golden light, and moments that stay warm in memory forever. May every door ahead open to joy, every evening feel like home, and every wish you whisper to the stars find its way back to you.',
+    'Wishing you cozy December nights, laughter around warm lights, and a bright New Year overflowing with peace and happiness.',
+  ];
+  const CONFIG_DEFAULTS =
+    Array.isArray(HOST_CONFIG.defaultWishes) && HOST_CONFIG.defaultWishes.length
+      ? HOST_CONFIG.defaultWishes
+      : HOST_CONFIG.defaultMessage
+        ? [HOST_CONFIG.defaultMessage]
+        : FALLBACK_DEFAULT_WISHES;
+  const DEFAULT_MESSAGE = CONFIG_DEFAULTS[0];
+
+  const gateStage = document.getElementById('gateStage');
+  const cinemaStage = document.getElementById('cinemaStage');
+  const envelopeTiltCard = document.getElementById('envelopeTiltCard');
+  const keepsakeEnvelope = document.getElementById('keepsakeEnvelope');
+  const wishGateForm = document.getElementById('wishGateForm');
+  const senderInput = document.getElementById('senderInput');
+  const receiverInput = document.getElementById('receiverInput');
+  const passcodeGroup = document.getElementById('passcodeGroup');
+  const passcodeInput = document.getElementById('passcodeInput');
+  const lockStatusBadge = document.getElementById('lockStatusBadge');
+  const gateTitle = document.getElementById('gateTitle');
+  const gateSubtitle = document.getElementById('gateSubtitle');
+  const gateHint = document.getElementById('gateHint');
+  const formError = document.getElementById('formError');
+
+  const openStudioBtn = document.getElementById('openStudioBtn');
+  const inlineStudioBtn = document.getElementById('inlineStudioBtn');
+  const studioModal = document.getElementById('studioModal');
+  const studioBackdrop = document.getElementById('studioBackdrop');
+  const closeStudioBtn = document.getElementById('closeStudioBtn');
+  const studioPinGate = document.getElementById('studioPinGate');
+  const studioPinInput = document.getElementById('studioPinInput');
+  const unlockStudioBtn = document.getElementById('unlockStudioBtn');
+  const studioPinError = document.getElementById('studioPinError');
+  const studioBody = document.getElementById('studioBody');
+
+  const studioTabs = Array.from(document.querySelectorAll('.studio-tab'));
+  const tabPanels = {
+    friends: document.getElementById('tabFriends'),
+    defaults: document.getElementById('tabDefaults'),
+    analytics: document.getElementById('tabAnalytics'),
+  };
+  const unreadBadge = document.getElementById('unreadBadge');
+
+  const studioForm = document.getElementById('studioForm');
+  const studioSender = document.getElementById('studioSender');
+  const studioReceiver = document.getElementById('studioReceiver');
+  const friendWishesContainer = document.getElementById('friendWishesContainer');
+  const addFriendWishBtn = document.getElementById('addFriendWishBtn');
+  const studioPasscode = document.getElementById('studioPasscode');
+  const studioHint = document.getElementById('studioHint');
+  const studioIncludeDefaults = document.getElementById('studioIncludeDefaults');
+  const studioLockToggle = document.getElementById('studioLockToggle');
+  const studioError = document.getElementById('studioError');
+  const exportConfigBtn = document.getElementById('exportConfigBtn');
+  const generatedBox = document.getElementById('generatedBox');
+  const generatedLinkInput = document.getElementById('generatedLinkInput');
+  const copyGeneratedBtn = document.getElementById('copyGeneratedBtn');
+  const previewGeneratedBtn = document.getElementById('previewGeneratedBtn');
+  const generatedNote = document.getElementById('generatedNote');
+  const savedLinksSection = document.getElementById('savedLinksSection');
+  const savedLinksList = document.getElementById('savedLinksList');
+  const clearSavedLinksBtn = document.getElementById('clearSavedLinksBtn');
+
+  const newDefaultWishInput = document.getElementById('newDefaultWishInput');
+  const addDefaultWishBtn = document.getElementById('addDefaultWishBtn');
+  const defaultWishesList = document.getElementById('defaultWishesList');
+
+  const syncStatusText = document.getElementById('syncStatusText');
+  const refreshAnalyticsBtn = document.getElementById('refreshAnalyticsBtn');
+  const statTotalVisits = document.getElementById('statTotalVisits');
+  const statUniqueReceivers = document.getElementById('statUniqueReceivers');
+  const statRepliesCount = document.getElementById('statRepliesCount');
+  const visitorsList = document.getElementById('visitorsList');
+  const repliesList = document.getElementById('repliesList');
+  const clearVisitsBtn = document.getElementById('clearVisitsBtn');
+  const clearRepliesBtn = document.getElementById('clearRepliesBtn');
+
+  const audioToggleBtn = document.getElementById('audioToggleBtn');
+  const audioLabel = audioToggleBtn.querySelector('.hud-btn-label');
+
+  const northStar = document.getElementById('northStar');
+  const sleighTrack = document.getElementById('sleighTrack');
+  const animatedGiftBox = document.getElementById('animatedGiftBox');
+  const timelineFill = document.getElementById('timelineFill');
+  const skipCinemaBtn = document.getElementById('skipCinemaBtn');
+  const chapterPills = Array.from(document.querySelectorAll('.chapter-pill'));
+
+  const scenes = {
+    1: document.getElementById('scenePrologue'),
+    2: document.getElementById('sceneTree'),
+    3: document.getElementById('sceneGift'),
+    4: document.getElementById('sceneFinale'),
+  };
+
+  const wishTypeBadge = document.getElementById('wishTypeBadge');
+  const finaleMessage = document.getElementById('finaleMessage');
+  const wishCarouselNav = document.getElementById('wishCarouselNav');
+  const prevWishBtn = document.getElementById('prevWishBtn');
+  const nextWishBtn = document.getElementById('nextWishBtn');
+  const wishCounter = document.getElementById('wishCounter');
+  const wishDots = document.getElementById('wishDots');
+
+  const lanternBtn = document.getElementById('lanternBtn');
+  const leaveReplyToggleBtn = document.getElementById('leaveReplyToggleBtn');
+  const leaveReplyForm = document.getElementById('leaveReplyForm');
+  const replyMessageInput = document.getElementById('replyMessageInput');
+  const cancelReplyBtn = document.getElementById('cancelReplyBtn');
+  const downloadCardBtn = document.getElementById('downloadCardBtn');
+  const shareLinkBtn = document.getElementById('shareLinkBtn');
+  const replayBtn = document.getElementById('replayBtn');
+  const resetNamesBtn = document.getElementById('resetNamesBtn');
+  const wishToast = document.getElementById('wishToast');
+
+  // Application State
+  const state = {
+    sender: '',
+    receiver: '',
+    message: DEFAULT_MESSAGE,
+    wishList: [{ type: 'default', text: DEFAULT_MESSAGE }],
+    wishIndex: 0,
+    accessTier: 'Default Only',
+    activeEnvelope: null,
+    serverMode: false,
+    dbConnected: false,
+    serverConfig: null,
+    studioPinSession: '',
+    studioUnlocked: false,
+    muted: false,
+    timers: [],
+    progressInterval: null,
+    currentChapter: 0,
+    width: window.innerWidth,
+    height: window.innerHeight,
+    dpr: Math.min(window.devicePixelRatio || 1, 2),
+  };
+
+  const WISH_PRESETS = {
+    warm: DEFAULT_MESSAGE,
+    friend:
+      'Thank you for being one of the brightest parts of my life. May this Christmas fill your days with laughter, cozy nights, and unforgettable adventures ahead!',
+    family:
+      'No matter the distance, you are always close to my heart. Wishing you a Christmas overflowing with warmth, peace, good health, and moments we will treasure forever.',
+    short:
+      'Merry Christmas! Wishing you golden moments, quiet peace, and a magical new year ahead.',
+  };
+
+  const BLESSINGS = [
+    'May peace light every winter evening.',
+    'May quiet magic find you in unexpected places.',
+    'Wishing you warmth, laughter, and bright mornings.',
+    'May every dream you carry bloom this coming year.',
+    'Sending starlight, comfort, and endless cheer.',
+  ];
+
+  // =========================================================================
+  // 1. PROCEDURAL WEB AUDIO MUSIC BOX & CHIMES
+  // =========================================================================
+  class WinterAudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.loopTimer = null;
+      this.isPlaying = false;
+      this.stepIndex = 0;
+
+      // Gentle celesta arrangement (Silent Night motif + warm winter chords)
+      this.melody = [
+        { f: 392.0, d: 0.9, bass: 196.0 },   // G4
+        { f: 440.0, d: 0.45 },               // A4
+        { f: 392.0, d: 0.7 },                // G4
+        { f: 329.63, d: 1.4, bass: 130.81 }, // E4
+        { f: 392.0, d: 0.9, bass: 196.0 },   // G4
+        { f: 440.0, d: 0.45 },               // A4
+        { f: 392.0, d: 0.7 },                // G4
+        { f: 329.63, d: 1.4, bass: 130.81 }, // E4
+        { f: 587.33, d: 1.1, bass: 146.83 }, // D5
+        { f: 587.33, d: 0.6 },               // D5
+        { f: 493.88, d: 1.4, bass: 196.0 },  // B4
+        { f: 523.25, d: 1.1, bass: 130.81 }, // C5
+        { f: 523.25, d: 0.6 },               // C5
+        { f: 392.0, d: 1.4, bass: 196.0 },   // G4
+        { f: 440.0, d: 1.0, bass: 174.61 },  // A4
+        { f: 440.0, d: 0.6 },                // A4
+        { f: 523.25, d: 0.85 },              // C5
+        { f: 493.88, d: 0.5 },               // B4
+        { f: 440.0, d: 0.75 },               // A4
+        { f: 392.0, d: 0.9, bass: 130.81 },  // G4
+        { f: 440.0, d: 0.45 },               // A4
+        { f: 392.0, d: 0.7 },                // G4
+        { f: 329.63, d: 1.6, bass: 130.81 }, // E4
+      ];
+    }
+
+    ensureContext() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return false;
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = state.muted ? 0 : 0.34;
+        this.masterGain.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return true;
+    }
+
+    setMuted(muted) {
+      if (!this.masterGain || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.linearRampToValueAtTime(muted ? 0 : 0.34, now + 0.18);
+    }
+
+    playBell(freq, duration = 1.4, volume = 0.22, delayOffset = 0) {
+      if (!this.ensureContext() || state.muted) return;
+      const now = this.ctx.currentTime + delayOffset;
+
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+
+      // Gentle harmonic overtone for music-box sparkle
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      const overtoneGain = this.ctx.createGain();
+      overtoneGain.gain.setValueAtTime(0.14, now);
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(volume, now + 0.025);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc1.connect(env);
+      osc2.connect(overtoneGain);
+      overtoneGain.connect(env);
+      env.connect(this.masterGain);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration + 0.05);
+      osc2.stop(now + duration + 0.05);
+    }
+
+    playSparkleSweep() {
+      if (!this.ensureContext() || state.muted) return;
+      const chord = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51];
+      chord.forEach((freq, idx) => {
+        this.playBell(freq, 1.5, 0.14, idx * 0.075);
+      });
+    }
+
+    startMusic() {
+      if (!this.ensureContext() || this.isPlaying) return;
+      this.isPlaying = true;
+      this.scheduleNextNote();
+    }
+
+    scheduleNextNote() {
+      if (!this.isPlaying) return;
+      const note = this.melody[this.stepIndex % this.melody.length];
+      if (!state.muted) {
+        this.playBell(note.f, note.d * 1.65, 0.2);
+        if (note.bass) {
+          this.playBell(note.bass, 2.2, 0.11);
+        }
+      }
+      this.stepIndex += 1;
+      this.loopTimer = window.setTimeout(() => this.scheduleNextNote(), note.d * 820);
+    }
+  }
+
+  const audio = new WinterAudioEngine();
+
+  // =========================================================================
+  // 2. DUAL CANVAS SYSTEM (STARFIELD + SNOW + PARTICLE BURSTS + LANTERNS)
+  // =========================================================================
+  const stars = [];
+  const snowflakes = [];
+  const shootingStars = [];
+  const particles = [];
+  const lanterns = [];
+
+  function resizeCanvases() {
+    state.width = window.innerWidth;
+    state.height = window.innerHeight;
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    [skyCanvas, fxCanvas].forEach((canvas) => {
+      canvas.width = Math.floor(state.width * state.dpr);
+      canvas.height = Math.floor(state.height * state.dpr);
+      canvas.style.width = `${state.width}px`;
+      canvas.style.height = `${state.height}px`;
+    });
+
+    skyCtx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    fxCtx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+  }
+
+  function seedAtmosphere() {
+    stars.length = 0;
+    snowflakes.length = 0;
+
+    const starCount = Math.min(130, Math.floor((state.width * state.height) / 11000));
+    for (let i = 0; i < starCount; i++) {
+      stars.push({
+        x: Math.random() * state.width,
+        y: Math.random() * state.height * 0.78,
+        r: Math.random() * 1.6 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.02 + 0.008,
+        warm: Math.random() > 0.72,
+      });
+    }
+
+    const snowCount = Math.min(140, Math.floor((state.width * state.height) / 10500));
+    for (let i = 0; i < snowCount; i++) {
+      const depth = Math.random();
+      snowflakes.push({
+        x: Math.random() * state.width,
+        y: Math.random() * state.height,
+        r: 0.9 + depth * 2.6,
+        vy: 0.38 + depth * 1.15,
+        vx: (Math.random() - 0.5) * 0.35,
+        swayAmp: 0.3 + Math.random() * 0.7,
+        swayPhase: Math.random() * Math.PI * 2,
+        alpha: 0.24 + depth * 0.62,
+        goldTint: Math.random() > 0.88,
+      });
+    }
+  }
+
+  function spawnBurst(x, y, count = 48, goldRatio = 0.75) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1.4 + Math.random() * 5.2;
+      const isGold = Math.random() < goldRatio;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.2,
+        r: 1.4 + Math.random() * 2.8,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.014,
+        color: isGold ? '255, 224, 144' : '228, 72, 92',
+      });
+    }
+  }
+
+  function spawnLantern(customX) {
+    const x = typeof customX === 'number'
+      ? customX
+      : state.width * (0.2 + Math.random() * 0.6);
+    lanterns.push({
+      x,
+      y: state.height - 30,
+      vy: 0.85 + Math.random() * 0.7,
+      swayPhase: Math.random() * Math.PI * 2,
+      scale: 0.75 + Math.random() * 0.45,
+      alpha: 0.95,
+    });
+  }
+
+  let frameTick = 0;
+  function renderLoop() {
+    frameTick += 1;
+    const { width: w, height: h } = state;
+
+    // 1. Sky + Stars + Snow
+    skyCtx.clearRect(0, 0, w, h);
+
+    for (const s of stars) {
+      s.phase += s.speed;
+      const alpha = 0.35 + Math.sin(s.phase) * 0.45;
+      skyCtx.beginPath();
+      skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      skyCtx.fillStyle = s.warm
+        ? `rgba(255, 232, 168, ${Math.max(0.1, alpha)})`
+        : `rgba(232, 244, 255, ${Math.max(0.1, alpha)})`;
+      skyCtx.fill();
+    }
+
+    // Occasional shooting star
+    if (Math.random() < 0.004 && shootingStars.length < 2) {
+      shootingStars.push({
+        x: Math.random() * w * 0.65,
+        y: Math.random() * h * 0.3,
+        vx: 7 + Math.random() * 4,
+        vy: 2.5 + Math.random() * 2,
+        life: 1,
+      });
+    }
+
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const st = shootingStars[i];
+      st.x += st.vx;
+      st.y += st.vy;
+      st.life -= 0.022;
+      if (st.life <= 0) {
+        shootingStars.splice(i, 1);
+        continue;
+      }
+      const grad = skyCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
+      grad.addColorStop(0, `rgba(255, 243, 198, ${st.life})`);
+      grad.addColorStop(1, 'rgba(255, 243, 198, 0)');
+      skyCtx.strokeStyle = grad;
+      skyCtx.lineWidth = 1.8;
+      skyCtx.beginPath();
+      skyCtx.moveTo(st.x, st.y);
+      skyCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
+      skyCtx.stroke();
+    }
+
+    for (const f of snowflakes) {
+      f.swayPhase += 0.015;
+      f.y += f.vy;
+      f.x += f.vx + Math.sin(f.swayPhase) * f.swayAmp;
+
+      if (f.y > h + 8) {
+        f.y = -8;
+        f.x = Math.random() * w;
+      }
+      if (f.x > w + 8) f.x = -8;
+      if (f.x < -8) f.x = w + 8;
+
+      skyCtx.beginPath();
+      skyCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      skyCtx.fillStyle = f.goldTint
+        ? `rgba(255, 226, 152, ${f.alpha * 0.78})`
+        : `rgba(244, 248, 255, ${f.alpha})`;
+      skyCtx.fill();
+    }
+
+    // 2. FX Canvas: Particle Bursts & Sky Lanterns
+    fxCtx.clearRect(0, 0, w, h);
+
+    for (let i = lanterns.length - 1; i >= 0; i--) {
+      const l = lanterns[i];
+      l.swayPhase += 0.025;
+      l.y -= l.vy;
+      l.x += Math.sin(l.swayPhase) * 0.55;
+      if (l.y < h * 0.16) {
+        l.alpha -= 0.012;
+      }
+      if (l.alpha <= 0 || l.y < -40) {
+        lanterns.splice(i, 1);
+        continue;
+      }
+
+      fxCtx.save();
+      fxCtx.translate(l.x, l.y);
+      fxCtx.scale(l.scale, l.scale);
+      fxCtx.globalAlpha = l.alpha;
+
+      const glow = fxCtx.createRadialGradient(0, 0, 2, 0, 0, 32);
+      glow.addColorStop(0, 'rgba(255, 224, 140, 0.85)');
+      glow.addColorStop(0.5, 'rgba(234, 155, 62, 0.25)');
+      glow.addColorStop(1, 'rgba(234, 155, 62, 0)');
+      fxCtx.fillStyle = glow;
+      fxCtx.beginPath();
+      fxCtx.arc(0, 0, 32, 0, Math.PI * 2);
+      fxCtx.fill();
+
+      // Lantern body
+      const bodyGrad = fxCtx.createLinearGradient(0, -14, 0, 14);
+      bodyGrad.addColorStop(0, '#c8343d');
+      bodyGrad.addColorStop(0.65, '#f49d46');
+      bodyGrad.addColorStop(1, '#fff1bd');
+      fxCtx.fillStyle = bodyGrad;
+      fxCtx.beginPath();
+      fxCtx.moveTo(-10, -13);
+      fxCtx.lineTo(10, -13);
+      fxCtx.lineTo(7, 13);
+      fxCtx.lineTo(-7, 13);
+      fxCtx.closePath();
+      fxCtx.fill();
+      fxCtx.restore();
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.045;
+      p.vx *= 0.985;
+      p.life -= p.decay;
+
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      fxCtx.fillStyle = `rgba(${p.color}, ${p.life})`;
+      fxCtx.fill();
+    }
+
+    requestAnimationFrame(renderLoop);
+  }
+
+  // =========================================================================
+  // 3. ENCRYPTION, HOST CONFIG LOCK & TEXT BINDING
+  // =========================================================================
+  function formatName(raw) {
+    return raw.trim().replace(/\s+/g, ' ');
+  }
+
+  function normalizeKeyPart(raw) {
+    return formatName(raw || '').toLowerCase();
+  }
+
+  function bytesToUrlB64(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function urlB64ToBytes(str) {
+    let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      out[i] = bin.charCodeAt(i);
+    }
+    return out;
+  }
+
+  function utf8Encode(str) {
+    return new TextEncoder().encode(str);
+  }
+
+  function utf8Decode(bytes) {
+    return new TextDecoder().decode(bytes);
+  }
+
+  function randomBytes(len) {
+    const out = new Uint8Array(len);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(out);
+    } else {
+      for (let i = 0; i < len; i++) out[i] = Math.floor(Math.random() * 256);
+    }
+    return out;
+  }
+
+  // Deterministic 64-bit mixing MAC + keystream for environments without crypto.subtle (e.g., file://)
+  function fnv64Pair(bytes, seedOffset = 0) {
+    let h1 = (0x811c9dc5 ^ seedOffset) >>> 0;
+    let h2 = (0x9e3779b9 ^ (seedOffset * 31)) >>> 0;
+    for (let i = 0; i < bytes.length; i++) {
+      h1 ^= bytes[i];
+      h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 ^= bytes[i] ^ (i & 0xff);
+      h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+    }
+    return [h1, h2];
+  }
+
+  function liteKeystream(secretBytes, saltBytes, length) {
+    const seedInput = new Uint8Array(secretBytes.length + saltBytes.length);
+    seedInput.set(secretBytes, 0);
+    seedInput.set(saltBytes, secretBytes.length);
+    let [s1, s2] = fnv64Pair(seedInput, 17);
+    const stream = new Uint8Array(length);
+    for (let i = 0; i < length; i++) {
+      s1 ^= s1 << 13;
+      s1 ^= s1 >>> 17;
+      s1 ^= s1 << 5;
+      s2 = (Math.imul(s2, 1664525) + 1013904223) >>> 0;
+      stream[i] = ((s1 ^ s2) >>> ((i % 4) * 8)) & 0xff;
+    }
+    return stream;
+  }
+
+  function buildSecretString(sender, receiver, passcode) {
+    return `${normalizeKeyPart(sender)}|${normalizeKeyPart(receiver)}|${(passcode || '').trim()}`;
+  }
+
+  async function deriveAesKey(secret, saltBytes) {
+    const baseKey = await window.crypto.subtle.importKey(
+      'raw',
+      utf8Encode(secret),
+      { name: 'PBKDF2' },
+      false,
+      ['deriveKey']
+    );
+    return window.crypto.subtle.deriveKey(
+      {
+        name: 'PBKDF2',
+        salt: saltBytes,
+        iterations: 100000,
+        hash: 'SHA-256',
+      },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptWishToken({ sender, receiver, wishes, message, passcode, hint, includeDefaults = true, locked = true }) {
+    const cleanHint = (hint || '').trim();
+    const cleanWishes = Array.isArray(wishes) && wishes.length
+      ? wishes.map((w) => w.trim()).filter(Boolean)
+      : [String(message || DEFAULT_MESSAGE).trim()];
+
+    if (!locked) {
+      const openEnv = {
+        v: 1,
+        m: 'open',
+        s: formatName(sender),
+        r: formatName(receiver),
+        wishes: cleanWishes,
+        inc: includeDefaults ? 1 : 0,
+        h: cleanHint,
+      };
+      return bytesToUrlB64(utf8Encode(JSON.stringify(openEnv)));
+    }
+
+    const secret = buildSecretString(sender, receiver, passcode);
+    const payloadBytes = utf8Encode(
+      JSON.stringify({
+        s: formatName(sender),
+        r: formatName(receiver),
+        wishes: cleanWishes,
+        inc: includeDefaults ? 1 : 0,
+      })
+    );
+    const salt = randomBytes(16);
+
+    if (window.crypto && window.crypto.subtle) {
+      const iv = randomBytes(12);
+      const key = await deriveAesKey(secret, salt);
+      const cipherBuf = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, payloadBytes);
+      const env = {
+        v: 1,
+        m: 'aes',
+        p: passcode && passcode.trim() ? 1 : 0,
+        h: cleanHint,
+        s: bytesToUrlB64(salt),
+        i: bytesToUrlB64(iv),
+        c: bytesToUrlB64(new Uint8Array(cipherBuf)),
+      };
+      return bytesToUrlB64(utf8Encode(JSON.stringify(env)));
+    }
+
+    // Fallback authenticated stream cipher for non-HTTPS/file:// environments
+    const secretBytes = utf8Encode(secret);
+    const stream = liteKeystream(secretBytes, salt, payloadBytes.length);
+    const cipher = new Uint8Array(payloadBytes.length);
+    for (let i = 0; i < payloadBytes.length; i++) {
+      cipher[i] = payloadBytes[i] ^ stream[i];
+    }
+    const macInput = new Uint8Array(secretBytes.length + salt.length + payloadBytes.length);
+    macInput.set(secretBytes, 0);
+    macInput.set(salt, secretBytes.length);
+    macInput.set(payloadBytes, secretBytes.length + salt.length);
+    const [mac1, mac2] = fnv64Pair(macInput, 99);
+    const env = {
+      v: 1,
+      m: 'lite',
+      p: passcode && passcode.trim() ? 1 : 0,
+      h: cleanHint,
+      s: bytesToUrlB64(salt),
+      t: `${mac1.toString(16)}-${mac2.toString(16)}`,
+      c: bytesToUrlB64(cipher),
+    };
+    return bytesToUrlB64(utf8Encode(JSON.stringify(env)));
+  }
+
+  function parseWishToken(token) {
+    if (!token) return null;
+    try {
+      const jsonStr = utf8Decode(urlB64ToBytes(token));
+      const obj = JSON.parse(jsonStr);
+      if (obj && obj.v === 1 && obj.m) return obj;
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  async function decryptWishEnvelope(env, sender, receiver, passcode) {
+    if (!env) return null;
+    if (env.m === 'open') {
+      const wishes = Array.isArray(env.wishes) && env.wishes.length
+        ? env.wishes
+        : [env.msg || DEFAULT_MESSAGE];
+      return {
+        sender: formatName(sender) || env.s,
+        receiver: formatName(receiver) || env.r,
+        wishes,
+        includeDefaults: env.inc !== 0,
+      };
+    }
+
+    const secret = buildSecretString(sender, receiver, passcode);
+    const salt = urlB64ToBytes(env.s);
+    const cipher = urlB64ToBytes(env.c);
+
+    try {
+      let plainBytes;
+      if (env.m === 'aes') {
+        if (!window.crypto || !window.crypto.subtle) return null;
+        const iv = urlB64ToBytes(env.i);
+        const key = await deriveAesKey(secret, salt);
+        const plainBuf = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+        plainBytes = new Uint8Array(plainBuf);
+      } else if (env.m === 'lite') {
+        const secretBytes = utf8Encode(secret);
+        const stream = liteKeystream(secretBytes, salt, cipher.length);
+        plainBytes = new Uint8Array(cipher.length);
+        for (let i = 0; i < cipher.length; i++) {
+          plainBytes[i] = cipher[i] ^ stream[i];
+        }
+        const macInput = new Uint8Array(secretBytes.length + salt.length + plainBytes.length);
+        macInput.set(secretBytes, 0);
+        macInput.set(salt, secretBytes.length);
+        macInput.set(plainBytes, secretBytes.length + salt.length);
+        const [mac1, mac2] = fnv64Pair(macInput, 99);
+        if (`${mac1.toString(16)}-${mac2.toString(16)}` !== env.t) {
+          return null;
+        }
+      } else {
+        return null;
+      }
+
+      const payload = JSON.parse(utf8Decode(plainBytes));
+      if (
+        normalizeKeyPart(payload.s) !== normalizeKeyPart(sender) ||
+        normalizeKeyPart(payload.r) !== normalizeKeyPart(receiver)
+      ) {
+        return null;
+      }
+      const wishes = Array.isArray(payload.wishes) && payload.wishes.length
+        ? payload.wishes
+        : [payload.msg || DEFAULT_MESSAGE];
+      return {
+        sender: payload.s,
+        receiver: payload.r,
+        wishes,
+        includeDefaults: payload.inc !== 0,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  // Storage helpers for Default Wishes, Added Friends, Visits & Replies
+  const STORAGE_DEFAULTS_KEY = 'christmas_wish_default_list_v1';
+  const STORAGE_FRIENDS_KEY = 'christmas_wish_friends_v1';
+  const STORAGE_VISITS_KEY = 'christmas_wish_visits_v1';
+  const STORAGE_REPLIES_KEY = 'christmas_wish_replies_v1';
+
+  function getDefaultWishes() {
+    if (state.serverMode && state.serverConfig && Array.isArray(state.serverConfig.defaultWishes) && state.serverConfig.defaultWishes.length) {
+      return state.serverConfig.defaultWishes.slice();
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_DEFAULTS_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch {
+      // ignore
+    }
+    return CONFIG_DEFAULTS.slice();
+  }
+
+  async function saveDefaultWishes(list) {
+    const clean = list.map((w) => w.trim()).filter(Boolean);
+    const finalDefaults = clean.length ? clean : CONFIG_DEFAULTS;
+    localStorage.setItem(STORAGE_DEFAULTS_KEY, JSON.stringify(finalDefaults));
+    if (state.serverConfig) {
+      state.serverConfig.defaultWishes = finalDefaults;
+    }
+    if (state.serverMode && state.studioPinSession) {
+      try {
+        await fetch('/api/admin/defaults', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-studio-pin': state.studioPinSession,
+          },
+          body: JSON.stringify({ defaultWishes: finalDefaults }),
+        });
+      } catch {
+        // Ignore transient network errors
+      }
+    }
+  }
+
+  function getConfiguredFriends() {
+    const fromConfig = Array.isArray(HOST_CONFIG.friends)
+      ? HOST_CONFIG.friends
+      : Array.isArray(HOST_CONFIG.lockedWishes)
+        ? HOST_CONFIG.lockedWishes
+        : [];
+    let fromLocal = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_FRIENDS_KEY) || '[]');
+      if (Array.isArray(parsed)) fromLocal = parsed;
+    } catch {
+      fromLocal = [];
+    }
+    // Local studio entries override matching sender+receiver from config
+    const map = new Map();
+    [...fromConfig, ...fromLocal].forEach((item) => {
+      if (!item || !item.sender || !item.receiver) return;
+      const key = `${normalizeKeyPart(item.sender)}|${normalizeKeyPart(item.receiver)}`;
+      map.set(key, item);
+    });
+    return Array.from(map.values());
+  }
+
+  function buildWishItems(personalWishes = [], includeDefaults = true) {
+    const items = [];
+    personalWishes.forEach((txt) => {
+      if (txt && txt.trim()) items.push({ type: 'personal', text: txt.trim() });
+    });
+    if (includeDefaults || items.length === 0) {
+      getDefaultWishes().forEach((txt) => {
+        if (txt && txt.trim()) items.push({ type: 'default', text: txt.trim() });
+      });
+    }
+    if (!items.length) {
+      items.push({ type: 'default', text: DEFAULT_MESSAGE });
+    }
+    return items;
+  }
+
+  function matchConfigWish(sender, receiver, passcode) {
+    const friends = getConfiguredFriends();
+    const nSender = normalizeKeyPart(sender);
+    const nReceiver = normalizeKeyPart(receiver);
+    const found = friends.find(
+      (item) => normalizeKeyPart(item.sender) === nSender && normalizeKeyPart(item.receiver) === nReceiver
+    );
+
+    if (!found) {
+      if (HOST_CONFIG.allowUnlistedDefaults === false || HOST_CONFIG.strictHostLock === true) {
+        return {
+          error:
+            'This private Christmas site is locked by the host. Only invited friends with matching names or a private wish link can open it.',
+        };
+      }
+      // Unlisted person: can ONLY view Default Wishes
+      return {
+        sender: formatName(sender),
+        receiver: formatName(receiver),
+        wishList: buildWishItems([], true),
+        accessTier: 'Default Only',
+      };
+    }
+
+    const expectedPin = (found.passcode || '').trim();
+    if (expectedPin && (passcode || '').trim() !== expectedPin) {
+      return { error: 'The secret passcode does not match this wish.' };
+    }
+
+    const personal = Array.isArray(found.wishes) && found.wishes.length
+      ? found.wishes
+      : found.message
+        ? [found.message]
+        : [];
+    const includeDefaults = found.includeDefaults !== false;
+
+    return {
+      sender: found.sender,
+      receiver: found.receiver,
+      wishList: buildWishItems(personal, includeDefaults),
+      accessTier: 'Personal Friend',
+    };
+  }
+
+  function renderCurrentWish() {
+    const list = state.wishList && state.wishList.length ? state.wishList : [{ type: 'default', text: DEFAULT_MESSAGE }];
+    if (state.wishIndex >= list.length) state.wishIndex = 0;
+    if (state.wishIndex < 0) state.wishIndex = list.length - 1;
+
+    const current = list[state.wishIndex];
+    state.message = current.text;
+    if (finaleMessage) {
+      finaleMessage.textContent = current.text;
+    }
+    if (wishTypeBadge) {
+      wishTypeBadge.textContent =
+        current.type === 'personal'
+          ? `✦ Personal Wish for ${state.receiver || 'You'} ✦`
+          : '❄ Default Winter Wish · 2026 ❄';
+    }
+
+    if (wishCarouselNav) {
+      const hasMultiple = list.length > 1;
+      wishCarouselNav.classList.toggle('hidden', !hasMultiple);
+      if (hasMultiple) {
+        wishCounter.textContent = `Wish ${state.wishIndex + 1} of ${list.length}`;
+        wishDots.innerHTML = '';
+        list.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = `wish-dot${idx === state.wishIndex ? ' active' : ''}`;
+          dot.setAttribute('aria-label', `View wish ${idx + 1}`);
+          dot.addEventListener('click', () => {
+            state.wishIndex = idx;
+            renderCurrentWish();
+          });
+          wishDots.appendChild(dot);
+        });
+      }
+    }
+  }
+
+  function applyNamesToDOM() {
+    document.querySelectorAll('.dynamic-sender').forEach((el) => {
+      el.textContent = state.sender;
+    });
+    document.querySelectorAll('.dynamic-receiver').forEach((el) => {
+      el.textContent = state.receiver;
+    });
+    renderCurrentWish();
+  }
+
+  function showToast(message) {
+    wishToast.textContent = message;
+    wishToast.classList.add('visible');
+    window.clearTimeout(showToast._timer);
+    showToast._timer = window.setTimeout(() => {
+      wishToast.classList.remove('visible');
+    }, 3400);
+  }
+
+  function clearAllTimers() {
+    state.timers.forEach((id) => window.clearTimeout(id));
+    state.timers = [];
+    if (state.progressInterval) {
+      window.clearInterval(state.progressInterval);
+      state.progressInterval = null;
+    }
+  }
+
+  function scheduleTimer(fn, delayMs) {
+    const id = window.setTimeout(fn, delayMs);
+    state.timers.push(id);
+    return id;
+  }
+
+  // =========================================================================
+  // 4. ANIMATIC CINEMA DIRECTOR
+  // =========================================================================
+  function activateChapter(chapterNumber) {
+    state.currentChapter = chapterNumber;
+    Object.entries(scenes).forEach(([num, el]) => {
+      el.classList.toggle('scene-visible', Number(num) === chapterNumber);
+    });
+    chapterPills.forEach((pill) => {
+      const ch = Number(pill.dataset.chapter);
+      pill.classList.toggle('active', ch <= chapterNumber);
+    });
+
+    if (chapterNumber === 1) {
+      northStar.classList.remove('star-active');
+      void northStar.offsetWidth;
+      northStar.classList.add('star-active');
+      timelineFill.style.width = '22%';
+    } else if (chapterNumber === 2) {
+      sleighTrack.classList.remove('fly');
+      void sleighTrack.offsetWidth;
+      sleighTrack.classList.add('fly');
+      timelineFill.style.width = '54%';
+    } else if (chapterNumber === 3) {
+      animatedGiftBox.classList.remove('unwrap');
+      void animatedGiftBox.offsetWidth;
+      animatedGiftBox.classList.add('unwrap');
+      timelineFill.style.width = '82%';
+      scheduleTimer(() => {
+        audio.playSparkleSweep();
+        spawnBurst(state.width / 2, state.height / 2 - 20, 72, 0.8);
+      }, 650);
+    } else if (chapterNumber === 4) {
+      document.body.classList.remove('cinema-mode');
+      document.body.classList.add('finale-mode');
+      timelineFill.style.width = '100%';
+      spawnBurst(state.width * 0.5, state.height * 0.38, 86, 0.72);
+      for (let i = 0; i < 4; i++) {
+        scheduleTimer(() => spawnLantern(), i * 320);
+      }
+    }
+  }
+
+  function startAnimaticSequence() {
+    clearAllTimers();
+    applyNamesToDOM();
+
+    gateStage.classList.remove('stage-active');
+    gateStage.setAttribute('aria-hidden', 'true');
+    cinemaStage.classList.add('stage-active');
+    cinemaStage.setAttribute('aria-hidden', 'false');
+
+    document.body.classList.remove('finale-mode');
+    document.body.classList.add('cinema-mode', 'cinema-zoom');
+
+    // Timeline choreography (~13.8s to grand finale)
+    activateChapter(1);
+    scheduleTimer(() => activateChapter(2), 4500);
+    scheduleTimer(() => activateChapter(3), 9800);
+    scheduleTimer(() => activateChapter(4), 13800);
+  }
+
+  function jumpToFinale() {
+    clearAllTimers();
+    applyNamesToDOM();
+    gateStage.classList.remove('stage-active');
+    cinemaStage.classList.add('stage-active');
+    cinemaStage.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('cinema-zoom');
+    activateChapter(4);
+  }
+
+  // =========================================================================
+  // 5. DOWNLOADABLE KEEPSAKE CARD GENERATOR (CANVAS PNG)
+  // =========================================================================
+  function downloadKeepsakeCard() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 800;
+    const ctx = canvas.getContext('2d');
+
+    // Midnight gradient background
+    const bg = ctx.createRadialGradient(600, 260, 60, 600, 400, 740);
+    bg.addColorStop(0, '#142c40');
+    bg.addColorStop(0.55, '#091522');
+    bg.addColorStop(1, '#040910');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1200, 800);
+
+    // Subtle starry snow
+    for (let i = 0; i < 120; i++) {
+      const x = Math.random() * 1200;
+      const y = Math.random() * 800;
+      const r = Math.random() * 2 + 0.6;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = i % 5 === 0 ? 'rgba(255, 224, 145, 0.6)' : 'rgba(255, 255, 255, 0.35)';
+      ctx.fill();
+    }
+
+    // Gold inner border frame
+    ctx.strokeStyle = 'rgba(234, 185, 92, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(42, 42, 1116, 716);
+    ctx.strokeStyle = 'rgba(234, 185, 92, 0.25)';
+    ctx.strokeRect(54, 54, 1092, 692);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#eab95c';
+    ctx.font = '600 22px Cinzel, Georgia, serif';
+    ctx.fillText('✦  MERRY CHRISTMAS 2026  ✦', 600, 145);
+
+    ctx.fillStyle = '#fff3d1';
+    ctx.font = '600 54px Cinzel, Georgia, serif';
+    ctx.fillText(`Dear ${state.receiver},`, 600, 245);
+
+    ctx.fillStyle = 'rgba(250, 245, 235, 0.9)';
+    ctx.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
+
+    // Word-wrap custom wish message neatly inside the card
+    const maxWidth = 940;
+    const paragraphs = (state.message || DEFAULT_MESSAGE).split(/\n+/);
+    const wrappedLines = [];
+    paragraphs.forEach((para) => {
+      const words = para.trim().split(/\s+/);
+      let current = '';
+      words.forEach((word) => {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          wrappedLines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      });
+      if (current) wrappedLines.push(current);
+    });
+
+    const visibleLines = wrappedLines.slice(0, 6);
+    const startY = Math.max(318, 415 - (visibleLines.length * 44) / 2);
+    visibleLines.forEach((line, idx) => {
+      ctx.fillText(line, 600, startY + idx * 44);
+    });
+
+    ctx.fillStyle = 'rgba(250, 245, 235, 0.62)';
+    ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('WITH WARMEST CHRISTMAS WISHES FROM', 600, 605);
+
+    ctx.fillStyle = '#f5cb73';
+    ctx.font = 'italic 64px "Great Vibes", Georgia, cursive';
+    ctx.fillText(state.sender, 600, 678);
+
+    const link = document.createElement('a');
+    link.download = `Christmas-Wish-for-${state.receiver.replace(/[^a-z0-9]/gi, '_')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('Keepsake card saved to your downloads!');
+  }
+
+  // =========================================================================
+  // 6. EVENT LISTENERS & INTERACTIVITY
+  // =========================================================================
+  // Subtle 3D tilt on desktop envelope gate
+  if (window.matchMedia('(pointer: fine)').matches) {
+    envelopeTiltCard.addEventListener('mousemove', (e) => {
+      if (keepsakeEnvelope.classList.contains('unsealing')) return;
+      const rect = envelopeTiltCard.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      keepsakeEnvelope.style.transform = `rotateY(${nx * 6}deg) rotateX(${-ny * 5}deg)`;
+    });
+
+    envelopeTiltCard.addEventListener('mouseleave', () => {
+      keepsakeEnvelope.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+  }
+
+  function getFirebaseBaseUrl() {
+    return (HOST_CONFIG.firebaseDbUrl || '').trim().replace(/\/+$/, '');
+  }
+
+  function safeFirebaseKey(str) {
+    return str.toLowerCase().replace(/[^a-z0-9_-]/g, '_').slice(0, 64) || 'guest';
+  }
+
+  async function recordVisit(sender, receiver, accessTier) {
+    const nowIso = new Date().toISOString();
+    const key = `${safeFirebaseKey(receiver)}__${safeFirebaseKey(sender)}`;
+
+    // Local tracking fallback
+    let localVisits = {};
+    try {
+      localVisits = JSON.parse(localStorage.getItem(STORAGE_VISITS_KEY) || '{}');
+    } catch {
+      localVisits = {};
+    }
+    const prevLocal = localVisits[key] || { receiver, sender, visits: 0 };
+    localVisits[key] = {
+      receiver,
+      sender,
+      accessTier,
+      visits: (prevLocal.visits || 0) + 1,
+      lastVisitedAt: nowIso,
+    };
+    localStorage.setItem(STORAGE_VISITS_KEY, JSON.stringify(localVisits));
+
+    // Render + Neon backend API
+    if (state.serverMode) {
+      try {
+        await fetch('/api/visits', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ receiver, sender, accessTier }),
+        });
+        return;
+      } catch {
+        // Continue to fallback
+      }
+    }
+
+    // Optional Firebase RTDB Cloud Sync
+    const fb = getFirebaseBaseUrl();
+    if (fb) {
+      try {
+        const res = await fetch(`${fb}/visits/${key}.json`);
+        const existing = res.ok ? await res.json() : null;
+        const nextCount = existing && typeof existing.visits === 'number' ? existing.visits + 1 : 1;
+        await fetch(`${fb}/visits/${key}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            receiver,
+            sender,
+            accessTier,
+            visits: nextCount,
+            lastVisitedAt: nowIso,
+          }),
+        });
+      } catch {
+        // Ignore network errors silently for visitor UX
+      }
+    }
+  }
+
+  async function saveReplyForSender(fromReceiver, toSender, wishText) {
+    const entry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      fromReceiver,
+      toSender,
+      wishText,
+      createdAt: new Date().toISOString(),
+    };
+
+    let localReplies = [];
+    try {
+      localReplies = JSON.parse(localStorage.getItem(STORAGE_REPLIES_KEY) || '[]');
+    } catch {
+      localReplies = [];
+    }
+    localReplies.unshift(entry);
+    localStorage.setItem(STORAGE_REPLIES_KEY, JSON.stringify(localReplies.slice(0, 100)));
+
+    if (state.serverMode) {
+      try {
+        await fetch('/api/replies', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fromReceiver, toSender, wishText }),
+        });
+        return;
+      } catch {
+        // Fallback already saved locally
+      }
+    }
+
+    const fb = getFirebaseBaseUrl();
+    if (fb) {
+      try {
+        await fetch(`${fb}/replies.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry),
+        });
+      } catch {
+        // Fallback already saved locally
+      }
+    }
+  }
+
+  async function fetchAnalyticsData() {
+    let visitsObj = {};
+    let repliesArr = [];
+    let storageMode = 'local';
+
+    if (state.serverMode && state.studioPinSession) {
+      try {
+        const res = await fetch('/api/admin/analytics', {
+          headers: { 'x-studio-pin': state.studioPinSession },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (state.serverConfig) {
+            state.serverConfig.defaultWishes = data.defaultWishes || state.serverConfig.defaultWishes;
+          }
+          return {
+            visits: Array.isArray(data.visits) ? data.visits : [],
+            replies: Array.isArray(data.replies) ? data.replies : [],
+            storageMode: data.dbConnected ? 'neon' : 'server-no-db',
+          };
+        }
+      } catch {
+        // Fall through to local
+      }
+    }
+
+    try {
+      visitsObj = JSON.parse(localStorage.getItem(STORAGE_VISITS_KEY) || '{}');
+    } catch {
+      visitsObj = {};
+    }
+    try {
+      repliesArr = JSON.parse(localStorage.getItem(STORAGE_REPLIES_KEY) || '[]');
+    } catch {
+      repliesArr = [];
+    }
+
+    const fb = getFirebaseBaseUrl();
+    if (fb) {
+      try {
+        const [vRes, rRes] = await Promise.all([
+          fetch(`${fb}/visits.json`),
+          fetch(`${fb}/replies.json`),
+        ]);
+        if (vRes.ok) {
+          const cloudVisits = await vRes.json();
+          if (cloudVisits && typeof cloudVisits === 'object') {
+            visitsObj = cloudVisits;
+          }
+          storageMode = 'firebase';
+        }
+        if (rRes.ok) {
+          const cloudReplies = await rRes.json();
+          if (cloudReplies && typeof cloudReplies === 'object') {
+            repliesArr = Object.values(cloudReplies);
+          } else if (cloudReplies === null) {
+            repliesArr = [];
+          }
+          storageMode = 'firebase';
+        }
+      } catch {
+        storageMode = 'local';
+      }
+    }
+
+    const visits = Object.values(visitsObj).sort(
+      (a, b) => new Date(b.lastVisitedAt || 0) - new Date(a.lastVisitedAt || 0)
+    );
+    const replies = repliesArr.sort(
+      (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+    );
+
+    return { visits, replies, storageMode };
+  }
+
+  function triggerGateError(message, invalidFields = []) {
+    formError.textContent = message;
+    invalidFields.forEach((input) => {
+      input.classList.remove('input-invalid');
+      void input.offsetWidth;
+      input.classList.add('input-invalid');
+    });
+  }
+
+  wishGateForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const sender = formatName(senderInput.value);
+    const receiver = formatName(receiverInput.value);
+    const passcode = passcodeInput ? passcodeInput.value : '';
+
+    senderInput.classList.remove('input-invalid');
+    receiverInput.classList.remove('input-invalid');
+    if (passcodeInput) passcodeInput.classList.remove('input-invalid');
+    formError.textContent = '';
+
+    if (!sender || !receiver) {
+      const missing = [];
+      if (!sender) missing.push(senderInput);
+      if (!receiver) missing.push(receiverInput);
+      triggerGateError('Please enter both the sender name and receiver name to unseal your wish.', missing);
+      return;
+    }
+
+    if (state.activeEnvelope && state.activeEnvelope.m !== 'open') {
+      if (state.activeEnvelope.p === 1 && !passcode.trim()) {
+        triggerGateError('Please enter the secret passcode to unlock this private wish.', [passcodeInput]);
+        return;
+      }
+      const unlocked = await decryptWishEnvelope(state.activeEnvelope, sender, receiver, passcode);
+      if (!unlocked) {
+        triggerGateError(
+          'The wax seal stays locked — the sender name, receiver name, or passcode does not match this wish.',
+          state.activeEnvelope.p === 1 ? [senderInput, receiverInput, passcodeInput] : [senderInput, receiverInput]
+        );
+        return;
+      }
+      state.sender = unlocked.sender;
+      state.receiver = unlocked.receiver;
+      state.wishList = buildWishItems(unlocked.wishes, unlocked.includeDefaults);
+      state.wishIndex = 0;
+      state.accessTier = 'Private Link';
+    } else if (state.activeEnvelope && state.activeEnvelope.m === 'open') {
+      const openUnlocked = await decryptWishEnvelope(state.activeEnvelope, sender, receiver, '');
+      state.sender = openUnlocked.sender;
+      state.receiver = openUnlocked.receiver;
+      state.wishList = buildWishItems(openUnlocked.wishes, openUnlocked.includeDefaults);
+      state.wishIndex = 0;
+      state.accessTier = 'Shared Link';
+    } else if (state.serverMode) {
+      try {
+        const res = await fetch('/api/unlock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sender, receiver, passcode }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          const badFields = (data.error || '').toLowerCase().includes('passcode')
+            ? [passcodeInput]
+            : [senderInput, receiverInput];
+          triggerGateError(data.error || 'Could not unlock wish.', badFields);
+          return;
+        }
+        state.sender = data.sender;
+        state.receiver = data.receiver;
+        state.wishList = data.wishList && data.wishList.length ? data.wishList : buildWishItems([], true);
+        state.wishIndex = 0;
+        state.accessTier = data.accessTier || 'Default Only';
+      } catch {
+        triggerGateError('Network error while checking your wish. Please try again.', [senderInput, receiverInput]);
+        return;
+      }
+    } else {
+      const matched = matchConfigWish(sender, receiver, passcode);
+      if (matched.error) {
+        const badFields = matched.error.toLowerCase().includes('passcode')
+          ? [passcodeInput]
+          : [senderInput, receiverInput];
+        triggerGateError(matched.error, badFields);
+        return;
+      }
+      state.sender = matched.sender;
+      state.receiver = matched.receiver;
+      state.wishList = matched.wishList;
+      state.wishIndex = 0;
+      state.accessTier = matched.accessTier;
+    }
+
+    // Track visit count & opened name for Sender Dashboard
+    recordVisit(state.sender, state.receiver, state.accessTier);
+
+    // Trigger sound + wax seal burst + envelope flap unfold
+    audio.startMusic();
+    audio.playSparkleSweep();
+
+    const btnRect = document.getElementById('openWishBtn').getBoundingClientRect();
+    spawnBurst(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, 56, 0.78);
+
+    keepsakeEnvelope.style.transform = '';
+    keepsakeEnvelope.classList.add('unsealing');
+
+    scheduleTimer(() => {
+      startAnimaticSequence();
+    }, 1050);
+  });
+
+  audioToggleBtn.addEventListener('click', () => {
+    state.muted = !state.muted;
+    audioToggleBtn.classList.toggle('muted', state.muted);
+    audioLabel.textContent = state.muted ? 'Sound Off' : 'Sound On';
+    audio.setMuted(state.muted);
+    if (!state.muted && cinemaStage.classList.contains('stage-active')) {
+      audio.startMusic();
+    }
+  });
+
+  skipCinemaBtn.addEventListener('click', () => {
+    audio.playSparkleSweep();
+    jumpToFinale();
+  });
+
+  chapterPills.forEach((pill) => {
+    pill.style.cursor = 'pointer';
+    pill.addEventListener('click', () => {
+      const ch = Number(pill.dataset.chapter);
+      if (ch === 4) {
+        jumpToFinale();
+      } else {
+        clearAllTimers();
+        document.body.classList.remove('finale-mode');
+        document.body.classList.add('cinema-mode');
+        activateChapter(ch);
+        if (ch === 1) {
+          scheduleTimer(() => activateChapter(2), 4500);
+          scheduleTimer(() => activateChapter(3), 9800);
+          scheduleTimer(() => activateChapter(4), 13800);
+        } else if (ch === 2) {
+          scheduleTimer(() => activateChapter(3), 5000);
+          scheduleTimer(() => activateChapter(4), 9000);
+        } else if (ch === 3) {
+          scheduleTimer(() => activateChapter(4), 4000);
+        }
+      }
+    });
+  });
+
+  // Interactive Ornaments during Scene 2
+  document.querySelectorAll('.ornament').forEach((orn) => {
+    orn.addEventListener('click', (e) => {
+      const rect = orn.getBoundingClientRect();
+      spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 24, 0.85);
+      audio.playBell(880 + Math.random() * 260, 1.1, 0.18);
+    });
+  });
+
+  lanternBtn.addEventListener('click', () => {
+    spawnLantern();
+    spawnLantern();
+    audio.playBell(783.99, 1.4, 0.16);
+    const blessing = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)];
+    showToast(`Lantern released for ${state.receiver}: "${blessing}"`);
+  });
+
+  prevWishBtn.addEventListener('click', () => {
+    state.wishIndex -= 1;
+    renderCurrentWish();
+  });
+
+  nextWishBtn.addEventListener('click', () => {
+    state.wishIndex += 1;
+    renderCurrentWish();
+  });
+
+  leaveReplyToggleBtn.addEventListener('click', () => {
+    leaveReplyForm.classList.toggle('hidden');
+    if (!leaveReplyForm.classList.contains('hidden')) {
+      replyMessageInput.focus();
+    }
+  });
+
+  cancelReplyBtn.addEventListener('click', () => {
+    leaveReplyForm.classList.add('hidden');
+  });
+
+  leaveReplyForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = replyMessageInput.value.trim();
+    if (!text) return;
+
+    await saveReplyForSender(state.receiver, state.sender, text);
+    replyMessageInput.value = '';
+    leaveReplyForm.classList.add('hidden');
+    spawnLantern();
+    audio.playSparkleSweep();
+    showToast(`Your Christmas wish was sent privately to ${state.sender}!`);
+  });
+
+  downloadCardBtn.addEventListener('click', downloadKeepsakeCard);
+
+  shareLinkBtn.addEventListener('click', async () => {
+    let shareUrl = window.location.href;
+    if (!state.activeEnvelope) {
+      const personalWishes = state.wishList
+        .filter((w) => w.type === 'personal')
+        .map((w) => w.text);
+      const token = await encryptWishToken({
+        sender: state.sender,
+        receiver: state.receiver,
+        wishes: personalWishes.length ? personalWishes : [state.message],
+        passcode: '',
+        hint: '',
+        includeDefaults: true,
+        locked: true,
+      });
+      const url = new URL(window.location.href.split('#')[0]);
+      url.hash = `w=${token}`;
+      shareUrl = url.toString();
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast('Locked wish link copied! Only matching names can open it.');
+    } catch {
+      showToast('Copy the URL from your address bar to share this wish.');
+    }
+  });
+
+  replayBtn.addEventListener('click', () => {
+    audio.playSparkleSweep();
+    startAnimaticSequence();
+  });
+
+  resetNamesBtn.addEventListener('click', () => {
+    clearAllTimers();
+    leaveReplyForm.classList.add('hidden');
+    cinemaStage.classList.remove('stage-active');
+    cinemaStage.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('cinema-mode', 'finale-mode', 'cinema-zoom');
+    keepsakeEnvelope.classList.remove('unsealing');
+
+    gateStage.classList.add('stage-active');
+    gateStage.setAttribute('aria-hidden', 'false');
+    senderInput.focus();
+  });
+
+  // =========================================================================
+  // 7. SENDER-ONLY PORTAL (MULTI-WISH FRIENDS, DEFAULTS, INBOX & VISITOR LOG)
+  // =========================================================================
+  const STORAGE_SENDER_KEY = 'christmas_wish_default_sender';
+  const STORAGE_LINKS_KEY = 'christmas_wish_saved_links';
+
+  function addFriendWishInput(initialText = '') {
+    const row = document.createElement('div');
+    row.className = 'wish-input-row';
+
+    const textarea = document.createElement('textarea');
+    textarea.rows = 3;
+    textarea.maxLength = 600;
+    textarea.placeholder = 'Write a personal Christmas wish for this friend...';
+    textarea.value = initialText;
+
+    row.appendChild(textarea);
+
+    if (friendWishesContainer.children.length > 0) {
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'remove-wish-btn';
+      removeBtn.textContent = '✕';
+      removeBtn.title = 'Remove this wish';
+      removeBtn.addEventListener('click', () => row.remove());
+      row.appendChild(removeBtn);
+    }
+
+    friendWishesContainer.appendChild(row);
+  }
+
+  function getFriendWishInputs() {
+    return Array.from(friendWishesContainer.querySelectorAll('textarea'))
+      .map((ta) => ta.value.trim())
+      .filter(Boolean);
+  }
+
+  function saveFriendLocally(friendObj) {
+    let list = [];
+    try {
+      list = JSON.parse(localStorage.getItem(STORAGE_FRIENDS_KEY) || '[]');
+    } catch {
+      list = [];
+    }
+    const filtered = list.filter(
+      (item) =>
+        !(
+          normalizeKeyPart(item.sender) === normalizeKeyPart(friendObj.sender) &&
+          normalizeKeyPart(item.receiver) === normalizeKeyPart(friendObj.receiver)
+        )
+    );
+    filtered.unshift(friendObj);
+    localStorage.setItem(STORAGE_FRIENDS_KEY, JSON.stringify(filtered));
+  }
+
+  function getSavedLinks() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_LINKS_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function saveLinkRecord(record) {
+    const list = getSavedLinks().filter((item) => item.url !== record.url);
+    list.unshift(record);
+    localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(list.slice(0, 30)));
+    renderSavedLinks();
+  }
+
+  function renderSavedLinks() {
+    const items = getSavedLinks();
+    if (!items.length) {
+      savedLinksSection.classList.add('hidden');
+      savedLinksList.innerHTML = '';
+      return;
+    }
+    savedLinksSection.classList.remove('hidden');
+    savedLinksList.innerHTML = '';
+
+    items.forEach((item) => {
+      const li = document.createElement('li');
+      li.className = 'saved-link-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'saved-link-meta';
+      const title = document.createElement('strong');
+      title.textContent = `For ${item.receiver} (from ${item.sender})`;
+      const sub = document.createElement('span');
+      const countLabel = `${item.wishCount || 1} personal wish${(item.wishCount || 1) > 1 ? 'es' : ''}`;
+      sub.textContent = `${item.locked ? '🔒 Locked' : '✨ Open'} · ${countLabel}${item.hasPin ? ' · PIN' : ''}`;
+      meta.append(title, sub);
+
+      const actions = document.createElement('div');
+      actions.className = 'saved-link-actions';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'mini-btn';
+      copyBtn.textContent = 'Copy';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(item.url);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+          }, 1600);
+        } catch {
+          generatedLinkInput.value = item.url;
+          generatedBox.classList.remove('hidden');
+        }
+      });
+
+      const testBtn = document.createElement('button');
+      testBtn.type = 'button';
+      testBtn.className = 'mini-btn';
+      testBtn.textContent = 'Test';
+      testBtn.addEventListener('click', () => {
+        closeStudio();
+        window.location.hash = new URL(item.url).hash;
+      });
+
+      actions.append(copyBtn, testBtn);
+      li.append(meta, actions);
+      savedLinksList.appendChild(li);
+    });
+  }
+
+  function renderDefaultWishesTab() {
+    const defaults = getDefaultWishes();
+    defaultWishesList.innerHTML = '';
+
+    defaults.forEach((wishText, idx) => {
+      const li = document.createElement('li');
+      li.className = 'saved-link-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'saved-link-meta';
+      const title = document.createElement('strong');
+      title.textContent = `Default Wish #${idx + 1}`;
+      const body = document.createElement('span');
+      body.className = 'wish-preview-text';
+      body.textContent = wishText;
+      meta.append(title, body);
+
+      const actions = document.createElement('div');
+      actions.className = 'saved-link-actions';
+
+      if (defaults.length > 1) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-btn';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => {
+          const updated = getDefaultWishes().filter((_, i) => i !== idx);
+          saveDefaultWishes(updated);
+          renderDefaultWishesTab();
+        });
+        actions.appendChild(delBtn);
+      }
+
+      li.append(meta, actions);
+      defaultWishesList.appendChild(li);
+    });
+  }
+
+  function formatDateTime(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return iso;
+    }
+  }
+
+  async function renderAnalyticsTab() {
+    const { visits, replies, storageMode } = await fetchAnalyticsData();
+
+    if (storageMode === 'neon') {
+      syncStatusText.textContent = '🐘 Neon PostgreSQL Connected (Live Cross-Device Sync)';
+    } else if (storageMode === 'server-no-db') {
+      syncStatusText.textContent = '⚠ Render Server Running — Add DATABASE_URL in Render to connect Neon DB';
+    } else if (storageMode === 'firebase') {
+      syncStatusText.textContent = '☁ Cloud Sync Active (Firebase)';
+    } else {
+      syncStatusText.textContent = '💾 Local Browser Mode (Host on Render + Neon for live cross-device tracking)';
+    }
+
+    const totalOpens = visits.reduce((sum, v) => sum + (v.visits || 0), 0);
+    statTotalVisits.textContent = String(totalOpens);
+    statUniqueReceivers.textContent = String(visits.length);
+    statRepliesCount.textContent = String(replies.length);
+
+    if (replies.length > 0) {
+      unreadBadge.textContent = String(replies.length);
+      unreadBadge.classList.remove('hidden');
+    } else {
+      unreadBadge.classList.add('hidden');
+    }
+
+    visitorsList.innerHTML = '';
+    if (!visits.length) {
+      const empty = document.createElement('li');
+      empty.className = 'saved-link-item';
+      empty.innerHTML = '<span style="color: var(--muted-ivory)">No opens recorded yet.</span>';
+      visitorsList.appendChild(empty);
+    } else {
+      visits.forEach((v) => {
+        const li = document.createElement('li');
+        li.className = 'saved-link-item';
+
+        const meta = document.createElement('div');
+        meta.className = 'saved-link-meta';
+        const title = document.createElement('strong');
+        title.textContent = `${v.receiver} (entered sender: ${v.sender})`;
+        const sub = document.createElement('span');
+        sub.textContent = `${v.accessTier || 'Opened'} · Last seen ${formatDateTime(v.lastVisitedAt)}`;
+        meta.append(title, sub);
+
+        const countPill = document.createElement('span');
+        countPill.className = 'mini-btn';
+        countPill.textContent = `${v.visits} visit${v.visits === 1 ? '' : 's'}`;
+
+        li.append(meta, countPill);
+        visitorsList.appendChild(li);
+      });
+    }
+
+    repliesList.innerHTML = '';
+    if (!replies.length) {
+      const empty = document.createElement('li');
+      empty.className = 'saved-link-item';
+      empty.innerHTML = '<span style="color: var(--muted-ivory)">No wishes left for you yet.</span>';
+      repliesList.appendChild(empty);
+    } else {
+      replies.forEach((r) => {
+        const li = document.createElement('li');
+        li.className = 'saved-link-item reply-card-item';
+
+        const head = document.createElement('div');
+        head.className = 'reply-card-head';
+        const fromTo = document.createElement('strong');
+        fromTo.textContent = `From ${r.fromReceiver} → To ${r.toSender}`;
+        const timeEl = document.createElement('span');
+        timeEl.textContent = formatDateTime(r.createdAt);
+        head.append(fromTo, timeEl);
+
+        const body = document.createElement('p');
+        body.className = 'reply-card-body';
+        body.textContent = r.wishText;
+
+        li.append(head, body);
+        repliesList.appendChild(li);
+      });
+    }
+  }
+
+  function switchStudioTab(tabName) {
+    studioTabs.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    Object.entries(tabPanels).forEach(([key, panel]) => {
+      panel.classList.toggle('hidden', key !== tabName);
+    });
+    if (tabName === 'defaults') renderDefaultWishesTab();
+    if (tabName === 'analytics') renderAnalyticsTab();
+  }
+
+  studioTabs.forEach((btn) => {
+    btn.addEventListener('click', () => switchStudioTab(btn.dataset.tab));
+  });
+
+  function openStudio() {
+    studioModal.classList.remove('hidden');
+    studioError.textContent = '';
+    studioPinError.textContent = '';
+
+    const needsPin = state.serverMode ? !state.studioUnlocked : Boolean(HOST_CONFIG.studioPin) && !state.studioUnlocked;
+
+    if (needsPin) {
+      studioPinGate.classList.remove('hidden');
+      studioBody.classList.add('hidden');
+      studioPinInput.focus();
+    } else {
+      studioPinGate.classList.add('hidden');
+      studioBody.classList.remove('hidden');
+      const serverSender = state.serverConfig && state.serverConfig.defaultSender;
+      const savedSender = localStorage.getItem(STORAGE_SENDER_KEY) || serverSender || HOST_CONFIG.defaultSender || '';
+      if (!studioSender.value && savedSender) {
+        studioSender.value = savedSender;
+      }
+      if (friendWishesContainer.children.length === 0) {
+        addFriendWishInput(DEFAULT_MESSAGE);
+      }
+      renderSavedLinks();
+      renderAnalyticsTab();
+    }
+  }
+
+  function closeStudio() {
+    studioModal.classList.add('hidden');
+  }
+
+  openStudioBtn.addEventListener('click', openStudio);
+  inlineStudioBtn.addEventListener('click', openStudio);
+  closeStudioBtn.addEventListener('click', closeStudio);
+  studioBackdrop.addEventListener('click', closeStudio);
+
+  unlockStudioBtn.addEventListener('click', async () => {
+    const enteredPin = studioPinInput.value.trim();
+    if (!enteredPin) {
+      studioPinError.textContent = 'Please enter your Sender PIN.';
+      return;
+    }
+
+    if (state.serverMode) {
+      try {
+        const res = await fetch('/api/admin/verify', {
+          method: 'POST',
+          headers: { 'x-studio-pin': enteredPin },
+        });
+        if (!res.ok) {
+          studioPinError.textContent = 'Incorrect Sender PIN.';
+          return;
+        }
+        state.studioPinSession = enteredPin;
+        state.studioUnlocked = true;
+        studioPinInput.value = '';
+        openStudio();
+      } catch {
+        studioPinError.textContent = 'Could not reach server to verify PIN.';
+      }
+      return;
+    }
+
+    if (enteredPin === String(HOST_CONFIG.studioPin || '2512').trim()) {
+      state.studioUnlocked = true;
+      studioPinInput.value = '';
+      openStudio();
+    } else {
+      studioPinError.textContent = 'Incorrect Sender PIN.';
+    }
+  });
+
+  addFriendWishBtn.addEventListener('click', () => addFriendWishInput(''));
+
+  document.querySelectorAll('.preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.preset;
+      const firstTextarea = friendWishesContainer.querySelector('textarea');
+      if (WISH_PRESETS[key] && firstTextarea) {
+        firstTextarea.value = WISH_PRESETS[key];
+      }
+    });
+  });
+
+  studioForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    studioError.textContent = '';
+
+    const sender = formatName(studioSender.value);
+    const receiver = formatName(studioReceiver.value);
+    const wishes = getFriendWishInputs();
+    const passcode = studioPasscode.value.trim();
+    const hint = studioHint.value.trim();
+    const includeDefaults = studioIncludeDefaults.checked;
+    const locked = studioLockToggle.checked;
+
+    if (!sender || !receiver || !wishes.length) {
+      studioError.textContent = 'Please fill in your name, your friend’s name, and at least one wish.';
+      return;
+    }
+
+    localStorage.setItem(STORAGE_SENDER_KEY, sender);
+
+    const friendObj = {
+      sender,
+      receiver,
+      passcode,
+      hint,
+      includeDefaults,
+      wishes,
+    };
+
+    saveFriendLocally(friendObj);
+
+    if (state.serverMode && state.studioPinSession) {
+      try {
+        await fetch('/api/admin/friends', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-studio-pin': state.studioPinSession,
+          },
+          body: JSON.stringify({ friend: friendObj }),
+        });
+      } catch {
+        // Local & encrypted URL still work
+      }
+    }
+
+    const token = await encryptWishToken({
+      sender,
+      receiver,
+      wishes,
+      passcode,
+      hint,
+      includeDefaults,
+      locked,
+    });
+
+    const baseUrl = window.location.href.split('#')[0].split('?')[0];
+    const finalUrl = `${baseUrl}#w=${token}`;
+
+    generatedBox.classList.remove('hidden');
+    generatedLinkInput.value = finalUrl;
+    generatedNote.textContent = locked
+      ? `Locked for "${receiver}" (${wishes.length} personal wish${wishes.length > 1 ? 'es' : ''}${includeDefaults ? ' + defaults' : ''}). Others cannot open it!`
+      : `Unsealed link ready for "${receiver}".`;
+
+    try {
+      await navigator.clipboard.writeText(finalUrl);
+      generatedNote.textContent += ' Copied to clipboard!';
+    } catch {
+      // Clipboard may require manual copy on file://
+    }
+
+    saveLinkRecord({
+      sender,
+      receiver,
+      locked,
+      hasPin: Boolean(passcode),
+      wishCount: wishes.length,
+      url: finalUrl,
+    });
+  });
+
+  exportConfigBtn.addEventListener('click', () => {
+    const sender = formatName(studioSender.value) || HOST_CONFIG.defaultSender || '';
+    if (sender) localStorage.setItem(STORAGE_SENDER_KEY, sender);
+
+    const exportObj = {
+      defaultSender: sender,
+      studioPin: HOST_CONFIG.studioPin || '2512',
+      allowUnlistedDefaults: HOST_CONFIG.allowUnlistedDefaults !== false,
+      firebaseDbUrl: HOST_CONFIG.firebaseDbUrl || '',
+      defaultWishes: getDefaultWishes(),
+      friends: getConfiguredFriends(),
+    };
+
+    const fileContent = `/**\n * Host Configuration Exported from Sender Portal\n */\nwindow.CHRISTMAS_WISH_CONFIG = ${JSON.stringify(exportObj, null, 2)};\n`;
+    const blob = new Blob([fileContent], { type: 'application/javascript' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'config.js';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+
+  addDefaultWishBtn.addEventListener('click', async () => {
+    const text = newDefaultWishInput.value.trim();
+    if (!text) return;
+    const list = getDefaultWishes();
+    list.push(text);
+    await saveDefaultWishes(list);
+    newDefaultWishInput.value = '';
+    renderDefaultWishesTab();
+  });
+
+  refreshAnalyticsBtn.addEventListener('click', renderAnalyticsTab);
+
+  clearVisitsBtn.addEventListener('click', async () => {
+    localStorage.removeItem(STORAGE_VISITS_KEY);
+    if (state.serverMode && state.studioPinSession) {
+      try {
+        await fetch('/api/admin/visits', {
+          method: 'DELETE',
+          headers: { 'x-studio-pin': state.studioPinSession },
+        });
+      } catch {
+        // ignore
+      }
+    }
+    renderAnalyticsTab();
+  });
+
+  clearRepliesBtn.addEventListener('click', async () => {
+    localStorage.removeItem(STORAGE_REPLIES_KEY);
+    if (state.serverMode && state.studioPinSession) {
+      try {
+        await fetch('/api/admin/replies', {
+          method: 'DELETE',
+          headers: { 'x-studio-pin': state.studioPinSession },
+        });
+      } catch {
+        // ignore
+      }
+    }
+    renderAnalyticsTab();
+  });
+
+  copyGeneratedBtn.addEventListener('click', async () => {
+    if (!generatedLinkInput.value) return;
+    generatedLinkInput.select();
+    try {
+      await navigator.clipboard.writeText(generatedLinkInput.value);
+      copyGeneratedBtn.textContent = 'Copied!';
+      setTimeout(() => {
+        copyGeneratedBtn.textContent = 'Copy';
+      }, 1600);
+    } catch {
+      document.execCommand('copy');
+    }
+  });
+
+  previewGeneratedBtn.addEventListener('click', () => {
+    if (!generatedLinkInput.value) return;
+    closeStudio();
+    window.location.hash = new URL(generatedLinkInput.value).hash;
+  });
+
+  clearSavedLinksBtn.addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_LINKS_KEY);
+    renderSavedLinks();
+  });
+
+  // =========================================================================
+  // 8. INITIALIZE GATE MODE FROM HASH / QUERY / CONFIG
+  // =========================================================================
+  function configureGateFromRoute() {
+    const hash = window.location.hash || '';
+    const params = new URLSearchParams(window.location.search);
+    const rawToken = hash.startsWith('#w=')
+      ? hash.slice(3)
+      : params.get('w') || '';
+
+    state.activeEnvelope = parseWishToken(rawToken);
+    formError.textContent = '';
+    senderInput.value = '';
+    receiverInput.value = '';
+    if (passcodeInput) passcodeInput.value = '';
+
+    const forceStudio = params.get('studio') === '1';
+
+    if (state.activeEnvelope) {
+      const env = state.activeEnvelope;
+      if (env.m === 'open') {
+        lockStatusBadge.classList.add('hidden');
+        passcodeGroup.classList.add('hidden');
+        gateTitle.textContent = 'A Christmas Wish For You';
+        gateSubtitle.textContent = 'Confirm your names below and break the wax seal to begin.';
+        senderInput.value = env.s || '';
+        receiverInput.value = env.r || '';
+      } else {
+        lockStatusBadge.classList.remove('hidden');
+        lockStatusBadge.querySelector('span:last-child').textContent = 'Private Wish · Locked to Intended Names';
+        gateTitle.textContent = 'Unlock Your Private Wish';
+        gateSubtitle.textContent =
+          'This wish is sealed exclusively for you. Enter the sender name and your name to open it.';
+        passcodeGroup.classList.toggle('hidden', env.p !== 1);
+      }
+
+      if (env.h) {
+        gateHint.textContent = `💡 Hint from sender: ${env.h}`;
+        gateHint.classList.remove('hidden');
+      } else {
+        gateHint.classList.add('hidden');
+      }
+
+      if (!forceStudio) {
+        inlineStudioBtn.classList.add('hidden');
+        openStudioBtn.classList.add('hidden');
+      }
+      if (forceStudio) openStudio();
+      return;
+    }
+
+    const friends = getConfiguredFriends();
+    const anyPasscode =
+      (state.serverConfig && state.serverConfig.hasPasscodeFriends) ||
+      friends.some((f) => f.passcode && f.passcode.trim());
+    const allowUnlisted =
+      state.serverConfig && typeof state.serverConfig.allowUnlistedDefaults === 'boolean'
+        ? state.serverConfig.allowUnlistedDefaults
+        : HOST_CONFIG.allowUnlistedDefaults !== false && HOST_CONFIG.strictHostLock !== true;
+    const strictBlocked = !allowUnlisted;
+    const defaultSenderVal = (state.serverConfig && state.serverConfig.defaultSender) || HOST_CONFIG.defaultSender || '';
+
+    if (strictBlocked) {
+      lockStatusBadge.classList.remove('hidden');
+      lockStatusBadge.querySelector('span:last-child').textContent = 'Host Locked · Invited Friends Only';
+      gateTitle.textContent = 'Unlock Your Private Wish';
+      gateSubtitle.textContent =
+        'Enter the sender name and your invited receiver name to break the wax seal.';
+      passcodeGroup.classList.toggle('hidden', !anyPasscode);
+      gateHint.classList.add('hidden');
+      inlineStudioBtn.classList.toggle('hidden', Boolean(HOST_CONFIG.studioPin) && !forceStudio);
+      if (HOST_CONFIG.studioPin && !forceStudio) {
+        openStudioBtn.classList.add('hidden');
+      }
+    } else {
+      lockStatusBadge.classList.add('hidden');
+      passcodeGroup.classList.toggle('hidden', !anyPasscode);
+      gateHint.classList.add('hidden');
+      gateTitle.textContent = 'Unseal Your Christmas Wish';
+      gateSubtitle.textContent =
+        'Enter the sender’s name and your name below to break the wax seal and begin the story.';
+      inlineStudioBtn.classList.remove('hidden');
+      openStudioBtn.classList.remove('hidden');
+
+      const fromParam = params.get('from');
+      const toParam = params.get('to');
+      if (fromParam) {
+        senderInput.value = formatName(fromParam);
+      } else if (defaultSenderVal) {
+        senderInput.value = formatName(defaultSenderVal);
+      }
+      if (toParam) {
+        receiverInput.value = formatName(toParam);
+      }
+    }
+
+    if (forceStudio) {
+      openStudio();
+    }
+  }
+
+  // Initialize
+  window.addEventListener('resize', () => {
+    resizeCanvases();
+    seedAtmosphere();
+  });
+  window.addEventListener('hashchange', () => {
+    if (cinemaStage.classList.contains('stage-active')) {
+      resetNamesBtn.click();
+    }
+    configureGateFromRoute();
+  });
+
+  async function bootstrapApp() {
+    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      try {
+        const res = await fetch('/api/public-config');
+        if (res.ok) {
+          const cfg = await res.json();
+          if (cfg && cfg.serverMode) {
+            state.serverMode = true;
+            state.dbConnected = Boolean(cfg.dbConnected);
+            state.serverConfig = cfg;
+          }
+        }
+      } catch {
+        state.serverMode = false;
+      }
+    }
+    if (!state.serverMode) {
+      state.studioUnlocked = !HOST_CONFIG.studioPin;
+    }
+    configureGateFromRoute();
+    requestAnimationFrame(renderLoop);
+  }
+
+  resizeCanvases();
+  seedAtmosphere();
+  bootstrapApp();
+})();

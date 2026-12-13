@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Starlit Christmas Wish — Sealed Keepsake</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen Atmospheric Canvases -->
+  <canvas id="skyCanvas" aria-hidden="true"></canvas>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Film Grain & Vignette -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="cinema-vignette" aria-hidden="true"></div>
+
+  <!-- Letterbox Cinema Bars -->
+  <div class="cinema-bar cinema-bar-top" aria-hidden="true"></div>
+  <div class="cinema-bar cinema-bar-bottom" aria-hidden="true"></div>
+
+  <!-- Floating Controls (Audio & Chapter Progress) -->
+  <header class="hud-bar">
+    <div class="hud-brand">
+      <span class="spark-dot" aria-hidden="true"></span>
+      <span class="hud-title">Winter Keepsake</span>
+    </div>
+    <div class="hud-actions">
+      <button id="openStudioBtn" class="hud-btn hud-btn-gold" type="button" title="Sender-only dashboard: wishes, replies & visitor counts">
+        <span aria-hidden="true">🔒</span>
+        <span>Sender Portal</span>
+      </button>
+      <button id="audioToggleBtn" class="hud-btn" type="button" aria-label="Toggle festive music" title="Toggle Music & Sound FX">
+        <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+        <span class="hud-btn-label">Sound On</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ACT I: THE SEALED INVITATION GATE -->
+  <main id="gateStage" class="stage stage-active" aria-label="Christmas Wish Envelope Gate">
+    <div class="aurora-backdrop" aria-hidden="true">
+      <div class="aurora aurora-1"></div>
+      <div class="aurora aurora-2"></div>
+    </div>
+
+    <section class="envelope-wrapper" id="envelopeTiltCard">
+      <div class="envelope-glow" aria-hidden="true"></div>
+
+      <div class="keepsake-card" id="keepsakeEnvelope">
+        <!-- Decorative Gold Corner Filigree -->
+        <div class="corner corner-tl" aria-hidden="true"></div>
+        <div class="corner corner-tr" aria-hidden="true"></div>
+        <div class="corner corner-bl" aria-hidden="true"></div>
+        <div class="corner corner-br" aria-hidden="true"></div>
+
+        <!-- Envelope Top Flap (animates open on submit) -->
+        <div class="envelope-flap" aria-hidden="true"></div>
+
+        <div class="card-inner">
+          <div class="crest-badge" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <path d="M32 6L36 22L52 26L36 30L32 46L28 30L12 26L28 22L32 6Z" fill="url(#goldGrad)" />
+              <circle cx="32" cy="26" r="21" stroke="url(#goldGrad)" stroke-width="1" stroke-dasharray="2 3" opacity="0.7" />
+              <defs>
+                <linearGradient id="goldGrad" x1="12" y1="6" x2="52" y2="46" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FFF2C6" />
+                  <stop offset="0.5" stop-color="#E7B95D" />
+                  <stop offset="1" stop-color="#B77E27" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <p class="eyebrow" id="gateEyebrow">A Midnight Winter Delivery</p>
+          <div class="lock-badge hidden" id="lockStatusBadge">
+            <span aria-hidden="true">🔒</span>
+            <span>Private Wish · Locked to Intended Names</span>
+          </div>
+          <h1 class="gate-title" id="gateTitle">Unseal Your Christmas Wish</h1>
+          <p class="gate-subtitle" id="gateSubtitle">
+            Enter the sender&rsquo;s name and your name below to break the wax seal and begin the story.
+          </p>
+          <p class="gate-hint hidden" id="gateHint"></p>
+
+          <form id="wishGateForm" class="wish-form" novalidate>
+            <div class="input-grid">
+              <div class="field-group">
+                <label for="senderInput">Sender Name <span class="label-hint">(From / My Name)</span></label>
+                <div class="input-shell">
+                  <span class="input-icon" aria-hidden="true">✦</span>
+                  <input
+                    type="text"
+                    id="senderInput"
+                    name="sender"
+                    placeholder="e.g. Arun"
+                    maxlength="36"
+                    autocomplete="off"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="receiverInput">Receiver Name <span class="label-hint">(To / Your Name)</span></label>
+                <div class="input-shell">
+                  <span class="input-icon" aria-hidden="true">❄</span>
+                  <input
+                    type="text"
+                    id="receiverInput"
+                    name="receiver"
+                    placeholder="e.g. Priya"
+                    maxlength="36"
+                    autocomplete="off"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group passcode-field hidden" id="passcodeGroup">
+              <label for="passcodeInput">Secret Passcode <span class="label-hint">(Required to unlock)</span></label>
+              <div class="input-shell">
+                <span class="input-icon" aria-hidden="true">🔑</span>
+                <input
+                  type="password"
+                  id="passcodeInput"
+                  name="passcode"
+                  placeholder="Enter the secret word or PIN"
+                  maxlength="40"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <p id="formError" class="form-error" role="alert" aria-live="polite"></p>
+
+            <div class="seal-action-wrap">
+              <button type="submit" id="openWishBtn" class="wax-seal-btn">
+                <span class="wax-seal-ring" aria-hidden="true"></span>
+                <span class="wax-seal-core" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none">
+                    <path d="M24 7L27.2 18.8L39 22L27.2 25.2L24 37L20.8 25.2L9 22L20.8 18.8L24 7Z" fill="#FBE5A2" />
+                    <circle cx="24" cy="22" r="16" stroke="#FBE5A2" stroke-opacity="0.45" stroke-width="1.2" />
+                  </svg>
+                </span>
+                <span class="btn-text">Break Seal &amp; Open Wish</span>
+              </button>
+            </div>
+          </form>
+
+          <p class="gate-footnote" id="gateFootnote">Best experienced with sound on · Interactive animatic keepsake</p>
+          <button type="button" class="studio-inline-link" id="inlineStudioBtn">
+            Sender / Host? Unlock Sender Portal (Manage Wishes, Replies &amp; Visits) →
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ACT II: THE CINEMATIC ANIMATIC STORY -->
+  <main id="cinemaStage" class="stage" aria-label="Animated Christmas Story" aria-hidden="true">
+    <!-- Scenic Parallax Layers -->
+    <div class="cinema-world" id="cinemaWorld">
+      <!-- Distant Moon & North Star -->
+      <div class="celestial-layer">
+        <div class="winter-moon"></div>
+        <div class="north-star" id="northStar">
+          <div class="north-star-core"></div>
+          <div class="north-star-flare-h"></div>
+          <div class="north-star-flare-v"></div>
+        </div>
+
+        <!-- Santa Sleigh & Reindeer Silhouette -->
+        <div class="sleigh-track" id="sleighTrack" aria-hidden="true">
+          <svg class="sleigh-svg" viewBox="0 0 320 90" fill="none">
+            <!-- Reindeer pair & sleigh silhouette -->
+            <g fill="#f7dba0" opacity="0.88">
+              <!-- Sleigh -->
+              <path d="M28 63c8 4 38 4 50-1 6-3 10-10 11-16h-10l-4 7H46l-7-11H26l7 15c-4 1-7-1-9-4l-4 3c3 4 5 6 8 7z" />
+              <path d="M21 69c18 5 46 5 64 0 5-2 8-5 10-9l-4-2c-2 3-4 5-8 7-16 4-42 4-59-1l-3 5z" />
+              <!-- Santa silhouette -->
+              <circle cx="52" cy="40" r="6" />
+              <path d="M43 54c1-6 5-9 10-9s9 4 9 9H43z" />
+              <!-- Reins -->
+              <path d="M62 49 Q130 56 260 44" stroke="#f7dba0" stroke-width="1" opacity="0.55" fill="none" />
+              <!-- Reindeer 1 -->
+              <path d="M134 52c4-5 12-6 17-3l6-9 4 2-3 8c4 1 6 4 6 8l6 7-3 2-6-6h-12l-6 7-3-2 5-7c-4-2-9-4-11-7z" />
+              <path d="M156 36l-3-7m3 7l4-6" stroke="#f7dba0" stroke-width="1.4" stroke-linecap="round" />
+              <!-- Reindeer 2 -->
+              <path d="M196 47c4-5 12-6 17-3l6-9 4 2-3 8c4 1 6 4 6 8l6 7-3 2-6-6h-12l-6 7-3-2 5-7c-4-2-9-4-11-7z" />
+              <path d="M218 31l-3-7m3 7l4-6" stroke="#f7dba0" stroke-width="1.4" stroke-linecap="round" />
+              <!-- Lead Reindeer (Rudolph) -->
+              <path d="M254 42c4-5 12-6 17-3l6-9 4 2-3 8c4 1 6 4 6 8l6 7-3 2-6-6h-12l-6 7-3-2 5-7c-4-2-9-4-11-7z" />
+              <path d="M276 26l-3-7m3 7l4-6" stroke="#f7dba0" stroke-width="1.4" stroke-linecap="round" />
+              <circle cx="285" cy="39" r="2.2" fill="#ff4d5a" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Mountain & Pine Forest Silhouette Horizon -->
+      <div class="horizon-layer" aria-hidden="true">
+        <svg class="horizon-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f2130" />
+              <stop offset="100%" stop-color="#071018" />
+            </linearGradient>
+            <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#09151e" />
+              <stop offset="100%" stop-color="#04080d" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 240 L180 155 L340 215 L540 120 L740 205 L930 130 L1140 195 L1310 140 L1440 200 L1440 320 L0 320 Z"
+            fill="url(#mtnFar)"
+          />
+          <!-- Cozy distant village cabin lights -->
+          <g fill="#ffcf70" opacity="0.8">
+            <rect x="242" y="218" width="5" height="6" rx="1" />
+            <rect x="251" y="218" width="5" height="6" rx="1" />
+            <rect x="1158" y="208" width="6" height="6" rx="1" />
+            <rect x="1168" y="208" width="5" height="6" rx="1" />
+            <circle cx="810" cy="222" r="2.2" />
+            <circle cx="822" cy="225" r="1.8" />
+          </g>
+          <path
+            d="M0 265 Q240 225 480 258 T960 250 T1440 262 L1440 320 L0 320 Z"
+            fill="url(#mtnNear)"
+          />
+        </svg>
+      </div>
+
+      <!-- SCENE 1: STARLIT PROLOGUE -->
+      <section class="scene-layer scene-prologue" id="scenePrologue">
+        <div class="cinematic-caption">
+          <p class="caption-kicker">Chapter I · Under the Winter Sky</p>
+          <h2 class="caption-line">
+            On this silent, starlit night, a golden wish traveled across the snow&hellip;
+          </h2>
+          <p class="caption-sub">
+            From <span class="dynamic-sender highlight-gold">Sender</span> to
+            <span class="dynamic-receiver highlight-gold">Receiver</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- SCENE 2: THE ENCHANTED CHRISTMAS TREE -->
+      <section class="scene-layer scene-tree" id="sceneTree">
+        <div class="tree-stage">
+          <div class="tree-aura" aria-hidden="true"></div>
+          <svg class="christmas-tree-svg" viewBox="0 0 360 440" fill="none">
+            <defs>
+              <radialGradient id="treeGlow" cx="50%" cy="45%" r="50%">
+                <stop offset="0%" stop-color="#f8d47c" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#f8d47c" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="pineTier1" x1="180" y1="68" x2="180" y2="170" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#1c4b3c" />
+                <stop offset="1" stop-color="#0c2821" />
+              </linearGradient>
+              <linearGradient id="pineTier2" x1="180" y1="135" x2="180" y2="255" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#194436" />
+                <stop offset="1" stop-color="#09211b" />
+              </linearGradient>
+              <linearGradient id="pineTier3" x1="180" y1="210" x2="180" y2="355" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#153b2f" />
+                <stop offset="1" stop-color="#071a15" />
+              </linearGradient>
+              <linearGradient id="garlandGold" x1="80" y1="120" x2="280" y2="320" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#fff4c4" />
+                <stop offset="0.5" stop-color="#e9b957" />
+                <stop offset="1" stop-color="#ffd984" />
+              </linearGradient>
+            </defs>
+
+            <ellipse cx="180" cy="230" rx="150" ry="170" fill="url(#treeGlow)" />
+            <!-- Snow floor under tree -->
+            <ellipse cx="180" cy="396" rx="125" ry="18" fill="#132938" opacity="0.85" />
+            <!-- Trunk -->
+            <rect x="163" y="345" width="34" height="50" rx="5" fill="#3b2316" />
+
+            <!-- Pine Tiers -->
+            <path class="tree-tier tier-3" d="M180 205 L292 350 Q180 370 68 350 Z" fill="url(#pineTier3)" stroke="#2f6b56" stroke-width="1.2" />
+            <path class="tree-tier tier-2" d="M180 132 L264 258 Q180 276 96 258 Z" fill="url(#pineTier2)" stroke="#32735c" stroke-width="1.2" />
+            <path class="tree-tier tier-1" d="M180 68 L236 168 Q180 182 124 168 Z" fill="url(#pineTier1)" stroke="#387f66" stroke-width="1.2" />
+
+            <!-- Golden Garland Ribbons (animated stroke draw) -->
+            <path class="tree-garland" d="M138 148 Q182 175 224 148" stroke="url(#garlandGold)" stroke-width="2.6" stroke-linecap="round" fill="none" />
+            <path class="tree-garland" d="M110 232 Q180 270 250 228" stroke="url(#garlandGold)" stroke-width="3" stroke-linecap="round" fill="none" />
+            <path class="tree-garland" d="M84 326 Q180 370 278 322" stroke="url(#garlandGold)" stroke-width="3.2" stroke-linecap="round" fill="none" />
+
+            <!-- Interactive Ornaments -->
+            <g class="tree-ornaments">
+              <circle class="ornament orn-gold" cx="162" cy="135" r="6" data-wish="Joy that lingers all year long" />
+              <circle class="ornament orn-crimson" cx="198" cy="148" r="6.5" data-wish="Warmth in every winter evening" />
+              <circle class="ornament orn-gold" cx="140" cy="212" r="7" data-wish="Courage for every new chapter" />
+              <circle class="ornament orn-ivory" cx="184" cy="196" r="6.5" data-wish="Peace that calms the busiest days" />
+              <circle class="ornament orn-crimson" cx="222" cy="224" r="7.5" data-wish="Laughter shared with loved ones" />
+              <circle class="ornament orn-gold" cx="118" cy="304" r="8" data-wish="Serendipity & gentle surprises" />
+              <circle class="ornament orn-crimson" cx="170" cy="285" r="8" data-wish="Health, wonder, and bright mornings" />
+              <circle class="ornament orn-ivory" cx="212" cy="308" r="7" data-wish="Dreams blooming into reality" />
+              <circle class="ornament orn-gold" cx="250" cy="296" r="8" data-wish="Endless reasons to smile" />
+            </g>
+
+            <!-- Star Topper -->
+            <g class="tree-star-topper">
+              <circle cx="180" cy="52" r="22" fill="#fde395" opacity="0.22" />
+              <path
+                d="M180 22 L187 43 L209 43 L191 56 L198 77 L180 64 L162 77 L169 56 L151 43 L173 43 Z"
+                fill="#ffe598"
+                stroke="#fff7dc"
+                stroke-width="1.2"
+              />
+            </g>
+          </svg>
+        </div>
+
+        <div class="cinematic-caption caption-bottom-overlay">
+          <p class="caption-kicker">Chapter II · The Living Evergreen</p>
+          <h2 class="caption-line">
+            Every golden light kindles a blessing meant especially for you,
+            <span class="dynamic-receiver highlight-gold">Receiver</span>.
+          </h2>
+        </div>
+      </section>
+
+      <!-- SCENE 3: THE GIFT BOX UNFOLDING -->
+      <section class="scene-layer scene-gift" id="sceneGift">
+        <div class="gift-stage">
+          <div class="gift-box" id="animatedGiftBox">
+            <div class="gift-light-beam"></div>
+            <div class="gift-lid">
+              <div class="gift-bow-left"></div>
+              <div class="gift-bow-right"></div>
+              <div class="gift-ribbon-top"></div>
+            </div>
+            <div class="gift-body">
+              <div class="gift-ribbon-vert"></div>
+              <div class="gift-ribbon-horiz"></div>
+            </div>
+          </div>
+          <p class="gift-whisper">Unwrapping your personal message&hellip;</p>
+        </div>
+      </section>
+
+      <!-- SCENE 4: GRAND PERSONALIZED WISH REVEAL -->
+      <section class="scene-layer scene-finale" id="sceneFinale">
+        <article class="finale-card" id="finaleCard">
+          <div class="finale-ribbon-badge" id="wishTypeBadge">✦ Merry Christmas 2026 ✦</div>
+
+          <h2 class="finale-heading">
+            Merry Christmas,<br />
+            <span class="finale-receiver dynamic-receiver">Receiver</span>
+          </h2>
+
+          <div class="finale-divider" aria-hidden="true">
+            <span></span>
+            <i>❄</i>
+            <span></span>
+          </div>
+
+          <p class="finale-poem" id="finaleMessage">
+            May this winter season wrap your world in quiet wonder, golden light, and moments that stay
+            warm in memory forever. May every door ahead open to joy, every evening feel like home,
+            and every wish you whisper to the stars find its way back to you.
+          </p>
+
+          <!-- Multi-Wish Switcher (when 2+ wishes exist for this viewer) -->
+          <div class="wish-carousel-nav hidden" id="wishCarouselNav">
+            <button type="button" class="carousel-btn" id="prevWishBtn" aria-label="Previous wish">← Prev</button>
+            <div class="carousel-center">
+              <span class="wish-counter" id="wishCounter">Wish 1 of 1</span>
+              <div class="wish-dots" id="wishDots"></div>
+            </div>
+            <button type="button" class="carousel-btn" id="nextWishBtn" aria-label="Next wish">Next →</button>
+          </div>
+
+          <div class="finale-signature-block">
+            <span class="sig-label">With warmest Christmas wishes from,</span>
+            <span class="sig-name dynamic-sender">Sender</span>
+          </div>
+
+          <!-- Interactive Ornament Blessing Toast -->
+          <div class="wish-toast" id="wishToast" aria-live="polite"></div>
+
+          <div class="finale-actions">
+            <button type="button" id="lanternBtn" class="action-btn action-primary">
+              <span>✨</span> Release a Wish Lantern
+            </button>
+            <button type="button" id="leaveReplyToggleBtn" class="action-btn action-secondary">
+              <span>💌</span> Leave a Wish for <span class="dynamic-sender">Sender</span>
+            </button>
+            <button type="button" id="downloadCardBtn" class="action-btn action-secondary">
+              <span>🖼</span> Save Card
+            </button>
+            <button type="button" id="shareLinkBtn" class="action-btn action-secondary">
+              <span>🔗</span> Copy Link
+            </button>
+          </div>
+
+          <!-- Receiver-to-Sender Private Reply Drawer -->
+          <form class="reply-drawer hidden" id="leaveReplyForm">
+            <label for="replyMessageInput">
+              Send a private Christmas wish back to <strong class="dynamic-sender">Sender</strong>
+              <span class="label-hint">(Only the sender can read this)</span>
+            </label>
+            <textarea
+              id="replyMessageInput"
+              rows="3"
+              maxlength="450"
+              placeholder="Write your Christmas wish or reply..."
+              required
+            ></textarea>
+            <div class="reply-drawer-actions">
+              <button type="button" id="cancelReplyBtn" class="text-link-btn">Cancel</button>
+              <button type="submit" class="action-btn action-primary">Send Wish Privately ✨</button>
+            </div>
+          </form>
+
+          <div class="finale-sub-actions">
+            <button type="button" id="replayBtn" class="text-link-btn">↺ Replay Animatic</button>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <button type="button" id="resetNamesBtn" class="text-link-btn">✎ Enter Different Names</button>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <!-- Bottom Cinema Timeline & Skip Control -->
+    <footer class="cinema-controls" id="cinemaControls">
+      <div class="chapter-pills">
+        <span class="chapter-pill" data-chapter="1">I. Starlight</span>
+        <span class="chapter-pill" data-chapter="2">II. Evergreen</span>
+        <span class="chapter-pill" data-chapter="3">III. Unwrap</span>
+        <span class="chapter-pill" data-chapter="4">IV. Your Wish</span>
+      </div>
+      <div class="timeline-track" aria-hidden="true">
+        <div class="timeline-fill" id="timelineFill"></div>
+      </div>
+      <button type="button" id="skipCinemaBtn" class="skip-btn">Skip to Wish →</button>
+    </footer>
+  </main>
+
+  <!-- SENDER-ONLY DASHBOARD MODAL (PIN PROTECTED) -->
+  <aside id="studioModal" class="studio-modal hidden" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
+    <div class="studio-backdrop" id="studioBackdrop"></div>
+    <div class="studio-panel">
+      <div class="studio-header">
+        <div>
+          <p class="studio-eyebrow">Sender-Only Portal</p>
+          <h2 class="studio-title" id="studioTitle">Manage Wishes, Replies &amp; Visitors</h2>
+        </div>
+        <button type="button" class="studio-close-btn" id="closeStudioBtn" aria-label="Close Sender Portal">✕</button>
+      </div>
+
+      <!-- Host PIN Gate -->
+      <div class="studio-pin-gate hidden" id="studioPinGate">
+        <p class="studio-desc">
+          Only the sender can view friend replies, visitor counts, and custom wish controls. Enter your Sender PIN to unlock.
+        </p>
+        <div class="studio-pin-row">
+          <input type="password" id="studioPinInput" placeholder="Enter Sender PIN" autocomplete="off" />
+          <button type="button" id="unlockStudioBtn" class="action-btn action-primary">Unlock Portal</button>
+        </div>
+        <p class="form-error" id="studioPinError"></p>
+      </div>
+
+      <!-- Main Sender Dashboard -->
+      <div class="studio-body" id="studioBody">
+        <div class="studio-tabs" role="tablist">
+          <button type="button" class="studio-tab active" data-tab="friends" role="tab">👥 Friends &amp; Links</button>
+          <button type="button" class="studio-tab" data-tab="defaults" role="tab">❄ Default Wishes</button>
+          <button type="button" class="studio-tab" data-tab="analytics" role="tab">
+            📬 Inbox &amp; Visitors <span class="tab-badge hidden" id="unreadBadge">0</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: FRIENDS & MULTI-WISH LINK BUILDER -->
+        <div class="studio-tab-panel" id="tabFriends">
+          <p class="studio-desc">
+            Add a friend with <strong>one or multiple personal wishes</strong> (plus Default Wishes).
+            Friends not on your list can only view Default Wishes.
+          </p>
+
+          <form id="studioForm" class="studio-form" novalidate>
+            <div class="input-grid">
+              <div class="field-group">
+                <label for="studioSender">My Name <span class="label-hint">(Saved as default)</span></label>
+                <div class="input-shell">
+                  <span class="input-icon" aria-hidden="true">✦</span>
+                  <input type="text" id="studioSender" placeholder="e.g. Arun" maxlength="36" required />
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="studioReceiver">Friend&rsquo;s Name <span class="label-hint">(Receiver)</span></label>
+                <div class="input-shell">
+                  <span class="input-icon" aria-hidden="true">❄</span>
+                  <input type="text" id="studioReceiver" placeholder="e.g. Priya" maxlength="36" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="label-row">
+                <label>Personal Wishes for This Friend</label>
+                <div class="preset-pills">
+                  <button type="button" class="preset-btn" data-preset="warm">Warm</button>
+                  <button type="button" class="preset-btn" data-preset="friend">Best Friend</button>
+                  <button type="button" class="preset-btn" data-preset="family">Family</button>
+                  <button type="button" class="preset-btn" data-preset="short">Short</button>
+                </div>
+              </div>
+              <div id="friendWishesContainer" class="multi-wish-inputs"></div>
+              <button type="button" id="addFriendWishBtn" class="mini-btn add-wish-btn">
+                + Add Another Wish for This Friend
+              </button>
+            </div>
+
+            <div class="input-grid">
+              <div class="field-group">
+                <label for="studioPasscode">Secret Passcode <span class="label-hint">(Optional extra lock)</span></label>
+                <div class="input-shell">
+                  <span class="input-icon" aria-hidden="true">🔑</span>
+                  <input type="text" id="studioPasscode" placeholder="Leave blank or add PIN" maxlength="36" autocomplete="off" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="studioHint">Hint for Friend <span class="label-hint">(Optional clue)</span></label>
+                <div class="input-shell">
+                  <span class="input-icon" aria-hidden="true">💡</span>
+                  <input type="text" id="studioHint" placeholder="e.g. Use my nickname" maxlength="60" autocomplete="off" />
+                </div>
+              </div>
+            </div>
+
+            <label class="studio-toggle">
+              <input type="checkbox" id="studioIncludeDefaults" checked />
+              <span>
+                <strong>Also include Default Wishes:</strong> Let this friend view both their personal wishes and your default wishes.
+              </span>
+            </label>
+
+            <label class="studio-toggle">
+              <input type="checkbox" id="studioLockToggle" checked />
+              <span>
+                <strong>Strict Name Lock:</strong> Encrypt link &amp; block anyone else from opening with wrong names.
+              </span>
+            </label>
+
+            <p class="form-error" id="studioError"></p>
+
+            <div class="studio-submit-row">
+              <button type="button" id="exportConfigBtn" class="action-btn action-secondary">⬇ Export config.js</button>
+              <button type="submit" class="action-btn action-primary">✨ Save &amp; Generate Link</button>
+            </div>
+          </form>
+
+          <div class="generated-box hidden" id="generatedBox">
+            <label for="generatedLinkInput">Private Link Ready to Send:</label>
+            <div class="generated-row">
+              <input type="text" id="generatedLinkInput" readonly />
+              <button type="button" id="copyGeneratedBtn" class="action-btn action-secondary">Copy</button>
+              <button type="button" id="previewGeneratedBtn" class="action-btn action-secondary">Test</button>
+            </div>
+            <p class="generated-note" id="generatedNote"></p>
+          </div>
+
+          <div class="saved-links-section hidden" id="savedLinksSection">
+            <div class="saved-header">
+              <h3>Added Friends &amp; Links</h3>
+              <button type="button" id="clearSavedLinksBtn" class="text-link-btn">Clear saved</button>
+            </div>
+            <ul class="saved-links-list" id="savedLinksList"></ul>
+          </div>
+        </div>
+
+        <!-- TAB 2: DEFAULT WISHES MANAGER -->
+        <div class="studio-tab-panel hidden" id="tabDefaults">
+          <p class="studio-desc">
+            Add or remove <strong>Default Wishes</strong>. Anyone who is <em>not</em> in your added friends list
+            can only view these default wishes. Export <code>config.js</code> before hosting to bake them in permanently.
+          </p>
+
+          <div class="default-wish-adder">
+            <textarea
+              id="newDefaultWishInput"
+              rows="3"
+              maxlength="600"
+              placeholder="Write a new default Christmas wish to add..."
+            ></textarea>
+            <button type="button" id="addDefaultWishBtn" class="action-btn action-primary">+ Add Default Wish</button>
+          </div>
+
+          <ul class="saved-links-list default-wishes-list" id="defaultWishesList"></ul>
+        </div>
+
+        <!-- TAB 3: SENDER-ONLY INBOX & VISITOR TRACKER -->
+        <div class="studio-tab-panel hidden" id="tabAnalytics">
+          <div class="sync-banner" id="syncStatusBanner">
+            <span id="syncStatusText">💾 Local Browser Tracking</span>
+            <button type="button" id="refreshAnalyticsBtn" class="mini-btn">↻ Refresh</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <strong id="statTotalVisits">0</strong>
+              <span>Total Opens</span>
+            </div>
+            <div class="stat-card">
+              <strong id="statUniqueReceivers">0</strong>
+              <span>Unique Receivers</span>
+            </div>
+            <div class="stat-card">
+              <strong id="statRepliesCount">0</strong>
+              <span>Wishes For You</span>
+            </div>
+          </div>
+
+          <div class="analytics-section">
+            <div class="saved-header">
+              <h3>Who Opened &amp; Visit Counts</h3>
+              <button type="button" id="clearVisitsBtn" class="text-link-btn">Clear local</button>
+            </div>
+            <ul class="saved-links-list" id="visitorsList"></ul>
+          </div>
+
+          <div class="analytics-section">
+            <div class="saved-header">
+              <h3>Wishes Friends Left For You</h3>
+              <button type="button" id="clearRepliesBtn" class="text-link-btn">Clear local</button>
+            </div>
+            <ul class="saved-links-list" id="repliesList"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
