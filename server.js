@@ -102,6 +102,14 @@ function safeVisitKey(receiver, sender) {
   return `${normalizeKey(receiver)}__${normalizeKey(sender)}`.slice(0, 120);
 }
 
+function computeFriendId(sender, receiver) {
+  return crypto
+    .createHash('sha256')
+    .update(`${normalizeKey(sender)}|${normalizeKey(receiver)}`)
+    .digest('hex')
+    .slice(0, 16);
+}
+
 async function getSetting(key, fallback) {
   if (!pool || !dbReady) return fallback;
   try {
@@ -212,6 +220,58 @@ app.get('/api/public-config', async (req, res) => {
   }
 });
 
+// Check whether a specific encrypted friend link was later removed/cleared by the sender
+app.get('/api/link-status', async (req, res) => {
+  const fid = String(req.query.fid || '').trim();
+  const ts = Number(req.query.ts) || 0;
+  try {
+    const [removedMap, clearedAt] = await Promise.all([
+      getSetting('removed_friends', {}),
+      getSetting('friends_cleared_at', 0),
+    ]);
+    const removedAt = fid && removedMap && typeof removedMap === 'object' ? Number(removedMap[fid] || 0) : 0;
+    const isCleared = Boolean(Number(clearedAt) > 0 && ts > 0 && Number(clearedAt) >= ts);
+    const isRemoved = Boolean(removedAt > 0 && (ts === 0 || removedAt >= ts));
+    return res.json({ removed: isCleared || isRemoved });
+  } catch {
+    return res.json({ removed: false });
+  }
+});
+
+// Check whether a sender+receiver pair from an older link was removed from the friend list
+app.post('/api/check-friend-removed', async (req, res) => {
+  const sender = formatName(req.body?.sender);
+  const receiver = formatName(req.body?.receiver);
+  if (!sender || !receiver) {
+    return res.json({ removed: false });
+  }
+  try {
+    const [friends, removedMap, clearedAt, defaultWishes] = await Promise.all([
+      getFriendsList(),
+      getSetting('removed_friends', {}),
+      getSetting('friends_cleared_at', 0),
+      getDefaultWishes(),
+    ]);
+    const fid = computeFriendId(sender, receiver);
+    const stillActive = friends.some(
+      (f) => normalizeKey(f.sender) === normalizeKey(sender) && normalizeKey(f.receiver) === normalizeKey(receiver)
+    );
+    const wasRemoved = Boolean((removedMap && removedMap[fid]) || Number(clearedAt) > 0);
+    if (!stillActive && wasRemoved) {
+      const randomDefault = pickRandomItem(defaultWishes);
+      return res.json({
+        removed: true,
+        sender,
+        receiver,
+        wishList: randomDefault ? [{ type: 'default', text: randomDefault }] : [],
+      });
+    }
+    return res.json({ removed: false });
+  } catch {
+    return res.json({ removed: false });
+  }
+});
+
 // Unlock root-URL wish check (server-side keeps other friends' wishes private)
 app.post('/api/unlock', async (req, res) => {
   const sender = formatName(req.body?.sender);
@@ -248,7 +308,14 @@ app.post('/api/unlock', async (req, res) => {
 
     const expectedPin = String(found.passcode || '').trim();
     if (expectedPin && passcode !== expectedPin) {
-      return res.status(403).json({ ok: false, error: 'The secret passcode does not match this wish.' });
+      return res.status(403).json({
+        ok: false,
+        needsPasscode: true,
+        hint: found.hint || '',
+        error: passcode
+          ? 'The secret passcode does not match this wish.'
+          : 'This special wish requires your secret passcode. Enter it below to unlock.',
+      });
     }
 
     const personal =
@@ -436,12 +503,55 @@ app.post('/api/admin/friends', requireStudioPin, async (req, res) => {
     const filtered = current.filter(
       (f) => !(normalizeKey(f.sender) === normalizeKey(friend.sender) && normalizeKey(f.receiver) === normalizeKey(friend.receiver))
     );
-    filtered.unshift(friend);
+    const entry = { ...friend, fid: computeFriendId(friend.sender, friend.receiver), updatedAt: Date.now() };
+    filtered.unshift(entry);
     await setSetting('friends', filtered);
+
+    const removedMap = await getSetting('removed_friends', {});
+    if (removedMap && typeof removedMap === 'object' && removedMap[entry.fid]) {
+      delete removedMap[entry.fid];
+      await setSetting('removed_friends', removedMap);
+    }
+
     return res.json({ ok: true, friends: filtered });
   } catch (err) {
     console.error('save friend error:', err.message);
     return res.status(500).json({ ok: false, error: 'Failed to save friend' });
+  }
+});
+
+app.post('/api/admin/friends/remove', requireStudioPin, async (req, res) => {
+  const sender = formatName(req.body?.sender);
+  const receiver = formatName(req.body?.receiver);
+  if (!sender || !receiver) {
+    return res.status(400).json({ ok: false, error: 'Missing sender or receiver.' });
+  }
+  try {
+    const current = await getFriendsList();
+    const filtered = current.filter(
+      (f) => !(normalizeKey(f.sender) === normalizeKey(sender) && normalizeKey(f.receiver) === normalizeKey(receiver))
+    );
+    await setSetting('friends', filtered);
+
+    const removedMap = (await getSetting('removed_friends', {})) || {};
+    removedMap[computeFriendId(sender, receiver)] = Date.now();
+    await setSetting('removed_friends', removedMap);
+
+    return res.json({ ok: true, friends: filtered });
+  } catch (err) {
+    console.error('remove friend error:', err.message);
+    return res.status(500).json({ ok: false, error: 'Failed to remove friend' });
+  }
+});
+
+app.delete('/api/admin/friends', requireStudioPin, async (req, res) => {
+  try {
+    await setSetting('friends', []);
+    await setSetting('friends_cleared_at', Date.now());
+    return res.json({ ok: true, friends: [] });
+  } catch (err) {
+    console.error('clear friends error:', err.message);
+    return res.status(500).json({ ok: false, error: 'Failed to clear friends' });
   }
 });
 

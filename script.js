@@ -154,6 +154,7 @@
     serverMode: false,
     dbConnected: false,
     serverConfig: null,
+    serverFriends: [],
     studioPinSession: '',
     studioUnlocked: false,
     muted: false,
@@ -1061,16 +1062,33 @@
     );
   }
 
+  async function computeFriendId(sender, receiver) {
+    const raw = `${normalizeKeyPart(sender)}|${normalizeKeyPart(receiver)}`;
+    if (window.crypto && window.crypto.subtle) {
+      const hashBuf = await window.crypto.subtle.digest('SHA-256', utf8Encode(raw));
+      return Array.from(new Uint8Array(hashBuf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('')
+        .slice(0, 16);
+    }
+    const [h1, h2] = fnv64Pair(utf8Encode(raw), 42);
+    return `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
+  }
+
   async function encryptWishToken({ sender, receiver, wishes, message, passcode, hint, includeDefaults = true, locked = true }) {
     const cleanHint = (hint || '').trim();
     const cleanWishes = Array.isArray(wishes) && wishes.length
       ? wishes.map((w) => w.trim()).filter(Boolean)
       : [String(message || DEFAULT_MESSAGE).trim()];
+    const fid = await computeFriendId(sender, receiver);
+    const ts = Date.now();
 
     if (!locked) {
       const openEnv = {
         v: 1,
         m: 'open',
+        fid,
+        ts,
         s: formatName(sender),
         r: formatName(receiver),
         wishes: cleanWishes,
@@ -1099,6 +1117,8 @@
         v: 1,
         m: 'aes',
         p: passcode && passcode.trim() ? 1 : 0,
+        fid,
+        ts,
         h: cleanHint,
         s: bytesToUrlB64(salt),
         i: bytesToUrlB64(iv),
@@ -1123,6 +1143,8 @@
       v: 1,
       m: 'lite',
       p: passcode && passcode.trim() ? 1 : 0,
+      fid,
+      ts,
       h: cleanHint,
       s: bytesToUrlB64(salt),
       t: `${mac1.toString(16)}-${mac2.toString(16)}`,
@@ -1212,8 +1234,51 @@
   // Storage helpers for Default Wishes, Added Friends, Visits & Replies
   const STORAGE_DEFAULTS_KEY = 'christmas_wish_default_list_v2';
   const STORAGE_FRIENDS_KEY = 'christmas_wish_friends_v1';
+  const STORAGE_REMOVED_KEY = 'christmas_wish_removed_friends_v1';
   const STORAGE_VISITS_KEY = 'christmas_wish_visits_v1';
   const STORAGE_REPLIES_KEY = 'christmas_wish_replies_v1';
+
+  function getRemovedFriendsState() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_REMOVED_KEY) || '{}');
+      return {
+        clearedAt: Number(parsed.clearedAt) || 0,
+        removedFids: parsed.removedFids && typeof parsed.removedFids === 'object' ? parsed.removedFids : {},
+      };
+    } catch {
+      return { clearedAt: 0, removedFids: {} };
+    }
+  }
+
+  function markLocalFriendRemoved(fid) {
+    const cur = getRemovedFriendsState();
+    if (fid) cur.removedFids[fid] = Date.now();
+    localStorage.setItem(STORAGE_REMOVED_KEY, JSON.stringify(cur));
+  }
+
+  function markLocalFriendRestored(fid) {
+    const cur = getRemovedFriendsState();
+    if (fid && cur.removedFids[fid]) {
+      delete cur.removedFids[fid];
+      localStorage.setItem(STORAGE_REMOVED_KEY, JSON.stringify(cur));
+    }
+  }
+
+  function markLocalFriendsCleared() {
+    const cur = getRemovedFriendsState();
+    cur.clearedAt = Date.now();
+    localStorage.setItem(STORAGE_REMOVED_KEY, JSON.stringify(cur));
+  }
+
+  function isEnvelopeLocallyRemoved(env, fidOverride) {
+    if (!env) return false;
+    const cur = getRemovedFriendsState();
+    const fid = fidOverride || env.fid;
+    const ts = Number(env.ts) || 0;
+    if (cur.clearedAt > 0 && (ts === 0 || cur.clearedAt >= ts)) return true;
+    if (fid && cur.removedFids[fid] && (ts === 0 || cur.removedFids[fid] >= ts)) return true;
+    return false;
+  }
 
   function getDefaultWishes() {
     if (state.serverMode && state.serverConfig && Array.isArray(state.serverConfig.defaultWishes) && state.serverConfig.defaultWishes.length) {
@@ -1320,7 +1385,13 @@
 
     const expectedPin = (found.passcode || '').trim();
     if (expectedPin && (passcode || '').trim() !== expectedPin) {
-      return { error: 'The secret passcode does not match this wish.' };
+      return {
+        needsPasscode: true,
+        hint: found.hint || '',
+        error: passcode && passcode.trim()
+          ? 'The secret passcode does not match this wish.'
+          : 'This special wish requires your secret passcode. Enter it below to unlock.',
+      };
     }
 
     const personal = Array.isArray(found.wishes) && found.wishes.length
@@ -1817,6 +1888,8 @@
           if (state.serverConfig) {
             state.serverConfig.defaultWishes = data.defaultWishes || state.serverConfig.defaultWishes;
           }
+          state.serverFriends = Array.isArray(data.friends) ? data.friends : [];
+          renderSavedLinks();
           return {
             visits: Array.isArray(data.visits) ? data.visits : [],
             replies: Array.isArray(data.replies) ? data.replies : [],
@@ -1906,23 +1979,61 @@
     }
 
     if (state.activeEnvelope && state.activeEnvelope.m !== 'open') {
-      if (state.activeEnvelope.p === 1 && !passcode.trim()) {
-        triggerGateError('Please enter the secret passcode to unlock this private wish.', [passcodeInput]);
-        return;
+      // Check if this friend was later removed/cleared from the sender's friends list
+      let wasRemoved = isEnvelopeLocallyRemoved(state.activeEnvelope, await computeFriendId(sender, receiver));
+      if (!wasRemoved && state.serverMode) {
+        try {
+          const chk = await fetch('/api/check-friend-removed', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sender, receiver }),
+          });
+          if (chk.ok) {
+            const chkData = await chk.json();
+            if (chkData.removed) {
+              wasRemoved = true;
+              state.activeEnvelope = null;
+              passcodeGroup.classList.add('hidden');
+              state.sender = chkData.sender || sender;
+              state.receiver = chkData.receiver || receiver;
+              state.wishList = chkData.wishList && chkData.wishList.length ? chkData.wishList : buildWishItems([], true);
+              state.wishIndex = 0;
+              state.accessTier = 'Default Only';
+            }
+          }
+        } catch {
+          // ignore
+        }
+      } else if (wasRemoved) {
+        state.activeEnvelope = null;
+        passcodeGroup.classList.add('hidden');
+        state.sender = sender;
+        state.receiver = receiver;
+        state.wishList = buildWishItems([], true);
+        state.wishIndex = 0;
+        state.accessTier = 'Default Only';
       }
-      const unlocked = await decryptWishEnvelope(state.activeEnvelope, sender, receiver, passcode);
-      if (!unlocked) {
-        triggerGateError(
-          'The wax seal stays locked — the sender name, receiver name, or passcode does not match this wish.',
-          state.activeEnvelope.p === 1 ? [senderInput, receiverInput, passcodeInput] : [senderInput, receiverInput]
-        );
-        return;
+
+      if (!wasRemoved) {
+        if (state.activeEnvelope.p === 1 && !passcode.trim()) {
+          passcodeGroup.classList.remove('hidden');
+          triggerGateError('Please enter the secret passcode to unlock this private wish.', [passcodeInput]);
+          return;
+        }
+        const unlocked = await decryptWishEnvelope(state.activeEnvelope, sender, receiver, passcode);
+        if (!unlocked) {
+          triggerGateError(
+            'The wax seal stays locked — the sender name, receiver name, or passcode does not match this wish.',
+            state.activeEnvelope.p === 1 ? [senderInput, receiverInput, passcodeInput] : [senderInput, receiverInput]
+          );
+          return;
+        }
+        state.sender = unlocked.sender;
+        state.receiver = unlocked.receiver;
+        state.wishList = buildWishItems(unlocked.wishes, unlocked.includeDefaults);
+        state.wishIndex = 0;
+        state.accessTier = 'Private Link';
       }
-      state.sender = unlocked.sender;
-      state.receiver = unlocked.receiver;
-      state.wishList = buildWishItems(unlocked.wishes, unlocked.includeDefaults);
-      state.wishIndex = 0;
-      state.accessTier = 'Private Link';
     } else if (state.activeEnvelope && state.activeEnvelope.m === 'open') {
       const openUnlocked = await decryptWishEnvelope(state.activeEnvelope, sender, receiver, '');
       state.sender = openUnlocked.sender;
@@ -1939,7 +2050,15 @@
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
-          const badFields = (data.error || '').toLowerCase().includes('passcode')
+          if (data.needsPasscode) {
+            passcodeGroup.classList.remove('hidden');
+            if (data.hint) {
+              gateHint.textContent = `💡 Hint from sender: ${data.hint}`;
+              gateHint.classList.remove('hidden');
+            }
+            if (passcodeInput) passcodeInput.focus();
+          }
+          const badFields = data.needsPasscode
             ? [passcodeInput]
             : [senderInput, receiverInput];
           triggerGateError(data.error || 'Could not unlock wish.', badFields);
@@ -1957,7 +2076,15 @@
     } else {
       const matched = matchConfigWish(sender, receiver, passcode);
       if (matched.error) {
-        const badFields = matched.error.toLowerCase().includes('passcode')
+        if (matched.needsPasscode) {
+          passcodeGroup.classList.remove('hidden');
+          if (matched.hint) {
+            gateHint.textContent = `💡 Hint from sender: ${matched.hint}`;
+            gateHint.classList.remove('hidden');
+          }
+          if (passcodeInput) passcodeInput.focus();
+        }
+        const badFields = matched.needsPasscode
           ? [passcodeInput]
           : [senderInput, receiverInput];
         triggerGateError(matched.error, badFields);
@@ -2306,8 +2433,105 @@
     renderSavedLinks();
   }
 
+  async function removeFriendEntry(sender, receiver) {
+    const nSender = normalizeKeyPart(sender);
+    const nReceiver = normalizeKeyPart(receiver);
+
+    // Remove from local friends list
+    try {
+      const friends = JSON.parse(localStorage.getItem(STORAGE_FRIENDS_KEY) || '[]');
+      const filtered = friends.filter(
+        (f) => !(normalizeKeyPart(f.sender) === nSender && normalizeKeyPart(f.receiver) === nReceiver)
+      );
+      localStorage.setItem(STORAGE_FRIENDS_KEY, JSON.stringify(filtered));
+    } catch {
+      // ignore
+    }
+
+    // Remove from local saved links list
+    const remainingLinks = getSavedLinks().filter(
+      (item) => !(normalizeKeyPart(item.sender) === nSender && normalizeKeyPart(item.receiver) === nReceiver)
+    );
+    localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(remainingLinks));
+
+    // Mark removed locally
+    const fid = await computeFriendId(sender, receiver);
+    markLocalFriendRemoved(fid);
+
+    // Remove from serverFriends cache and Neon DB
+    state.serverFriends = (state.serverFriends || []).filter(
+      (f) => !(normalizeKeyPart(f.sender) === nSender && normalizeKeyPart(f.receiver) === nReceiver)
+    );
+    if (state.serverMode && state.studioPinSession) {
+      try {
+        const res = await fetch('/api/admin/friends/remove', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-studio-pin': state.studioPinSession,
+          },
+          body: JSON.stringify({ sender, receiver }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.friends)) {
+            state.serverFriends = data.friends;
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    renderSavedLinks();
+    configureGateFromRoute();
+  }
+
+  async function buildFriendUrlFromRecord(item) {
+    if (item.url) return item.url;
+    const token = await encryptWishToken({
+      sender: item.sender,
+      receiver: item.receiver,
+      wishes: Array.isArray(item.wishes) && item.wishes.length ? item.wishes : [item.previewWish || DEFAULT_MESSAGE],
+      passcode: item.passcode || '',
+      hint: item.hint || '',
+      includeDefaults: item.includeDefaults !== false,
+      locked: true,
+    });
+    const baseUrl = window.location.href.split('#')[0].split('?')[0];
+    return `${baseUrl}#w=${token}`;
+  }
+
   function renderSavedLinks() {
-    const items = getSavedLinks();
+    const localItems = getSavedLinks();
+    const serverItems = Array.isArray(state.serverFriends) ? state.serverFriends : [];
+    const mergedMap = new Map();
+
+    serverItems.forEach((f) => {
+      if (!f || !f.sender || !f.receiver) return;
+      const key = `${normalizeKeyPart(f.sender)}|${normalizeKeyPart(f.receiver)}`;
+      mergedMap.set(key, {
+        sender: f.sender,
+        receiver: f.receiver,
+        locked: true,
+        hasPin: Boolean(f.passcode && String(f.passcode).trim()),
+        passcode: f.passcode || '',
+        hint: f.hint || '',
+        includeDefaults: f.includeDefaults !== false,
+        wishCount: Array.isArray(f.wishes) ? f.wishes.length : 1,
+        wishes: f.wishes,
+        previewWish: Array.isArray(f.wishes) && f.wishes.length ? f.wishes[0] : DEFAULT_MESSAGE,
+      });
+    });
+
+    localItems.forEach((item) => {
+      if (!item || !item.sender || !item.receiver) return;
+      const key = `${normalizeKeyPart(item.sender)}|${normalizeKeyPart(item.receiver)}`;
+      const existing = mergedMap.get(key) || {};
+      mergedMap.set(key, { ...existing, ...item });
+    });
+
+    const items = Array.from(mergedMap.values());
     if (!items.length) {
       savedLinksSection.classList.add('hidden');
       savedLinksList.innerHTML = '';
@@ -2337,14 +2561,15 @@
       copyBtn.className = 'mini-btn';
       copyBtn.textContent = 'Copy';
       copyBtn.addEventListener('click', async () => {
+        const linkUrl = await buildFriendUrlFromRecord(item);
         try {
-          await navigator.clipboard.writeText(item.url);
+          await navigator.clipboard.writeText(linkUrl);
           copyBtn.textContent = 'Copied!';
           setTimeout(() => {
             copyBtn.textContent = 'Copy';
           }, 1600);
         } catch {
-          generatedLinkInput.value = item.url;
+          generatedLinkInput.value = linkUrl;
           generatedBox.classList.remove('hidden');
         }
       });
@@ -2353,9 +2578,10 @@
       testBtn.type = 'button';
       testBtn.className = 'mini-btn';
       testBtn.textContent = 'Test';
-      testBtn.addEventListener('click', () => {
+      testBtn.addEventListener('click', async () => {
+        const linkUrl = await buildFriendUrlFromRecord(item);
         closeStudio();
-        window.location.hash = new URL(item.url).hash;
+        window.location.hash = new URL(linkUrl).hash;
       });
 
       const cardBtn = document.createElement('button');
@@ -2371,7 +2597,15 @@
         });
       });
 
-      actions.append(copyBtn, testBtn, cardBtn);
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'mini-btn';
+      removeBtn.textContent = 'Remove';
+      removeBtn.addEventListener('click', () => {
+        removeFriendEntry(item.sender, item.receiver);
+      });
+
+      actions.append(copyBtn, testBtn, cardBtn, removeBtn);
       li.append(meta, actions);
       savedLinksList.appendChild(li);
     });
@@ -2652,10 +2886,11 @@
     };
 
     saveFriendLocally(friendObj);
+    markLocalFriendRestored(await computeFriendId(sender, receiver));
 
     if (state.serverMode && state.studioPinSession) {
       try {
-        await fetch('/api/admin/friends', {
+        const res = await fetch('/api/admin/friends', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -2663,6 +2898,12 @@
           },
           body: JSON.stringify({ friend: friendObj }),
         });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.friends)) {
+            state.serverFriends = data.friends;
+          }
+        }
       } catch {
         // Local & encrypted URL still work
       }
@@ -2789,15 +3030,33 @@
     window.location.hash = new URL(generatedLinkInput.value).hash;
   });
 
-  clearSavedLinksBtn.addEventListener('click', () => {
+  clearSavedLinksBtn.addEventListener('click', async () => {
     localStorage.removeItem(STORAGE_LINKS_KEY);
+    localStorage.removeItem(STORAGE_FRIENDS_KEY);
+    markLocalFriendsCleared();
+    state.serverFriends = [];
+    if (state.serverConfig) {
+      state.serverConfig.hasPasscodeFriends = false;
+    }
+    if (state.serverMode && state.studioPinSession) {
+      try {
+        await fetch('/api/admin/friends', {
+          method: 'DELETE',
+          headers: { 'x-studio-pin': state.studioPinSession },
+        });
+      } catch {
+        // ignore
+      }
+    }
+    generatedBox.classList.add('hidden');
     renderSavedLinks();
+    configureGateFromRoute();
   });
 
   // =========================================================================
   // 8. INITIALIZE GATE MODE FROM HASH / QUERY / CONFIG
   // =========================================================================
-  function configureGateFromRoute() {
+  async function configureGateFromRoute() {
     const hash = window.location.hash || '';
     const params = new URLSearchParams(window.location.search);
     const rawToken = hash.startsWith('#w=')
@@ -2811,6 +3070,26 @@
     if (passcodeInput) passcodeInput.value = '';
 
     const forceStudio = params.get('studio') === '1';
+
+    if (state.activeEnvelope) {
+      let removed = isEnvelopeLocallyRemoved(state.activeEnvelope);
+      if (!removed && state.serverMode && state.activeEnvelope.fid) {
+        try {
+          const res = await fetch(
+            `/api/link-status?fid=${encodeURIComponent(state.activeEnvelope.fid)}&ts=${encodeURIComponent(state.activeEnvelope.ts || 0)}`
+          );
+          if (res.ok) {
+            const data = await res.json();
+            removed = Boolean(data.removed);
+          }
+        } catch {
+          removed = false;
+        }
+      }
+      if (removed) {
+        state.activeEnvelope = null;
+      }
+    }
 
     if (state.activeEnvelope) {
       const env = state.activeEnvelope;
@@ -2845,10 +3124,6 @@
       return;
     }
 
-    const friends = getConfiguredFriends();
-    const anyPasscode =
-      (state.serverConfig && state.serverConfig.hasPasscodeFriends) ||
-      friends.some((f) => f.passcode && f.passcode.trim());
     const allowUnlisted =
       state.serverConfig && typeof state.serverConfig.allowUnlistedDefaults === 'boolean'
         ? state.serverConfig.allowUnlistedDefaults
@@ -2856,13 +3131,15 @@
     const strictBlocked = !allowUnlisted;
     const defaultSenderVal = (state.serverConfig && state.serverConfig.defaultSender) || HOST_CONFIG.defaultSender || '';
 
+    // Never show passcode upfront on root URL — only reveal it dynamically if the matched friend has a passcode
+    passcodeGroup.classList.add('hidden');
+
     if (strictBlocked) {
       lockStatusBadge.classList.remove('hidden');
       lockStatusBadge.querySelector('span:last-child').textContent = 'Host Locked · Invited Friends Only';
       gateTitle.textContent = 'Unlock Your Private Wish';
       gateSubtitle.textContent =
         'Enter the sender name and your invited receiver name to break the wax seal.';
-      passcodeGroup.classList.toggle('hidden', !anyPasscode);
       gateHint.classList.add('hidden');
       inlineStudioBtn.classList.toggle('hidden', Boolean(HOST_CONFIG.studioPin) && !forceStudio);
       if (HOST_CONFIG.studioPin && !forceStudio) {
@@ -2870,7 +3147,6 @@
       }
     } else {
       lockStatusBadge.classList.add('hidden');
-      passcodeGroup.classList.toggle('hidden', !anyPasscode);
       gateHint.classList.add('hidden');
       gateTitle.textContent = 'Unseal Your Christmas Wish';
       gateSubtitle.textContent =
@@ -2948,7 +3224,7 @@
     if (!state.serverMode) {
       state.studioUnlocked = !HOST_CONFIG.studioPin;
     }
-    configureGateFromRoute();
+    await configureGateFromRoute();
     requestAnimationFrame(renderLoop);
   }
 
