@@ -396,9 +396,12 @@
     y: 95,
     targetX: 480,
     targetY: 95,
-    vx: 2.2,
+    vx: 1.6,
     vy: 0,
+    angle: 0,
+    speed: 1.85,
     facing: 1,
+    visualFacing: 1,
     nextWaypointAt: 0,
     nextDropAt: 0,
   };
@@ -535,7 +538,7 @@
       santaRoamer.targetX = w * (0.14 + Math.random() * 0.72);
       santaRoamer.targetY = h * (0.12 + Math.random() * 0.58);
     }
-    santaRoamer.nextWaypointAt = performance.now() + 2600 + Math.random() * 2200;
+    santaRoamer.nextWaypointAt = performance.now() + 4800 + Math.random() * 3400;
   }
 
   function triggerSantaFlyby(dropGifts = true) {
@@ -548,7 +551,7 @@
 
     santaFlight = {
       startTime: performance.now(),
-      duration: 9500,
+      duration: 13500,
       drops: [0.18, 0.36, 0.56, 0.74],
       droppedIndex: 0,
       dropGifts,
@@ -561,12 +564,16 @@
     sleighTrack.classList.remove('fly');
     sleighTrack.classList.add('roam-mode');
     santaRoamer.active = true;
-    santaRoamer.x = state.width * 0.16;
+    santaRoamer.x = state.width * 0.14;
     santaRoamer.y = state.height * 0.13;
-    santaRoamer.vx = 2.4;
-    santaRoamer.vy = 0.2;
+    santaRoamer.angle = 0.05;
+    santaRoamer.speed = 1.85;
+    santaRoamer.vx = 1.85;
+    santaRoamer.vy = 0.1;
+    santaRoamer.facing = 1;
+    santaRoamer.visualFacing = 1;
     pickSantaWaypoint();
-    santaRoamer.nextDropAt = performance.now() + 2200;
+    santaRoamer.nextDropAt = performance.now() + 3000;
   }
 
   function disableSantaRoamer() {
@@ -709,52 +716,68 @@
       const dy = santaRoamer.targetY - santaRoamer.y;
       const distSq = dx * dx + dy * dy;
 
-      if (distSq < 2500 || now >= santaRoamer.nextWaypointAt) {
+      if (distSq < 3600 || now >= santaRoamer.nextWaypointAt) {
         pickSantaWaypoint();
       }
 
-      // Smooth spring-cruise flight around random waypoints
-      santaRoamer.vx = santaRoamer.vx * 0.945 + dx * 0.0026;
-      santaRoamer.vy = santaRoamer.vy * 0.945 + dy * 0.0026;
-      const maxSpeed = 4.6;
-      const speed = Math.hypot(santaRoamer.vx, santaRoamer.vy);
-      if (speed > maxSpeed) {
-        santaRoamer.vx = (santaRoamer.vx / speed) * maxSpeed;
-        santaRoamer.vy = (santaRoamer.vy / speed) * maxSpeed;
-      }
+      // Smooth aerodynamic heading-based steering (curves realistically instead of snapping)
+      const desiredAngle = Math.atan2(dy, dx);
+      const angleDiff = Math.atan2(
+        Math.sin(desiredAngle - santaRoamer.angle),
+        Math.cos(desiredAngle - santaRoamer.angle)
+      );
+      santaRoamer.angle += angleDiff * 0.022;
+
+      // Gentle speed modulation when turning vs cruising straight
+      const targetSpeed = Math.abs(angleDiff) > 0.8 ? 1.45 : 2.15;
+      santaRoamer.speed += (targetSpeed - santaRoamer.speed) * 0.04;
+
+      santaRoamer.vx = Math.cos(santaRoamer.angle) * santaRoamer.speed;
+      santaRoamer.vy = Math.sin(santaRoamer.angle) * santaRoamer.speed;
 
       santaRoamer.x = Math.max(85, Math.min(w - 85, santaRoamer.x + santaRoamer.vx));
       santaRoamer.y = Math.max(48, Math.min(h - 90, santaRoamer.y + santaRoamer.vy));
 
-      if (Math.abs(santaRoamer.vx) > 0.3) {
-        santaRoamer.facing = santaRoamer.vx >= 0 ? 1 : -1;
+      if (santaRoamer.vx > 0.35) {
+        santaRoamer.facing = 1;
+      } else if (santaRoamer.vx < -0.35) {
+        santaRoamer.facing = -1;
       }
 
-      const tiltDeg = Math.max(-13, Math.min(13, santaRoamer.vy * 2.1)) * santaRoamer.facing;
-      const bobY = Math.sin(frameTick * 0.075) * 3.5;
+      // Smooth horizontal turn transition (no instant snap flip)
+      santaRoamer.visualFacing += (santaRoamer.facing - santaRoamer.visualFacing) * 0.075;
+      const scaleX =
+        santaRoamer.visualFacing >= 0
+          ? Math.max(0.22, santaRoamer.visualFacing)
+          : Math.min(-0.22, santaRoamer.visualFacing);
+
+      // Subtle 3D depth breathing & aerodynamic pitch tilt
+      const depthScale = 0.92 + Math.sin(frameTick * 0.015) * 0.08;
+      const tiltDeg = Math.max(-13, Math.min(13, santaRoamer.vy * 4.5)) * santaRoamer.facing;
+      const bobY = Math.sin(frameTick * 0.055) * 3.8;
       const halfW = sleighTrack.offsetWidth ? sleighTrack.offsetWidth / 2 : 90;
       const halfH = sleighTrack.offsetHeight ? sleighTrack.offsetHeight / 2 : 25;
 
-      sleighTrack.style.transform = `translate3d(${(santaRoamer.x - halfW).toFixed(1)}px, ${(santaRoamer.y - halfH + bobY).toFixed(1)}px, 0) scaleX(${santaRoamer.facing}) rotate(${tiltDeg.toFixed(1)}deg)`;
+      sleighTrack.style.transform = `translate3d(${(santaRoamer.x - halfW).toFixed(1)}px, ${(santaRoamer.y - halfH + bobY).toFixed(1)}px, 0) scale(${(scaleX * depthScale).toFixed(3)}, ${depthScale.toFixed(3)}) rotate(${tiltDeg.toFixed(1)}deg)`;
 
-      // Golden sleigh-dust trail
+      // Golden sleigh-dust trail behind the sleigh runners
       if (frameTick % 2 === 0) {
         particles.push({
-          x: santaRoamer.x - santaRoamer.facing * (halfW * 0.65),
-          y: santaRoamer.y + bobY + 4,
-          vx: -santaRoamer.facing * (0.7 + Math.random() * 0.9),
-          vy: 0.25 + Math.random() * 0.45,
-          r: 1.4 + Math.random() * 1.6,
+          x: santaRoamer.x - santaRoamer.facing * (halfW * 0.65 * depthScale),
+          y: santaRoamer.y + bobY + 5,
+          vx: -santaRoamer.facing * (0.45 + Math.random() * 0.65),
+          vy: 0.2 + Math.random() * 0.35,
+          r: 1.3 + Math.random() * 1.5,
           life: 0.85,
-          decay: 0.025,
+          decay: 0.02,
           color: '255, 226, 148',
         });
       }
 
-      // Periodically drop a wrapped gift while roaming the sky
+      // Periodically drop a wrapped gift while cruising the sky
       if (now >= santaRoamer.nextDropAt) {
         spawnParachuteGift(Math.max(55, Math.min(w - 55, santaRoamer.x)), santaRoamer.y + 18);
-        santaRoamer.nextDropAt = now + 6500 + Math.random() * 3500;
+        santaRoamer.nextDropAt = now + 7500 + Math.random() * 4000;
       }
     }
 

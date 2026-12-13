@@ -670,7 +670,7 @@ body.finale-mode .winter-moon {
 }
 
 .sleigh-track.fly {
-  animation: sleighFly 9.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  animation: sleighFly 13.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 .sleigh-track.roam-mode {
@@ -679,6 +679,45 @@ body.finale-mode .winter-moon {
   width: clamp(145px, 16vw, 210px);
   opacity: 0.96;
   animation: none;
+}
+
+/* Realistic Reindeer Gallop, Sleigh Sway & Rudolph Glow */
+.reindeer-unit,
+.sleigh-chassis,
+.rudolph-nose {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.reindeer-unit {
+  animation: reindeerPrance 0.95s ease-in-out infinite;
+}
+
+.reindeer-1 { animation-delay: 0s; }
+.reindeer-2 { animation-delay: 0.22s; }
+.reindeer-lead { animation-delay: 0.44s; }
+
+.sleigh-chassis {
+  animation: sleighRock 1.7s ease-in-out infinite;
+}
+
+.rudolph-nose {
+  animation: noseGlow 1.15s ease-in-out infinite;
+}
+
+@keyframes reindeerPrance {
+  0%, 100% { transform: translateY(0px) rotate(-2.5deg); }
+  50% { transform: translateY(-4.5px) rotate(4.5deg); }
+}
+
+@keyframes sleighRock {
+  0%, 100% { transform: translateY(0px) rotate(-1.4deg); }
+  50% { transform: translateY(-2.4px) rotate(1.8deg); }
+}
+
+@keyframes noseGlow {
+  0%, 100% { opacity: 0.78; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.38); }
 }
 
 /* Chimney Smoke */
