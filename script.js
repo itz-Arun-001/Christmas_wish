@@ -386,6 +386,17 @@
   const fireworkRockets = [];
   const fallingGifts = [];
   let santaFlight = null;
+  const santaFollower = {
+    active: false,
+    x: 180,
+    y: 95,
+    targetX: 480,
+    targetY: 95,
+    vx: 0,
+    vy: 0,
+    facing: 1,
+    hasPointer: false,
+  };
 
   function resizeCanvases() {
     state.width = window.innerWidth;
@@ -503,7 +514,9 @@
 
   function triggerSantaFlyby(dropGifts = true) {
     if (!sleighTrack) return;
-    sleighTrack.classList.remove('fly');
+    santaFollower.active = false;
+    sleighTrack.classList.remove('follow-mode', 'fly');
+    sleighTrack.style.transform = '';
     void sleighTrack.offsetWidth;
     sleighTrack.classList.add('fly');
 
@@ -514,6 +527,40 @@
       droppedIndex: 0,
       dropGifts,
     };
+  }
+
+  function enableSantaMouseFollow() {
+    if (!sleighTrack) return;
+    santaFlight = null;
+    sleighTrack.classList.remove('fly');
+    sleighTrack.classList.add('follow-mode');
+    santaFollower.active = true;
+    if (!santaFollower.hasPointer) {
+      santaFollower.x = state.width * 0.25;
+      santaFollower.y = state.height * 0.14;
+      santaFollower.targetX = state.width * 0.72;
+      santaFollower.targetY = state.height * 0.14;
+    }
+  }
+
+  function disableSantaFollower() {
+    santaFollower.active = false;
+    santaFlight = null;
+    if (sleighTrack) {
+      sleighTrack.classList.remove('follow-mode', 'fly');
+      sleighTrack.style.transform = '';
+    }
+  }
+
+  function dropGiftsFromSanta(count = 3) {
+    const baseX = santaFollower.active ? santaFollower.x : state.width * 0.5;
+    const baseY = santaFollower.active ? santaFollower.y + 18 : state.height * 0.16;
+    for (let i = 0; i < count; i++) {
+      scheduleTimer(() => {
+        const offsetX = (i - (count - 1) / 2) * 48 + (Math.random() - 0.5) * 20;
+        spawnParachuteGift(Math.max(50, Math.min(state.width - 50, baseX + offsetX)), baseY);
+      }, i * 210);
+    }
   }
 
   function spawnLantern(customX) {
@@ -629,6 +676,54 @@
 
     // 2. FX Canvas: Santa Sleigh Trail, Falling Parachute Gifts, Lanterns, Fireworks & Particles
     fxCtx.clearRect(0, 0, w, h);
+
+    if (santaFollower.active && sleighTrack) {
+      let goalX = santaFollower.targetX;
+      let goalY = santaFollower.targetY - 26;
+
+      if (!santaFollower.hasPointer) {
+        // Gentle figure-8 sky glide over the card until user moves mouse
+        const t = frameTick * 0.016;
+        goalX = w * 0.5 + Math.cos(t) * Math.min(260, w * 0.32);
+        goalY = h * 0.14 + Math.sin(t * 2) * 24;
+      }
+
+      // Keep Santa neatly inside screen bounds
+      goalX = Math.max(95, Math.min(w - 95, goalX));
+      goalY = Math.max(52, Math.min(h - 90, goalY));
+
+      const dx = goalX - santaFollower.x;
+      const dy = goalY - santaFollower.y;
+      santaFollower.vx = dx * 0.075;
+      santaFollower.vy = dy * 0.075;
+      santaFollower.x += santaFollower.vx;
+      santaFollower.y += santaFollower.vy;
+
+      if (Math.abs(santaFollower.vx) > 0.35) {
+        santaFollower.facing = santaFollower.vx >= 0 ? 1 : -1;
+      }
+
+      const tiltDeg = Math.max(-14, Math.min(14, santaFollower.vy * 1.6)) * santaFollower.facing;
+      const bobY = Math.sin(frameTick * 0.08) * 3;
+      const halfW = sleighTrack.offsetWidth ? sleighTrack.offsetWidth / 2 : 90;
+      const halfH = sleighTrack.offsetHeight ? sleighTrack.offsetHeight / 2 : 25;
+
+      sleighTrack.style.transform = `translate3d(${(santaFollower.x - halfW).toFixed(1)}px, ${(santaFollower.y - halfH + bobY).toFixed(1)}px, 0) scaleX(${santaFollower.facing}) rotate(${tiltDeg.toFixed(1)}deg)`;
+
+      // Golden sleigh dust behind the sleigh as Santa follows the mouse
+      if (frameTick % 2 === 0) {
+        particles.push({
+          x: santaFollower.x - santaFollower.facing * (halfW * 0.65),
+          y: santaFollower.y + bobY + 4,
+          vx: -santaFollower.facing * (0.7 + Math.random() * 0.9),
+          vy: 0.25 + Math.random() * 0.45,
+          r: 1.4 + Math.random() * 1.6,
+          life: 0.85,
+          decay: 0.025,
+          color: '255, 226, 148',
+        });
+      }
+    }
 
     if (santaFlight) {
       const elapsed = performance.now() - santaFlight.startTime;
@@ -1299,10 +1394,8 @@
       }
       scheduleTimer(() => launchFirework(state.width * 0.25, state.height * 0.24), 450);
       scheduleTimer(() => launchFirework(state.width * 0.75, state.height * 0.22), 900);
-      scheduleTimer(() => triggerSantaFlyby(true), 2200);
-      scheduleTimer(() => {
-        if (state.currentChapter === 4) triggerSantaFlyby(true);
-      }, 19000);
+      scheduleTimer(() => enableSantaMouseFollow(), 350);
+      scheduleTimer(() => dropGiftsFromSanta(4), 1300);
     }
   }
 
@@ -1338,7 +1431,7 @@
   // =========================================================================
   // 5. DOWNLOADABLE KEEPSAKE CARD GENERATOR (CANVAS PNG)
   // =========================================================================
-  function downloadKeepsakeCard() {
+  function generateKeepsakePng({ sender, receiver, message, isSpecial = false }) {
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
     canvas.height = 800;
@@ -1396,18 +1489,22 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = pal.accent;
     ctx.font = '600 22px Cinzel, Georgia, serif';
-    ctx.fillText('✦  MERRY CHRISTMAS 2026  ✦', 600, 162);
+    ctx.fillText(
+      isSpecial ? '✦  SPECIAL CHRISTMAS WISH  ✦' : '✦  MERRY CHRISTMAS 2026  ✦',
+      600,
+      162
+    );
 
     ctx.fillStyle = '#fff3d1';
     ctx.font = '600 54px Cinzel, Georgia, serif';
-    ctx.fillText(`Dear ${state.receiver},`, 600, 245);
+    ctx.fillText(`Dear ${receiver},`, 600, 245);
 
     ctx.fillStyle = 'rgba(250, 245, 235, 0.9)';
     ctx.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
 
     // Word-wrap custom wish message neatly inside the card
     const maxWidth = 940;
-    const paragraphs = (state.message || DEFAULT_MESSAGE).split(/\n+/);
+    const paragraphs = (message || DEFAULT_MESSAGE).split(/\n+/);
     const wrappedLines = [];
     paragraphs.forEach((para) => {
       const words = para.trim().split(/\s+/);
@@ -1436,12 +1533,25 @@
 
     ctx.fillStyle = '#f5cb73';
     ctx.font = 'italic 64px "Great Vibes", Georgia, cursive';
-    ctx.fillText(state.sender, 600, 678);
+    ctx.fillText(sender, 600, 678);
 
     const link = document.createElement('a');
-    link.download = `Christmas-Wish-for-${state.receiver.replace(/[^a-z0-9]/gi, '_')}.png`;
+    link.download = `Christmas-Wish-for-${receiver.replace(/[^a-z0-9]/gi, '_')}.png`;
     link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
     link.click();
+    link.remove();
+  }
+
+  function downloadKeepsakeCard() {
+    const current = state.wishList && state.wishList[state.wishIndex];
+    const isSpecial = Boolean(current && current.type === 'personal');
+    generateKeepsakePng({
+      sender: state.sender,
+      receiver: state.receiver,
+      message: state.message,
+      isSpecial,
+    });
     recordCardSave(state.sender, state.receiver, state.accessTier);
     showToast('Keepsake card saved to your downloads!');
   }
@@ -1872,25 +1982,28 @@
     });
   });
 
-  // Subtle Cursor Stardust Trail
-  if (window.matchMedia('(pointer: fine)').matches) {
-    let lastTrailTime = 0;
-    window.addEventListener('pointermove', (e) => {
-      const now = performance.now();
-      if (now - lastTrailTime < 45) return;
-      lastTrailTime = now;
-      particles.push({
-        x: e.clientX,
-        y: e.clientY,
-        vx: (Math.random() - 0.5) * 0.8,
-        vy: -0.4 - Math.random() * 0.7,
-        r: 1.2 + Math.random() * 1.4,
-        life: 0.75,
-        decay: 0.025,
-        color: '255, 224, 144',
-      });
+  // Cursor Stardust Trail & Santa Mouse Target
+  let lastTrailTime = 0;
+  window.addEventListener('pointermove', (e) => {
+    santaFollower.targetX = e.clientX;
+    santaFollower.targetY = e.clientY;
+    santaFollower.hasPointer = true;
+
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    const now = performance.now();
+    if (now - lastTrailTime < 45) return;
+    lastTrailTime = now;
+    particles.push({
+      x: e.clientX,
+      y: e.clientY,
+      vx: (Math.random() - 0.5) * 0.8,
+      vy: -0.4 - Math.random() * 0.7,
+      r: 1.2 + Math.random() * 1.4,
+      life: 0.75,
+      decay: 0.025,
+      color: '255, 224, 144',
     });
-  }
+  });
 
   lanternBtn.addEventListener('click', () => {
     spawnLantern();
@@ -1902,19 +2015,23 @@
 
   if (santaFlybyBtn) {
     santaFlybyBtn.addEventListener('click', () => {
-      triggerSantaFlyby(true);
+      if (santaFollower.active) {
+        dropGiftsFromSanta(4);
+      } else {
+        triggerSantaFlyby(true);
+      }
       audio.playSparkleSweep();
-      showToast(`Ho ho ho! Santa is dropping gifts across the sky for ${state.receiver}!`);
+      showToast(`Ho ho ho! Santa dropped gifts from the sleigh for ${state.receiver}!`);
     });
   }
 
-  // Catch falling parachute gifts or tap sky for fireworks
+  // Catch falling parachute gifts or tap sky for fireworks + gift drop
   window.addEventListener('click', (e) => {
     for (let i = 0; i < fallingGifts.length; i++) {
       const g = fallingGifts[i];
       const dx = e.clientX - g.x;
       const dy = e.clientY - g.y;
-      if (dx * dx + dy * dy < 1600) {
+      if (dx * dx + dy * dy < 1800) {
         g.caught = true;
         audio.playBell(1046.5, 1.2, 0.2);
         const giftBlessing = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)];
@@ -1927,6 +2044,13 @@
       state.currentChapter === 4 &&
       !e.target.closest('button, a, input, textarea, .finale-card, .studio-panel, .hud-bar, .cinema-controls')
     ) {
+      santaFollower.targetX = e.clientX;
+      santaFollower.targetY = e.clientY;
+      santaFollower.hasPointer = true;
+      spawnParachuteGift(
+        santaFollower.active ? santaFollower.x : e.clientX,
+        santaFollower.active ? santaFollower.y + 18 : Math.min(e.clientY, state.height * 0.35)
+      );
       launchFirework(e.clientX, Math.min(e.clientY, state.height * 0.55));
     }
   });
@@ -2041,6 +2165,7 @@
 
   resetNamesBtn.addEventListener('click', () => {
     clearAllTimers();
+    disableSantaFollower();
     leaveReplyForm.classList.add('hidden');
     cinemaStage.classList.remove('stage-active');
     cinemaStage.setAttribute('aria-hidden', 'true');
@@ -2174,7 +2299,20 @@
         window.location.hash = new URL(item.url).hash;
       });
 
-      actions.append(copyBtn, testBtn);
+      const cardBtn = document.createElement('button');
+      cardBtn.type = 'button';
+      cardBtn.className = 'mini-btn';
+      cardBtn.textContent = 'Save Card';
+      cardBtn.addEventListener('click', () => {
+        generateKeepsakePng({
+          sender: item.sender,
+          receiver: item.receiver,
+          message: item.previewWish || DEFAULT_MESSAGE,
+          isSpecial: true,
+        });
+      });
+
+      actions.append(copyBtn, testBtn, cardBtn);
       li.append(meta, actions);
       savedLinksList.appendChild(li);
     });
@@ -2503,6 +2641,7 @@
       locked,
       hasPin: Boolean(passcode),
       wishCount: wishes.length,
+      previewWish: wishes[0],
       url: finalUrl,
     });
   });
