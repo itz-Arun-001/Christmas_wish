@@ -287,34 +287,68 @@
     }
 
     startMusic() {
-      if (bgMusicAudio) {
-        bgMusicAudio.muted = state.muted;
-        if (bgMusicAudio.paused) {
-          bgMusicAudio.volume = 0;
-          const playPromise = bgMusicAudio.play();
-          if (playPromise && typeof playPromise.then === 'function') {
-            playPromise
-              .then(() => {
-                this.isPlaying = true;
-                let vol = 0;
-                const fadeTimer = window.setInterval(() => {
-                  vol = Math.min(0.62, vol + 0.05);
-                  bgMusicAudio.volume = vol;
-                  if (vol >= 0.62) window.clearInterval(fadeTimer);
-                }, 85);
-              })
-              .catch(() => {
-                this.startFallbackMelody();
-              });
-            return;
-          }
+      if (state.muted) return;
+      if (bgMusicAudio && !bgMusicAudio.error) {
+        bgMusicAudio.muted = false;
+        if (!bgMusicAudio.paused) {
           this.isPlaying = true;
-          bgMusicAudio.volume = 0.62;
+          this.clearUnlockListeners();
+          if (audioLabel && !state.muted) audioLabel.textContent = 'Sound On';
           return;
         }
+        bgMusicAudio.volume = 0;
+        const playPromise = bgMusicAudio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              this.isPlaying = true;
+              this.clearUnlockListeners();
+              if (audioLabel && !state.muted) audioLabel.textContent = 'Sound On';
+              let vol = 0;
+              const fadeTimer = window.setInterval(() => {
+                vol = Math.min(0.62, vol + 0.05);
+                bgMusicAudio.volume = vol;
+                if (vol >= 0.62) window.clearInterval(fadeTimer);
+              }, 85);
+            })
+            .catch(() => {
+              // Browser blocked unmuted autoplay before first gesture: arm instant start on first interaction
+              this.armFirstInteractionPlay();
+            });
+          return;
+        }
+        this.isPlaying = true;
+        bgMusicAudio.volume = 0.62;
         return;
       }
       this.startFallbackMelody();
+    }
+
+    armFirstInteractionPlay() {
+      if (this._armedUnlock) return;
+      this._armedUnlock = true;
+      if (audioLabel && !state.muted) {
+        audioLabel.textContent = 'Tap for Music ♪';
+      }
+      const onFirstGesture = () => {
+        this.clearUnlockListeners();
+        if (!state.muted) {
+          this.startMusic();
+        }
+      };
+      this._unlockHandler = onFirstGesture;
+      window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+      window.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
+      window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+    }
+
+    clearUnlockListeners() {
+      if (!this._unlockHandler) return;
+      window.removeEventListener('pointerdown', this._unlockHandler, { capture: true });
+      window.removeEventListener('keydown', this._unlockHandler, { capture: true });
+      window.removeEventListener('touchstart', this._unlockHandler, { capture: true });
+      this._unlockHandler = null;
+      this._armedUnlock = false;
     }
 
     startFallbackMelody() {
@@ -1582,11 +1616,15 @@
   });
 
   audioToggleBtn.addEventListener('click', () => {
+    if (audioLabel.textContent === 'Tap for Music ♪' && !state.muted) {
+      audio.startMusic();
+      return;
+    }
     state.muted = !state.muted;
     audioToggleBtn.classList.toggle('muted', state.muted);
     audioLabel.textContent = state.muted ? 'Sound Off' : 'Sound On';
     audio.setMuted(state.muted);
-    if (!state.muted && cinemaStage.classList.contains('stage-active')) {
+    if (!state.muted) {
       audio.startMusic();
     }
   });
@@ -2448,6 +2486,7 @@
   async function bootstrapApp() {
     updateChristmasCountdown();
     window.setInterval(updateChristmasCountdown, 60000);
+    audio.startMusic();
     if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
       try {
         const res = await fetch('/api/public-config');
