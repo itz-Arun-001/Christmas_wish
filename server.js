@@ -62,9 +62,13 @@ async function initDatabase() {
       sender TEXT NOT NULL,
       access_tier TEXT NOT NULL,
       visits INTEGER NOT NULL DEFAULT 1,
-      last_visited_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      card_saves INTEGER NOT NULL DEFAULT 0,
+      last_visited_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      last_saved_at TIMESTAMPTZ
     );
   `);
+  await pool.query(`ALTER TABLE wish_visits ADD COLUMN IF NOT EXISTS card_saves INTEGER NOT NULL DEFAULT 0;`);
+  await pool.query(`ALTER TABLE wish_visits ADD COLUMN IF NOT EXISTS last_saved_at TIMESTAMPTZ;`);
   await pool.query(`
     CREATE TABLE IF NOT EXISTS wish_replies (
       id TEXT PRIMARY KEY,
@@ -309,6 +313,37 @@ app.post('/api/visits', async (req, res) => {
   }
 });
 
+// Record when a visitor saves/downloads their PNG keepsake card
+app.post('/api/card-saved', async (req, res) => {
+  const sender = formatName(req.body?.sender).slice(0, 60);
+  const receiver = formatName(req.body?.receiver).slice(0, 60);
+  const accessTier = String(req.body?.accessTier || 'Opened').slice(0, 40);
+
+  if (!sender || !receiver) {
+    return res.status(400).json({ ok: false });
+  }
+
+  if (!pool || !dbReady) {
+    return res.json({ ok: true, stored: 'memory-skip' });
+  }
+
+  try {
+    const visitKey = safeVisitKey(receiver, sender);
+    await pool.query(
+      `INSERT INTO wish_visits (visit_key, receiver, sender, access_tier, visits, card_saves, last_visited_at, last_saved_at)
+       VALUES ($1, $2, $3, $4, 1, 1, NOW(), NOW())
+       ON CONFLICT (visit_key) DO UPDATE SET
+         card_saves = wish_visits.card_saves + 1,
+         last_saved_at = NOW()`,
+      [visitKey, receiver, sender, accessTier]
+    );
+    return res.json({ ok: true, stored: 'neon' });
+  } catch (err) {
+    console.error('card-saved error:', err.message);
+    return res.status(500).json({ ok: false });
+  }
+});
+
 // Save receiver-to-sender private reply in Neon
 app.post('/api/replies', async (req, res) => {
   const fromReceiver = formatName(req.body?.fromReceiver).slice(0, 60);
@@ -351,7 +386,8 @@ app.get('/api/admin/analytics', requireStudioPin, async (req, res) => {
     if (pool && dbReady) {
       const [vRes, rRes] = await Promise.all([
         pool.query(
-          `SELECT receiver, sender, access_tier AS "accessTier", visits, last_visited_at AS "lastVisitedAt"
+          `SELECT receiver, sender, access_tier AS "accessTier", visits, card_saves AS "cardSaves",
+                  last_visited_at AS "lastVisitedAt", last_saved_at AS "lastSavedAt"
            FROM wish_visits
            ORDER BY last_visited_at DESC
            LIMIT 200`

@@ -90,6 +90,7 @@
   const refreshAnalyticsBtn = document.getElementById('refreshAnalyticsBtn');
   const statTotalVisits = document.getElementById('statTotalVisits');
   const statUniqueReceivers = document.getElementById('statUniqueReceivers');
+  const statCardsSaved = document.getElementById('statCardsSaved');
   const statRepliesCount = document.getElementById('statRepliesCount');
   const visitorsList = document.getElementById('visitorsList');
   const repliesList = document.getElementById('repliesList');
@@ -1199,8 +1200,8 @@
     if (wishTypeBadge) {
       wishTypeBadge.textContent =
         current.type === 'personal'
-          ? `✦ Personal Wish for ${state.receiver || 'You'} ✦`
-          : '❄ Default Winter Wish · 2026 ❄';
+          ? `✦ Special Wish for ${state.receiver || 'You'} ✦`
+          : '✦ Starlit Winter Wish · 2026 ✦';
     }
 
     if (wishCarouselNav) {
@@ -1441,6 +1442,7 @@
     link.download = `Christmas-Wish-for-${state.receiver.replace(/[^a-z0-9]/gi, '_')}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
+    recordCardSave(state.sender, state.receiver, state.accessTier);
     showToast('Keepsake card saved to your downloads!');
   }
 
@@ -1481,13 +1483,15 @@
     } catch {
       localVisits = {};
     }
-    const prevLocal = localVisits[key] || { receiver, sender, visits: 0 };
+    const prevLocal = localVisits[key] || { receiver, sender, visits: 0, cardSaves: 0 };
     localVisits[key] = {
       receiver,
       sender,
       accessTier,
       visits: (prevLocal.visits || 0) + 1,
+      cardSaves: prevLocal.cardSaves || 0,
       lastVisitedAt: nowIso,
+      lastSavedAt: prevLocal.lastSavedAt || null,
     };
     localStorage.setItem(STORAGE_VISITS_KEY, JSON.stringify(localVisits));
 
@@ -1525,6 +1529,58 @@
         });
       } catch {
         // Ignore network errors silently for visitor UX
+      }
+    }
+  }
+
+  async function recordCardSave(sender, receiver, accessTier) {
+    if (!sender || !receiver) return;
+    const nowIso = new Date().toISOString();
+    const key = `${safeFirebaseKey(receiver)}__${safeFirebaseKey(sender)}`;
+
+    let localVisits = {};
+    try {
+      localVisits = JSON.parse(localStorage.getItem(STORAGE_VISITS_KEY) || '{}');
+    } catch {
+      localVisits = {};
+    }
+    const prevLocal = localVisits[key] || { receiver, sender, accessTier, visits: 1, cardSaves: 0 };
+    localVisits[key] = {
+      ...prevLocal,
+      receiver,
+      sender,
+      accessTier,
+      cardSaves: (prevLocal.cardSaves || 0) + 1,
+      lastSavedAt: nowIso,
+    };
+    localStorage.setItem(STORAGE_VISITS_KEY, JSON.stringify(localVisits));
+
+    if (state.serverMode) {
+      try {
+        await fetch('/api/card-saved', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ receiver, sender, accessTier }),
+        });
+        return;
+      } catch {
+        // Ignore network errors silently
+      }
+    }
+
+    const fb = getFirebaseBaseUrl();
+    if (fb) {
+      try {
+        const res = await fetch(`${fb}/visits/${key}.json`);
+        const existing = res.ok ? await res.json() : null;
+        const nextSaves = existing && typeof existing.cardSaves === 'number' ? existing.cardSaves + 1 : 1;
+        await fetch(`${fb}/visits/${key}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cardSaves: nextSaves, lastSavedAt: nowIso }),
+        });
+      } catch {
+        // Ignore network errors silently
       }
     }
   }
@@ -2190,8 +2246,10 @@
     }
 
     const totalOpens = visits.reduce((sum, v) => sum + (v.visits || 0), 0);
+    const totalCardSaves = visits.reduce((sum, v) => sum + (v.cardSaves || 0), 0);
     statTotalVisits.textContent = String(totalOpens);
     statUniqueReceivers.textContent = String(visits.length);
+    if (statCardsSaved) statCardsSaved.textContent = String(totalCardSaves);
     statRepliesCount.textContent = String(replies.length);
 
     if (replies.length > 0) {
@@ -2220,11 +2278,22 @@
         sub.textContent = `${v.accessTier || 'Opened'} · Last seen ${formatDateTime(v.lastVisitedAt)}`;
         meta.append(title, sub);
 
+        const pillsWrap = document.createElement('div');
+        pillsWrap.className = 'visitor-pills';
+
+        if (v.cardSaves && v.cardSaves > 0) {
+          const savedPill = document.createElement('span');
+          savedPill.className = 'saved-pill';
+          savedPill.textContent = v.cardSaves > 1 ? `🖼 Saved Card (${v.cardSaves}×)` : '🖼 Saved Card';
+          pillsWrap.appendChild(savedPill);
+        }
+
         const countPill = document.createElement('span');
         countPill.className = 'mini-btn';
         countPill.textContent = `${v.visits} visit${v.visits === 1 ? '' : 's'}`;
+        pillsWrap.appendChild(countPill);
 
-        li.append(meta, countPill);
+        li.append(meta, pillsWrap);
         visitorsList.appendChild(li);
       });
     }

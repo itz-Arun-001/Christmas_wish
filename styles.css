@@ -1905,9 +1905,34 @@ body.finale-mode .skip-btn {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   margin-bottom: 18px;
+}
+
+@media (max-width: 560px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.visitor-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.saved-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 243, 214, 0.45);
+  background: rgba(25, 92, 72, 0.35);
+  color: #9bf7df;
+  font-size: 0.72rem;
+  font-weight: 500;
 }
 
 .stat-card {
