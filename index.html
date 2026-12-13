@@ -176,6 +176,11 @@
 
   <!-- ACT II: THE CINEMATIC ANIMATIC STORY -->
   <main id="cinemaStage" class="stage" aria-label="Animated Christmas Story" aria-hidden="true">
+    <div class="aurora-backdrop" aria-hidden="true">
+      <div class="aurora aurora-1"></div>
+      <div class="aurora aurora-2"></div>
+    </div>
+
     <!-- Scenic Parallax Layers -->
     <div class="cinema-world" id="cinemaWorld">
       <!-- Distant Moon & North Star -->
@@ -220,7 +225,7 @@
         <svg class="horizon-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
           <defs>
             <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0f2130" />
+              <stop offset="0%" stop-color="#102537" />
               <stop offset="100%" stop-color="#071018" />
             </linearGradient>
             <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
@@ -232,14 +237,34 @@
             d="M0 240 L180 155 L340 215 L540 120 L740 205 L930 130 L1140 195 L1310 140 L1440 200 L1440 320 L0 320 Z"
             fill="url(#mtnFar)"
           />
-          <!-- Cozy distant village cabin lights -->
-          <g fill="#ffcf70" opacity="0.8">
-            <rect x="242" y="218" width="5" height="6" rx="1" />
-            <rect x="251" y="218" width="5" height="6" rx="1" />
-            <rect x="1158" y="208" width="6" height="6" rx="1" />
-            <rect x="1168" y="208" width="5" height="6" rx="1" />
+          <!-- Cozy Village Cottages & Pine Trees -->
+          <g fill="#08131d">
+            <!-- Left Cottage -->
+            <path d="M225 260 V222 L248 203 L271 222 V260 Z" />
+            <rect x="258" y="200" width="6" height="14" />
+            <!-- Right Cottage -->
+            <path d="M1140 256 V214 L1166 194 L1192 214 V256 Z" />
+            <rect x="1177" y="191" width="7" height="15" />
+            <!-- Pine Silhouettes -->
+            <path d="M90 270 L108 212 L126 270 Z M130 272 L144 228 L158 272 Z M320 264 L336 218 L352 264 Z M1055 268 L1073 214 L1091 268 Z M1260 268 L1278 214 L1296 268 Z M1310 270 L1325 224 L1340 270 Z" />
+          </g>
+          <!-- Warm Cabin Window Lights -->
+          <g fill="#ffcf70" opacity="0.9">
+            <rect x="237" y="226" width="7" height="8" rx="1" />
+            <rect x="251" y="226" width="7" height="8" rx="1" />
+            <rect x="1154" y="218" width="8" height="9" rx="1" />
+            <rect x="1170" y="218" width="8" height="9" rx="1" />
             <circle cx="810" cy="222" r="2.2" />
             <circle cx="822" cy="225" r="1.8" />
+            <circle cx="520" cy="238" r="2" />
+            <circle cx="534" cy="241" r="1.8" />
+          </g>
+          <!-- Chimney Smoke Puffs -->
+          <g fill="#d9e7f5" opacity="0.22">
+            <circle class="smoke-puff sp-1" cx="261" cy="192" r="4" />
+            <circle class="smoke-puff sp-2" cx="266" cy="180" r="6" />
+            <circle class="smoke-puff sp-1" cx="1181" cy="184" r="4.5" />
+            <circle class="smoke-puff sp-2" cx="1187" cy="171" r="6.5" />
           </g>
           <path
             d="M0 265 Q240 225 480 258 T960 250 T1440 262 L1440 320 L0 320 Z"
@@ -437,6 +462,9 @@
           <div class="finale-actions">
             <button type="button" id="lanternBtn" class="action-btn action-primary">
               <span>✨</span> Release Lantern
+            </button>
+            <button type="button" id="santaFlybyBtn" class="action-btn action-secondary">
+              <span>🎅</span> Santa Gift Drop
             </button>
             <button type="button" id="fireworksBtn" class="action-btn action-secondary">
               <span>🎆</span> Fireworks

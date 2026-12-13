@@ -124,6 +124,7 @@
 
   const christmasCountdown = document.getElementById('christmasCountdown');
   const treeBlessingHint = document.getElementById('treeBlessingHint');
+  const santaFlybyBtn = document.getElementById('santaFlybyBtn');
   const fireworksBtn = document.getElementById('fireworksBtn');
   const themeChips = Array.from(document.querySelectorAll('.theme-chip'));
   const reactionBtns = Array.from(document.querySelectorAll('.reaction-btn'));
@@ -382,6 +383,8 @@
   const particles = [];
   const lanterns = [];
   const fireworkRockets = [];
+  const fallingGifts = [];
+  let santaFlight = null;
 
   function resizeCanvases() {
     state.width = window.innerWidth;
@@ -479,6 +482,39 @@
       });
     }
   }
+  function spawnParachuteGift(x, y) {
+    const giftThemes = [
+      { box: '#b82334', ribbon: '#ffe291', chute: 'rgba(255, 240, 200, 0.9)' },
+      { box: '#195c48', ribbon: '#ffd46e', chute: 'rgba(220, 72, 90, 0.88)' },
+      { box: '#c48324', ribbon: '#fff5d4', chute: 'rgba(130, 235, 205, 0.88)' },
+    ];
+    const theme = giftThemes[Math.floor(Math.random() * giftThemes.length)];
+    fallingGifts.push({
+      x,
+      y,
+      vy: 1.05 + Math.random() * 0.45,
+      swayPhase: Math.random() * Math.PI * 2,
+      tilt: 0,
+      theme,
+      caught: false,
+    });
+  }
+
+  function triggerSantaFlyby(dropGifts = true) {
+    if (!sleighTrack) return;
+    sleighTrack.classList.remove('fly');
+    void sleighTrack.offsetWidth;
+    sleighTrack.classList.add('fly');
+
+    santaFlight = {
+      startTime: performance.now(),
+      duration: 9500,
+      drops: [0.18, 0.36, 0.56, 0.74],
+      droppedIndex: 0,
+      dropGifts,
+    };
+  }
+
   function spawnLantern(customX) {
     const x = typeof customX === 'number'
       ? customX
@@ -573,15 +609,122 @@
       if (f.x < -8) f.x = w + 8;
 
       skyCtx.beginPath();
-      skyCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      skyCtx.fillStyle = f.goldTint
-        ? `rgba(255, 226, 152, ${f.alpha * 0.78})`
-        : `rgba(244, 248, 255, ${f.alpha})`;
+      if (f.r > 2.9) {
+        // Soft bokeh snow orb for cinematic depth
+        const bokeh = skyCtx.createRadialGradient(f.x, f.y, 0.3, f.x, f.y, f.r * 2.1);
+        const tint = f.goldTint ? '255, 226, 152' : '238, 246, 255';
+        bokeh.addColorStop(0, `rgba(${tint}, ${f.alpha * 0.72})`);
+        bokeh.addColorStop(1, `rgba(${tint}, 0)`);
+        skyCtx.fillStyle = bokeh;
+        skyCtx.arc(f.x, f.y, f.r * 2.1, 0, Math.PI * 2);
+      } else {
+        skyCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        skyCtx.fillStyle = f.goldTint
+          ? `rgba(255, 226, 152, ${f.alpha * 0.78})`
+          : `rgba(244, 248, 255, ${f.alpha})`;
+      }
       skyCtx.fill();
     }
 
-    // 2. FX Canvas: Particle Bursts & Sky Lanterns
+    // 2. FX Canvas: Santa Sleigh Trail, Falling Parachute Gifts, Lanterns, Fireworks & Particles
     fxCtx.clearRect(0, 0, w, h);
+
+    if (santaFlight) {
+      const elapsed = performance.now() - santaFlight.startTime;
+      const progress = elapsed / santaFlight.duration;
+      if (progress >= 1) {
+        santaFlight = null;
+      } else {
+        const sx = -180 + progress * (w + 360);
+        const sy = h * 0.14 - Math.sin(progress * Math.PI) * 34;
+
+        // Golden sleigh-dust trail
+        if (frameTick % 2 === 0 && sx > -40 && sx < w + 40) {
+          particles.push({
+            x: sx - 25 + (Math.random() - 0.5) * 20,
+            y: sy + (Math.random() - 0.5) * 14,
+            vx: -0.9 - Math.random() * 1.1,
+            vy: 0.25 + Math.random() * 0.5,
+            r: 1.4 + Math.random() * 1.8,
+            life: 0.9,
+            decay: 0.022,
+            color: '255, 226, 148',
+          });
+        }
+
+        if (
+          santaFlight.dropGifts &&
+          santaFlight.droppedIndex < santaFlight.drops.length &&
+          progress >= santaFlight.drops[santaFlight.droppedIndex]
+        ) {
+          const dropX = Math.max(60, Math.min(w - 60, sx));
+          spawnParachuteGift(dropX, sy + 18);
+          santaFlight.droppedIndex += 1;
+        }
+      }
+    }
+
+    for (let i = fallingGifts.length - 1; i >= 0; i--) {
+      const g = fallingGifts[i];
+      g.swayPhase += 0.032;
+      g.y += g.vy;
+      g.x += Math.sin(g.swayPhase) * 0.65;
+      g.tilt = Math.sin(g.swayPhase) * 0.12;
+
+      if (frameTick % 8 === 0) {
+        particles.push({
+          x: g.x,
+          y: g.y + 8,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: -0.2,
+          r: 1.3,
+          life: 0.65,
+          decay: 0.028,
+          color: '255, 228, 154',
+        });
+      }
+
+      if (g.y >= h - 70 || g.caught) {
+        spawnMultiColorBurst(g.x, Math.min(g.y, h - 75), 34, ['255, 224, 144', '228, 72, 92']);
+        fallingGifts.splice(i, 1);
+        continue;
+      }
+
+      fxCtx.save();
+      fxCtx.translate(g.x, g.y);
+      fxCtx.rotate(g.tilt);
+
+      // Parachute canopy
+      fxCtx.beginPath();
+      fxCtx.arc(0, -18, 15, Math.PI, 0, false);
+      fxCtx.closePath();
+      fxCtx.fillStyle = g.theme.chute;
+      fxCtx.fill();
+
+      // Parachute strings
+      fxCtx.strokeStyle = 'rgba(255, 241, 194, 0.72)';
+      fxCtx.lineWidth = 1;
+      fxCtx.beginPath();
+      fxCtx.moveTo(-13, -18);
+      fxCtx.lineTo(-5, 0);
+      fxCtx.moveTo(13, -18);
+      fxCtx.lineTo(5, 0);
+      fxCtx.stroke();
+
+      // Wrapped gift box
+      fxCtx.fillStyle = g.theme.box;
+      fxCtx.fillRect(-10, 0, 20, 18);
+      fxCtx.strokeStyle = 'rgba(255, 240, 192, 0.5)';
+      fxCtx.lineWidth = 1;
+      fxCtx.strokeRect(-10, 0, 20, 18);
+
+      // Gift ribbons
+      fxCtx.fillStyle = g.theme.ribbon;
+      fxCtx.fillRect(-2.5, 0, 5, 18);
+      fxCtx.fillRect(-10, 7, 20, 4);
+
+      fxCtx.restore();
+    }
 
     for (let i = lanterns.length - 1; i >= 0; i--) {
       const l = lanterns[i];
@@ -1134,9 +1277,7 @@
       northStar.classList.add('star-active');
       timelineFill.style.width = '22%';
     } else if (chapterNumber === 2) {
-      sleighTrack.classList.remove('fly');
-      void sleighTrack.offsetWidth;
-      sleighTrack.classList.add('fly');
+      triggerSantaFlyby(true);
       timelineFill.style.width = '54%';
     } else if (chapterNumber === 3) {
       animatedGiftBox.classList.remove('unwrap');
@@ -1157,6 +1298,10 @@
       }
       scheduleTimer(() => launchFirework(state.width * 0.25, state.height * 0.24), 450);
       scheduleTimer(() => launchFirework(state.width * 0.75, state.height * 0.22), 900);
+      scheduleTimer(() => triggerSantaFlyby(true), 2200);
+      scheduleTimer(() => {
+        if (state.currentChapter === 4) triggerSantaFlyby(true);
+      }, 19000);
     }
   }
 
@@ -1697,6 +1842,37 @@
     audio.playBell(783.99, 1.4, 0.16);
     const blessing = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)];
     showToast(`Lantern released for ${state.receiver}: "${blessing}"`);
+  });
+
+  if (santaFlybyBtn) {
+    santaFlybyBtn.addEventListener('click', () => {
+      triggerSantaFlyby(true);
+      audio.playSparkleSweep();
+      showToast(`Ho ho ho! Santa is dropping gifts across the sky for ${state.receiver}!`);
+    });
+  }
+
+  // Catch falling parachute gifts or tap sky for fireworks
+  window.addEventListener('click', (e) => {
+    for (let i = 0; i < fallingGifts.length; i++) {
+      const g = fallingGifts[i];
+      const dx = e.clientX - g.x;
+      const dy = e.clientY - g.y;
+      if (dx * dx + dy * dy < 1600) {
+        g.caught = true;
+        audio.playBell(1046.5, 1.2, 0.2);
+        const giftBlessing = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)];
+        showToast(`🎁 Caught Santa's gift! "${giftBlessing}"`);
+        return;
+      }
+    }
+
+    if (
+      state.currentChapter === 4 &&
+      !e.target.closest('button, a, input, textarea, .finale-card, .studio-panel, .hud-bar, .cinema-controls')
+    ) {
+      launchFirework(e.clientX, Math.min(e.clientY, state.height * 0.55));
+    }
   });
 
   if (fireworksBtn) {
