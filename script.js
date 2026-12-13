@@ -10,7 +10,15 @@
   const HOST_CONFIG = window.CHRISTMAS_WISH_CONFIG || {};
   const FALLBACK_DEFAULT_WISHES = [
     'May this winter season wrap your world in quiet wonder, golden light, and moments that stay warm in memory forever. May every door ahead open to joy, every evening feel like home, and every wish you whisper to the stars find its way back to you.',
-    'Wishing you cozy December nights, laughter around warm lights, and a bright New Year overflowing with peace and happiness.',
+    'Wishing you cozy December nights, laughter around warm lights, and a bright New Year overflowing with peace, health, and happiness.',
+    'May the gentle glow of Christmas fill your heart with calm, your home with warmth, and your days ahead with unexpected reasons to smile.',
+    'Under this starlit winter sky, may every worry melt like snow and every hope you carry quietly bloom into something wonderful.',
+    'Sending you warm hearths, kind company, peaceful mornings, and a Christmas season that feels like a favorite memory in the making.',
+    'May the magic of Christmas linger long after December fades—bringing clarity to your dreams, strength to your steps, and joy to your heart.',
+    'Here is to twinkling lights, shared stories, warm cups on cold evenings, and a coming year kinder and brighter than the last.',
+    'May love find you in little moments, peace stay beside you through busy days, and happiness greet you at every sunrise this holiday season.',
+    'Wishing you a Christmas painted in gold and evergreen—filled with gratitude for the past, joy in the present, and excitement for what comes next.',
+    'May this festive night bring gentle rest to your mind, sparkle to your spirit, and endless warmth to you and everyone you hold dear.',
   ];
   const CONFIG_DEFAULTS =
     Array.isArray(HOST_CONFIG.defaultWishes) && HOST_CONFIG.defaultWishes.length
@@ -769,7 +777,7 @@
   }
 
   // Storage helpers for Default Wishes, Added Friends, Visits & Replies
-  const STORAGE_DEFAULTS_KEY = 'christmas_wish_default_list_v1';
+  const STORAGE_DEFAULTS_KEY = 'christmas_wish_default_list_v2';
   const STORAGE_FRIENDS_KEY = 'christmas_wish_friends_v1';
   const STORAGE_VISITS_KEY = 'christmas_wish_visits_v1';
   const STORAGE_REPLIES_KEY = 'christmas_wish_replies_v1';
@@ -833,15 +841,19 @@
     return Array.from(map.values());
   }
 
+  function pickRandomDefaultWish() {
+    const defaults = getDefaultWishes().map((w) => w.trim()).filter(Boolean);
+    if (!defaults.length) return DEFAULT_MESSAGE;
+    return defaults[Math.floor(Math.random() * defaults.length)];
+  }
+
   function buildWishItems(personalWishes = [], includeDefaults = true) {
     const items = [];
     personalWishes.forEach((txt) => {
       if (txt && txt.trim()) items.push({ type: 'personal', text: txt.trim() });
     });
     if (includeDefaults || items.length === 0) {
-      getDefaultWishes().forEach((txt) => {
-        if (txt && txt.trim()) items.push({ type: 'default', text: txt.trim() });
-      });
+      items.push({ type: 'default', text: pickRandomDefaultWish() });
     }
     if (!items.length) {
       items.push({ type: 'default', text: DEFAULT_MESSAGE });

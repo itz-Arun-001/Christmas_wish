@@ -121,6 +121,11 @@ async function setSetting(key, value) {
   );
 }
 
+function pickRandomItem(arr) {
+  if (!Array.isArray(arr) || !arr.length) return '';
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
 async function getDefaultWishes() {
   const stored = await getSetting('default_wishes', null);
   if (Array.isArray(stored) && stored.length > 0) return stored;
@@ -226,12 +231,13 @@ app.post('/api/unlock', async (req, res) => {
             'This private Christmas site is locked by the host. Only invited friends with matching names or a private link can open it.',
         });
       }
+      const randomDefault = pickRandomItem(defaultWishes);
       return res.json({
         ok: true,
         sender,
         receiver,
         accessTier: 'Default Only',
-        wishList: defaultWishes.map((text) => ({ type: 'default', text })),
+        wishList: randomDefault ? [{ type: 'default', text: randomDefault }] : [],
       });
     }
 
@@ -249,7 +255,10 @@ app.post('/api/unlock', async (req, res) => {
 
     const wishList = personal.map((text) => ({ type: 'personal', text }));
     if (found.includeDefaults !== false || wishList.length === 0) {
-      defaultWishes.forEach((text) => wishList.push({ type: 'default', text }));
+      const randomDefault = pickRandomItem(defaultWishes);
+      if (randomDefault) {
+        wishList.push({ type: 'default', text: randomDefault });
+      }
     }
 
     return res.json({
