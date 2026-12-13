@@ -98,6 +98,7 @@
 
   const audioToggleBtn = document.getElementById('audioToggleBtn');
   const audioLabel = audioToggleBtn.querySelector('.hud-btn-label');
+  const bgMusicAudio = document.getElementById('bgMusicAudio');
 
   const northStar = document.getElementById('northStar');
   const sleighTrack = document.getElementById('sleighTrack');
@@ -228,6 +229,9 @@
     }
 
     setMuted(muted) {
+      if (bgMusicAudio) {
+        bgMusicAudio.muted = muted;
+      }
       if (!this.masterGain || !this.ctx) return;
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
@@ -276,6 +280,37 @@
     }
 
     startMusic() {
+      if (bgMusicAudio) {
+        bgMusicAudio.muted = state.muted;
+        if (bgMusicAudio.paused) {
+          bgMusicAudio.volume = 0;
+          const playPromise = bgMusicAudio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+              .then(() => {
+                this.isPlaying = true;
+                let vol = 0;
+                const fadeTimer = window.setInterval(() => {
+                  vol = Math.min(0.62, vol + 0.05);
+                  bgMusicAudio.volume = vol;
+                  if (vol >= 0.62) window.clearInterval(fadeTimer);
+                }, 85);
+              })
+              .catch(() => {
+                this.startFallbackMelody();
+              });
+            return;
+          }
+          this.isPlaying = true;
+          bgMusicAudio.volume = 0.62;
+          return;
+        }
+        return;
+      }
+      this.startFallbackMelody();
+    }
+
+    startFallbackMelody() {
       if (!this.ensureContext() || this.isPlaying) return;
       this.isPlaying = true;
       this.scheduleNextNote();
