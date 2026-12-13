@@ -30,6 +30,7 @@
     <div class="hud-brand">
       <span class="spark-dot" aria-hidden="true"></span>
       <span class="hud-title">Winter Keepsake</span>
+      <span class="hud-countdown" id="christmasCountdown" aria-label="Countdown to Christmas"></span>
     </div>
     <div class="hud-actions">
       <button id="openStudioBtn" class="hud-btn hud-btn-gold" type="button" title="Sender-only dashboard: wishes, replies & visitor counts">
@@ -306,6 +307,31 @@
             <path class="tree-garland" d="M110 232 Q180 270 250 228" stroke="url(#garlandGold)" stroke-width="3" stroke-linecap="round" fill="none" />
             <path class="tree-garland" d="M84 326 Q180 370 278 322" stroke="url(#garlandGold)" stroke-width="3.2" stroke-linecap="round" fill="none" />
 
+            <!-- Twinkling Fairy String Lights -->
+            <g class="tree-fairy-lights" aria-hidden="true">
+              <circle class="fairy-light fl-1" cx="154" cy="116" r="2.6" />
+              <circle class="fairy-light fl-2" cx="204" cy="118" r="2.6" />
+              <circle class="fairy-light fl-3" cx="179" cy="162" r="2.8" />
+              <circle class="fairy-light fl-4" cx="128" cy="195" r="2.8" />
+              <circle class="fairy-light fl-5" cx="230" cy="196" r="2.8" />
+              <circle class="fairy-light fl-6" cx="160" cy="242" r="3" />
+              <circle class="fairy-light fl-7" cx="202" cy="246" r="3" />
+              <circle class="fairy-light fl-8" cx="102" cy="286" r="3" />
+              <circle class="fairy-light fl-9" cx="256" cy="280" r="3" />
+              <circle class="fairy-light fl-10" cx="144" cy="336" r="3.2" />
+              <circle class="fairy-light fl-11" cx="218" cy="338" r="3.2" />
+            </g>
+
+            <!-- Gifts Under the Tree -->
+            <g class="tree-gifts" aria-hidden="true">
+              <rect x="96" y="366" width="34" height="26" rx="4" fill="#9e1d2d" stroke="#eab95c" stroke-width="1.2" />
+              <rect x="110" y="366" width="6" height="26" fill="#f5cf76" />
+              <rect x="228" y="362" width="38" height="30" rx="4" fill="#174c3e" stroke="#eab95c" stroke-width="1.2" />
+              <rect x="244" y="362" width="6" height="30" fill="#f5cf76" />
+              <rect x="192" y="372" width="28" height="22" rx="3" fill="#b87a24" stroke="#fff0c2" stroke-width="1" />
+              <rect x="203" y="372" width="5" height="22" fill="#fff0c2" />
+            </g>
+
             <!-- Interactive Ornaments -->
             <g class="tree-ornaments">
               <circle class="ornament orn-gold" cx="162" cy="135" r="6" data-wish="Joy that lingers all year long" />
@@ -338,6 +364,7 @@
             Every golden light kindles a blessing meant especially for you,
             <span class="dynamic-receiver highlight-gold">Receiver</span>.
           </h2>
+          <p class="tree-blessing-hint" id="treeBlessingHint">✦ Tap any glowing ornament for a hidden blessing</p>
         </div>
       </section>
 
@@ -363,7 +390,14 @@
       <!-- SCENE 4: GRAND PERSONALIZED WISH REVEAL -->
       <section class="scene-layer scene-finale" id="sceneFinale">
         <article class="finale-card" id="finaleCard">
-          <div class="finale-ribbon-badge" id="wishTypeBadge">✦ Merry Christmas 2026 ✦</div>
+          <div class="finale-top-row">
+            <div class="finale-ribbon-badge" id="wishTypeBadge">✦ Merry Christmas 2026 ✦</div>
+            <div class="theme-switcher" role="group" aria-label="Card color theme">
+              <button type="button" class="theme-chip active" data-theme="gold" title="Midnight Gold">✦</button>
+              <button type="button" class="theme-chip" data-theme="crimson" title="Crimson Hearth">♥</button>
+              <button type="button" class="theme-chip" data-theme="aurora" title="Northern Aurora">❄</button>
+            </div>
+          </div>
 
           <h2 class="finale-heading">
             Merry Christmas,<br />
@@ -402,7 +436,10 @@
 
           <div class="finale-actions">
             <button type="button" id="lanternBtn" class="action-btn action-primary">
-              <span>✨</span> Release a Wish Lantern
+              <span>✨</span> Release Lantern
+            </button>
+            <button type="button" id="fireworksBtn" class="action-btn action-secondary">
+              <span>🎆</span> Fireworks
             </button>
             <button type="button" id="leaveReplyToggleBtn" class="action-btn action-secondary">
               <span>💌</span> Leave a Wish for <span class="dynamic-sender">Sender</span>
@@ -413,6 +450,15 @@
             <button type="button" id="shareLinkBtn" class="action-btn action-secondary">
               <span>🔗</span> Copy Link
             </button>
+          </div>
+
+          <!-- Quick Festive Reaction Sparks -->
+          <div class="reaction-bar" aria-label="Send festive spark reactions">
+            <button type="button" class="reaction-btn" data-emoji="❤️" title="Warm Love">❤️</button>
+            <button type="button" class="reaction-btn" data-emoji="🎄" title="Festive Joy">🎄</button>
+            <button type="button" class="reaction-btn" data-emoji="✨" title="Golden Magic">✨</button>
+            <button type="button" class="reaction-btn" data-emoji="🎁" title="Holiday Cheer">🎁</button>
+            <button type="button" class="reaction-btn" data-emoji="❄️" title="Winter Wonder">❄️</button>
           </div>
 
           <!-- Receiver-to-Sender Private Reply Drawer -->

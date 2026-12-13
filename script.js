@@ -122,6 +122,12 @@
   const wishCounter = document.getElementById('wishCounter');
   const wishDots = document.getElementById('wishDots');
 
+  const christmasCountdown = document.getElementById('christmasCountdown');
+  const treeBlessingHint = document.getElementById('treeBlessingHint');
+  const fireworksBtn = document.getElementById('fireworksBtn');
+  const themeChips = Array.from(document.querySelectorAll('.theme-chip'));
+  const reactionBtns = Array.from(document.querySelectorAll('.reaction-btn'));
+
   const lanternBtn = document.getElementById('lanternBtn');
   const leaveReplyToggleBtn = document.getElementById('leaveReplyToggleBtn');
   const leaveReplyForm = document.getElementById('leaveReplyForm');
@@ -141,6 +147,7 @@
     wishList: [{ type: 'default', text: DEFAULT_MESSAGE }],
     wishIndex: 0,
     accessTier: 'Default Only',
+    activeTheme: 'gold',
     activeEnvelope: null,
     serverMode: false,
     dbConnected: false,
@@ -340,6 +347,7 @@
   const shootingStars = [];
   const particles = [];
   const lanterns = [];
+  const fireworkRockets = [];
 
   function resizeCanvases() {
     state.width = window.innerWidth;
@@ -408,6 +416,35 @@
     }
   }
 
+  function launchFirework(targetX, targetY) {
+    const x = typeof targetX === 'number' ? targetX : state.width * (0.2 + Math.random() * 0.6);
+    const y = typeof targetY === 'number' ? targetY : state.height * (0.16 + Math.random() * 0.28);
+    fireworkRockets.push({
+      x: x + (Math.random() - 0.5) * 40,
+      y: state.height + 10,
+      targetX: x,
+      targetY: y,
+      vy: -(7.5 + Math.random() * 2.5),
+      palette: Math.random() > 0.5 ? ['255, 224, 144', '235, 86, 102'] : ['125, 243, 214', '255, 232, 168'],
+    });
+  }
+
+  function spawnMultiColorBurst(x, y, count = 64, palette = ['255, 224, 144', '235, 86, 102']) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1.6 + Math.random() * 5.8;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.8,
+        r: 1.5 + Math.random() * 2.6,
+        life: 1,
+        decay: 0.011 + Math.random() * 0.014,
+        color: palette[i % palette.length],
+      });
+    }
+  }
   function spawnLantern(customX) {
     const x = typeof customX === 'number'
       ? customX
@@ -439,6 +476,23 @@
         ? `rgba(255, 232, 168, ${Math.max(0.1, alpha)})`
         : `rgba(232, 244, 255, ${Math.max(0.1, alpha)})`;
       skyCtx.fill();
+    }
+
+    // Subtle constellation lines connecting nearby warm stars
+    const warmStars = stars.filter((st) => st.warm).slice(0, 26);
+    skyCtx.strokeStyle = 'rgba(234, 185, 92, 0.11)';
+    skyCtx.lineWidth = 0.8;
+    for (let i = 0; i < warmStars.length; i++) {
+      for (let j = i + 1; j < warmStars.length; j++) {
+        const dx = warmStars[i].x - warmStars[j].x;
+        const dy = warmStars[i].y - warmStars[j].y;
+        if (dx * dx + dy * dy < 16500) {
+          skyCtx.beginPath();
+          skyCtx.moveTo(warmStars[i].x, warmStars[i].y);
+          skyCtx.lineTo(warmStars[j].x, warmStars[j].y);
+          skyCtx.stroke();
+        }
+      }
     }
 
     // Occasional shooting star
@@ -536,6 +590,21 @@
       fxCtx.closePath();
       fxCtx.fill();
       fxCtx.restore();
+    }
+
+    for (let i = fireworkRockets.length - 1; i >= 0; i--) {
+      const r = fireworkRockets[i];
+      r.x += (r.targetX - r.x) * 0.06;
+      r.y += r.vy;
+      fxCtx.beginPath();
+      fxCtx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+      fxCtx.fillStyle = 'rgba(255, 240, 188, 0.95)';
+      fxCtx.fill();
+      if (r.y <= r.targetY) {
+        spawnMultiColorBurst(r.x, r.y, 68, r.palette);
+        audio.playBell(660 + Math.random() * 340, 1.1, 0.14);
+        fireworkRockets.splice(i, 1);
+      }
     }
 
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -1052,6 +1121,8 @@
       for (let i = 0; i < 4; i++) {
         scheduleTimer(() => spawnLantern(), i * 320);
       }
+      scheduleTimer(() => launchFirework(state.width * 0.25, state.height * 0.24), 450);
+      scheduleTimer(() => launchFirework(state.width * 0.75, state.height * 0.22), 900);
     }
   }
 
@@ -1093,36 +1164,59 @@
     canvas.height = 800;
     const ctx = canvas.getContext('2d');
 
-    // Midnight gradient background
+    const themePalettes = {
+      gold: { c0: '#142c40', c1: '#091522', c2: '#040910', accent: '#eab95c' },
+      crimson: { c0: '#3c1320', c1: '#1d0911', c2: '#090306', accent: '#f4b59a' },
+      aurora: { c0: '#0f393c', c1: '#081d27', c2: '#030a10', accent: '#82f5d8' },
+    };
+    const pal = themePalettes[state.activeTheme] || themePalettes.gold;
+
+    // Theme gradient background
     const bg = ctx.createRadialGradient(600, 260, 60, 600, 400, 740);
-    bg.addColorStop(0, '#142c40');
-    bg.addColorStop(0.55, '#091522');
-    bg.addColorStop(1, '#040910');
+    bg.addColorStop(0, pal.c0);
+    bg.addColorStop(0.55, pal.c1);
+    bg.addColorStop(1, pal.c2);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1200, 800);
 
     // Subtle starry snow
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 140; i++) {
       const x = Math.random() * 1200;
       const y = Math.random() * 800;
       const r = Math.random() * 2 + 0.6;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = i % 5 === 0 ? 'rgba(255, 224, 145, 0.6)' : 'rgba(255, 255, 255, 0.35)';
+      ctx.fillStyle = i % 5 === 0 ? 'rgba(255, 224, 145, 0.65)' : 'rgba(255, 255, 255, 0.35)';
       ctx.fill();
     }
 
-    // Gold inner border frame
-    ctx.strokeStyle = 'rgba(234, 185, 92, 0.65)';
+    // Gold inner border frame + corner filigree accents
+    ctx.strokeStyle = pal.accent;
+    ctx.globalAlpha = 0.68;
     ctx.lineWidth = 2;
     ctx.strokeRect(42, 42, 1116, 716);
-    ctx.strokeStyle = 'rgba(234, 185, 92, 0.25)';
+    ctx.globalAlpha = 0.28;
     ctx.strokeRect(54, 54, 1092, 692);
+    ctx.globalAlpha = 1;
+
+    // Glowing North Star emblem at top
+    ctx.fillStyle = pal.accent;
+    ctx.beginPath();
+    ctx.moveTo(600, 74);
+    ctx.lineTo(607, 94);
+    ctx.lineTo(627, 101);
+    ctx.lineTo(607, 108);
+    ctx.lineTo(600, 128);
+    ctx.lineTo(593, 108);
+    ctx.lineTo(573, 101);
+    ctx.lineTo(593, 94);
+    ctx.closePath();
+    ctx.fill();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#eab95c';
+    ctx.fillStyle = pal.accent;
     ctx.font = '600 22px Cinzel, Georgia, serif';
-    ctx.fillText('✦  MERRY CHRISTMAS 2026  ✦', 600, 145);
+    ctx.fillText('✦  MERRY CHRISTMAS 2026  ✦', 600, 162);
 
     ctx.fillStyle = '#fff3d1';
     ctx.font = '600 54px Cinzel, Georgia, serif';
@@ -1529,12 +1623,35 @@
 
   // Interactive Ornaments during Scene 2
   document.querySelectorAll('.ornament').forEach((orn) => {
-    orn.addEventListener('click', (e) => {
+    orn.addEventListener('click', () => {
       const rect = orn.getBoundingClientRect();
-      spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 24, 0.85);
+      spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 26, 0.85);
       audio.playBell(880 + Math.random() * 260, 1.1, 0.18);
+      if (treeBlessingHint && orn.dataset.wish) {
+        treeBlessingHint.textContent = `✦ "${orn.dataset.wish}"`;
+      }
     });
   });
+
+  // Subtle Cursor Stardust Trail
+  if (window.matchMedia('(pointer: fine)').matches) {
+    let lastTrailTime = 0;
+    window.addEventListener('pointermove', (e) => {
+      const now = performance.now();
+      if (now - lastTrailTime < 45) return;
+      lastTrailTime = now;
+      particles.push({
+        x: e.clientX,
+        y: e.clientY,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: -0.4 - Math.random() * 0.7,
+        r: 1.2 + Math.random() * 1.4,
+        life: 0.75,
+        decay: 0.025,
+        color: '255, 224, 144',
+      });
+    });
+  }
 
   lanternBtn.addEventListener('click', () => {
     spawnLantern();
@@ -1542,6 +1659,46 @@
     audio.playBell(783.99, 1.4, 0.16);
     const blessing = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)];
     showToast(`Lantern released for ${state.receiver}: "${blessing}"`);
+  });
+
+  if (fireworksBtn) {
+    fireworksBtn.addEventListener('click', () => {
+      for (let i = 0; i < 4; i++) {
+        scheduleTimer(() => launchFirework(), i * 240);
+      }
+      audio.playSparkleSweep();
+      showToast(`Celebrating with ${state.receiver}!`);
+    });
+  }
+
+  themeChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const theme = chip.dataset.theme || 'gold';
+      state.activeTheme = theme;
+      document.body.classList.remove('theme-crimson', 'theme-aurora');
+      if (theme === 'crimson') document.body.classList.add('theme-crimson');
+      if (theme === 'aurora') document.body.classList.add('theme-aurora');
+      themeChips.forEach((c) => c.classList.toggle('active', c === chip));
+    });
+  });
+
+  reactionBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rect = btn.getBoundingClientRect();
+      const emoji = btn.dataset.emoji || '✨';
+      for (let i = 0; i < 3; i++) {
+        const span = document.createElement('span');
+        span.className = 'floating-reaction';
+        span.textContent = emoji;
+        span.style.left = `${rect.left + rect.width / 2 + (Math.random() - 0.5) * 24}px`;
+        span.style.top = `${rect.top}px`;
+        span.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 70}px`);
+        document.body.appendChild(span);
+        window.setTimeout(() => span.remove(), 1850);
+      }
+      spawnBurst(rect.left + rect.width / 2, rect.top, 20, 0.75);
+      audio.playBell(784 + Math.random() * 240, 0.9, 0.15);
+    });
   });
 
   prevWishBtn.addEventListener('click', () => {
@@ -2269,7 +2426,28 @@
     configureGateFromRoute();
   });
 
+  function updateChristmasCountdown() {
+    if (!christmasCountdown) return;
+    const now = new Date();
+    const year = now.getFullYear();
+    let target = new Date(year, 11, 25, 0, 0, 0);
+    if (now.getMonth() === 11 && now.getDate() === 25) {
+      christmasCountdown.textContent = '✦ Merry Christmas Today!';
+      return;
+    }
+    if (now > target) {
+      target = new Date(year + 1, 11, 25, 0, 0, 0);
+    }
+    const diffMs = target - now;
+    const days = Math.floor(diffMs / 86400000);
+    const hours = Math.floor((diffMs % 86400000) / 3600000);
+    const mins = Math.floor((diffMs % 3600000) / 60000);
+    christmasCountdown.textContent = `${days}d ${hours}h ${mins}m to Dec 25`;
+  }
+
   async function bootstrapApp() {
+    updateChristmasCountdown();
+    window.setInterval(updateChristmasCountdown, 60000);
     if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
       try {
         const res = await fetch('/api/public-config');
