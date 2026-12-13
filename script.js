@@ -386,16 +386,17 @@
   const fireworkRockets = [];
   const fallingGifts = [];
   let santaFlight = null;
-  const santaFollower = {
+  const santaRoamer = {
     active: false,
     x: 180,
     y: 95,
     targetX: 480,
     targetY: 95,
-    vx: 0,
+    vx: 2.2,
     vy: 0,
     facing: 1,
-    hasPointer: false,
+    nextWaypointAt: 0,
+    nextDropAt: 0,
   };
 
   function resizeCanvases() {
@@ -512,10 +513,31 @@
     });
   }
 
+  function pickSantaWaypoint() {
+    const w = state.width || window.innerWidth;
+    const h = state.height || window.innerHeight;
+    const zone = Math.random();
+    if (zone < 0.45) {
+      // High sky sweep above the card
+      santaRoamer.targetX = w * (0.1 + Math.random() * 0.8);
+      santaRoamer.targetY = h * (0.09 + Math.random() * 0.14);
+    } else if (zone < 0.75) {
+      // Left or right side sky around the card
+      const onLeft = Math.random() > 0.5;
+      santaRoamer.targetX = onLeft ? w * (0.08 + Math.random() * 0.14) : w * (0.78 + Math.random() * 0.14);
+      santaRoamer.targetY = h * (0.16 + Math.random() * 0.56);
+    } else {
+      // Open panoramic swoop anywhere across the page
+      santaRoamer.targetX = w * (0.14 + Math.random() * 0.72);
+      santaRoamer.targetY = h * (0.12 + Math.random() * 0.58);
+    }
+    santaRoamer.nextWaypointAt = performance.now() + 2600 + Math.random() * 2200;
+  }
+
   function triggerSantaFlyby(dropGifts = true) {
     if (!sleighTrack) return;
-    santaFollower.active = false;
-    sleighTrack.classList.remove('follow-mode', 'fly');
+    santaRoamer.active = false;
+    sleighTrack.classList.remove('roam-mode', 'fly');
     sleighTrack.style.transform = '';
     void sleighTrack.offsetWidth;
     sleighTrack.classList.add('fly');
@@ -529,32 +551,32 @@
     };
   }
 
-  function enableSantaMouseFollow() {
+  function enableSantaAutoRoam() {
     if (!sleighTrack) return;
     santaFlight = null;
     sleighTrack.classList.remove('fly');
-    sleighTrack.classList.add('follow-mode');
-    santaFollower.active = true;
-    if (!santaFollower.hasPointer) {
-      santaFollower.x = state.width * 0.25;
-      santaFollower.y = state.height * 0.14;
-      santaFollower.targetX = state.width * 0.72;
-      santaFollower.targetY = state.height * 0.14;
-    }
+    sleighTrack.classList.add('roam-mode');
+    santaRoamer.active = true;
+    santaRoamer.x = state.width * 0.16;
+    santaRoamer.y = state.height * 0.13;
+    santaRoamer.vx = 2.4;
+    santaRoamer.vy = 0.2;
+    pickSantaWaypoint();
+    santaRoamer.nextDropAt = performance.now() + 2200;
   }
 
-  function disableSantaFollower() {
-    santaFollower.active = false;
+  function disableSantaRoamer() {
+    santaRoamer.active = false;
     santaFlight = null;
     if (sleighTrack) {
-      sleighTrack.classList.remove('follow-mode', 'fly');
+      sleighTrack.classList.remove('roam-mode', 'fly');
       sleighTrack.style.transform = '';
     }
   }
 
   function dropGiftsFromSanta(count = 3) {
-    const baseX = santaFollower.active ? santaFollower.x : state.width * 0.5;
-    const baseY = santaFollower.active ? santaFollower.y + 18 : state.height * 0.16;
+    const baseX = santaRoamer.active ? santaRoamer.x : state.width * 0.5;
+    const baseY = santaRoamer.active ? santaRoamer.y + 18 : state.height * 0.16;
     for (let i = 0; i < count; i++) {
       scheduleTimer(() => {
         const offsetX = (i - (count - 1) / 2) * 48 + (Math.random() - 0.5) * 20;
@@ -677,51 +699,58 @@
     // 2. FX Canvas: Santa Sleigh Trail, Falling Parachute Gifts, Lanterns, Fireworks & Particles
     fxCtx.clearRect(0, 0, w, h);
 
-    if (santaFollower.active && sleighTrack) {
-      let goalX = santaFollower.targetX;
-      let goalY = santaFollower.targetY - 26;
+    if (santaRoamer.active && sleighTrack) {
+      const now = performance.now();
+      const dx = santaRoamer.targetX - santaRoamer.x;
+      const dy = santaRoamer.targetY - santaRoamer.y;
+      const distSq = dx * dx + dy * dy;
 
-      if (!santaFollower.hasPointer) {
-        // Gentle figure-8 sky glide over the card until user moves mouse
-        const t = frameTick * 0.016;
-        goalX = w * 0.5 + Math.cos(t) * Math.min(260, w * 0.32);
-        goalY = h * 0.14 + Math.sin(t * 2) * 24;
+      if (distSq < 2500 || now >= santaRoamer.nextWaypointAt) {
+        pickSantaWaypoint();
       }
 
-      // Keep Santa neatly inside screen bounds
-      goalX = Math.max(95, Math.min(w - 95, goalX));
-      goalY = Math.max(52, Math.min(h - 90, goalY));
-
-      const dx = goalX - santaFollower.x;
-      const dy = goalY - santaFollower.y;
-      santaFollower.vx = dx * 0.075;
-      santaFollower.vy = dy * 0.075;
-      santaFollower.x += santaFollower.vx;
-      santaFollower.y += santaFollower.vy;
-
-      if (Math.abs(santaFollower.vx) > 0.35) {
-        santaFollower.facing = santaFollower.vx >= 0 ? 1 : -1;
+      // Smooth spring-cruise flight around random waypoints
+      santaRoamer.vx = santaRoamer.vx * 0.945 + dx * 0.0026;
+      santaRoamer.vy = santaRoamer.vy * 0.945 + dy * 0.0026;
+      const maxSpeed = 4.6;
+      const speed = Math.hypot(santaRoamer.vx, santaRoamer.vy);
+      if (speed > maxSpeed) {
+        santaRoamer.vx = (santaRoamer.vx / speed) * maxSpeed;
+        santaRoamer.vy = (santaRoamer.vy / speed) * maxSpeed;
       }
 
-      const tiltDeg = Math.max(-14, Math.min(14, santaFollower.vy * 1.6)) * santaFollower.facing;
-      const bobY = Math.sin(frameTick * 0.08) * 3;
+      santaRoamer.x = Math.max(85, Math.min(w - 85, santaRoamer.x + santaRoamer.vx));
+      santaRoamer.y = Math.max(48, Math.min(h - 90, santaRoamer.y + santaRoamer.vy));
+
+      if (Math.abs(santaRoamer.vx) > 0.3) {
+        santaRoamer.facing = santaRoamer.vx >= 0 ? 1 : -1;
+      }
+
+      const tiltDeg = Math.max(-13, Math.min(13, santaRoamer.vy * 2.1)) * santaRoamer.facing;
+      const bobY = Math.sin(frameTick * 0.075) * 3.5;
       const halfW = sleighTrack.offsetWidth ? sleighTrack.offsetWidth / 2 : 90;
       const halfH = sleighTrack.offsetHeight ? sleighTrack.offsetHeight / 2 : 25;
 
-      sleighTrack.style.transform = `translate3d(${(santaFollower.x - halfW).toFixed(1)}px, ${(santaFollower.y - halfH + bobY).toFixed(1)}px, 0) scaleX(${santaFollower.facing}) rotate(${tiltDeg.toFixed(1)}deg)`;
+      sleighTrack.style.transform = `translate3d(${(santaRoamer.x - halfW).toFixed(1)}px, ${(santaRoamer.y - halfH + bobY).toFixed(1)}px, 0) scaleX(${santaRoamer.facing}) rotate(${tiltDeg.toFixed(1)}deg)`;
 
-      // Golden sleigh dust behind the sleigh as Santa follows the mouse
+      // Golden sleigh-dust trail
       if (frameTick % 2 === 0) {
         particles.push({
-          x: santaFollower.x - santaFollower.facing * (halfW * 0.65),
-          y: santaFollower.y + bobY + 4,
-          vx: -santaFollower.facing * (0.7 + Math.random() * 0.9),
+          x: santaRoamer.x - santaRoamer.facing * (halfW * 0.65),
+          y: santaRoamer.y + bobY + 4,
+          vx: -santaRoamer.facing * (0.7 + Math.random() * 0.9),
           vy: 0.25 + Math.random() * 0.45,
           r: 1.4 + Math.random() * 1.6,
           life: 0.85,
           decay: 0.025,
           color: '255, 226, 148',
         });
+      }
+
+      // Periodically drop a wrapped gift while roaming the sky
+      if (now >= santaRoamer.nextDropAt) {
+        spawnParachuteGift(Math.max(55, Math.min(w - 55, santaRoamer.x)), santaRoamer.y + 18);
+        santaRoamer.nextDropAt = now + 6500 + Math.random() * 3500;
       }
     }
 
@@ -1394,8 +1423,7 @@
       }
       scheduleTimer(() => launchFirework(state.width * 0.25, state.height * 0.24), 450);
       scheduleTimer(() => launchFirework(state.width * 0.75, state.height * 0.22), 900);
-      scheduleTimer(() => enableSantaMouseFollow(), 350);
-      scheduleTimer(() => dropGiftsFromSanta(4), 1300);
+      scheduleTimer(() => enableSantaAutoRoam(), 350);
     }
   }
 
@@ -1982,28 +2010,25 @@
     });
   });
 
-  // Cursor Stardust Trail & Santa Mouse Target
-  let lastTrailTime = 0;
-  window.addEventListener('pointermove', (e) => {
-    santaFollower.targetX = e.clientX;
-    santaFollower.targetY = e.clientY;
-    santaFollower.hasPointer = true;
-
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-    const now = performance.now();
-    if (now - lastTrailTime < 45) return;
-    lastTrailTime = now;
-    particles.push({
-      x: e.clientX,
-      y: e.clientY,
-      vx: (Math.random() - 0.5) * 0.8,
-      vy: -0.4 - Math.random() * 0.7,
-      r: 1.2 + Math.random() * 1.4,
-      life: 0.75,
-      decay: 0.025,
-      color: '255, 224, 144',
+  // Subtle Cursor Stardust Trail
+  if (window.matchMedia('(pointer: fine)').matches) {
+    let lastTrailTime = 0;
+    window.addEventListener('pointermove', (e) => {
+      const now = performance.now();
+      if (now - lastTrailTime < 45) return;
+      lastTrailTime = now;
+      particles.push({
+        x: e.clientX,
+        y: e.clientY,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: -0.4 - Math.random() * 0.7,
+        r: 1.2 + Math.random() * 1.4,
+        life: 0.75,
+        decay: 0.025,
+        color: '255, 224, 144',
+      });
     });
-  });
+  }
 
   lanternBtn.addEventListener('click', () => {
     spawnLantern();
@@ -2015,7 +2040,8 @@
 
   if (santaFlybyBtn) {
     santaFlybyBtn.addEventListener('click', () => {
-      if (santaFollower.active) {
+      if (santaRoamer.active) {
+        pickSantaWaypoint();
         dropGiftsFromSanta(4);
       } else {
         triggerSantaFlyby(true);
@@ -2044,12 +2070,9 @@
       state.currentChapter === 4 &&
       !e.target.closest('button, a, input, textarea, .finale-card, .studio-panel, .hud-bar, .cinema-controls')
     ) {
-      santaFollower.targetX = e.clientX;
-      santaFollower.targetY = e.clientY;
-      santaFollower.hasPointer = true;
       spawnParachuteGift(
-        santaFollower.active ? santaFollower.x : e.clientX,
-        santaFollower.active ? santaFollower.y + 18 : Math.min(e.clientY, state.height * 0.35)
+        santaRoamer.active ? santaRoamer.x : e.clientX,
+        santaRoamer.active ? santaRoamer.y + 18 : Math.min(e.clientY, state.height * 0.35)
       );
       launchFirework(e.clientX, Math.min(e.clientY, state.height * 0.55));
     }
@@ -2165,7 +2188,7 @@
 
   resetNamesBtn.addEventListener('click', () => {
     clearAllTimers();
-    disableSantaFollower();
+    disableSantaRoamer();
     leaveReplyForm.classList.add('hidden');
     cinemaStage.classList.remove('stage-active');
     cinemaStage.setAttribute('aria-hidden', 'true');
