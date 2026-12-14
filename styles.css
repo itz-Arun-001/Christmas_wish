@@ -1187,9 +1187,11 @@ body.finale-mode .winter-moon {
 
 .finale-heading {
   font-family: 'Cinzel', serif;
-  font-size: clamp(1.25rem, 2.6vw, 1.8rem);
+  font-size: clamp(1.25rem, 1rem + 1.5vw, 1.85rem);
   font-weight: 500;
   line-height: 1.15;
+  text-wrap: balance;
+  font-size-adjust: from-font;
   color: var(--ivory);
 }
 
@@ -1229,9 +1231,11 @@ body.finale-mode .winter-moon {
 }
 
 .finale-poem {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(1.02rem, 1.85vw, 1.18rem);
-  line-height: 1.46;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.04rem, 0.9rem + 0.7vw, 1.2rem);
+  line-height: 1.5;
+  font-size-adjust: from-font;
+  text-wrap: pretty;
   color: rgba(250, 245, 235, 0.9);
   max-width: 54ch;
   margin: 0 auto 10px;
@@ -2315,7 +2319,7 @@ body.theme-aurora .finale-card {
   border-color: rgba(125, 243, 214, 0.42);
 }
 
-/* Card Style Selector Strip */
+/* Card Style Selector Strip & Distinct Font Previews */
 .card-style-strip {
   margin-top: 10px;
   display: flex;
@@ -2334,28 +2338,155 @@ body.theme-aurora .finale-card {
 }
 
 .card-style-pill {
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid rgba(234, 185, 92, 0.25);
-  background: rgba(8, 17, 27, 0.68);
-  color: rgba(250, 245, 235, 0.78);
+  background: rgba(8, 17, 27, 0.72);
+  color: rgba(250, 245, 235, 0.84);
   font-family: inherit;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.18s;
 }
 
+.card-style-pill[data-card-style='gold'] {
+  font-family: 'Cinzel', serif;
+  border-color: rgba(234, 185, 92, 0.4);
+}
+
+.card-style-pill[data-card-style='antarctic'] {
+  font-family: 'Space Grotesk', sans-serif;
+  border-color: rgba(140, 226, 255, 0.42);
+  color: #b8ecff;
+}
+
+.card-style-pill[data-card-style='snowy'] {
+  font-family: 'Lora', serif;
+  border-color: rgba(214, 238, 255, 0.42);
+  color: #ebf6ff;
+}
+
+.card-style-pill[data-card-style='crimson'] {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  border-color: rgba(236, 128, 146, 0.42);
+  color: #ffc8ce;
+}
+
+.card-style-pill[data-card-style='emerald'] {
+  font-family: 'Lora', serif;
+  font-weight: 600;
+  border-color: rgba(125, 243, 204, 0.42);
+  color: #b7f7e0;
+}
+
+.card-style-pill[data-card-style='parchment'] {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.78rem;
+  background: rgba(250, 241, 222, 0.9);
+  color: #542818;
+  border-color: rgba(186, 142, 72, 0.75);
+}
+
 .card-style-pill:hover {
-  border-color: rgba(234, 185, 92, 0.65);
-  color: var(--gold-bright);
   transform: translateY(-1px);
+  filter: brightness(1.15);
 }
 
 .card-style-pill.active {
-  border-color: rgba(255, 232, 168, 0.75);
-  background: rgba(234, 185, 92, 0.22);
+  box-shadow: 0 0 14px rgba(234, 185, 92, 0.35);
+  outline: 1.5px solid rgba(255, 235, 178, 0.78);
+  font-weight: 600;
+}
+
+.card-style-preview-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px dashed rgba(234, 185, 92, 0.55);
+  background: rgba(234, 185, 92, 0.12);
   color: var(--gold-bright);
+  font-family: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.18s;
+}
+
+.card-style-preview-btn:hover {
+  background: rgba(234, 185, 92, 0.24);
+  transform: translateY(-1px);
+}
+
+/* Live Keepsake Card Preview Modal (<dialog>) */
+.card-preview-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(234, 185, 92, 0.45);
+  border-radius: 22px;
+  width: min(880px, 94vw);
+  max-height: 92vh;
+  background: linear-gradient(160deg, rgba(13, 27, 40, 0.98), rgba(6, 13, 22, 0.99));
+  color: var(--ivory);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+.card-preview-dialog::backdrop {
+  background: rgba(3, 7, 13, 0.82);
+  backdrop-filter: blur(10px);
+}
+
+.card-preview-surface {
+  padding: clamp(16px, 3vw, 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.card-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-preview-heading {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1rem, 2.2vw, 1.32rem);
   font-weight: 500;
+  color: var(--gold-bright);
+  text-wrap: balance;
+}
+
+.card-preview-frame {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(234, 185, 92, 0.3);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+  background: #040910;
+}
+
+#cardPreviewCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+
+.card-preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-preview-controls .card-style-strip {
+  margin-top: 0;
+  justify-content: flex-start;
 }
 
 /* Reaction Sparks Bar */

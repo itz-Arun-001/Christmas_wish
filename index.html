@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Parisienne&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Sacramento&family=Space+Grotesk:wght@400;500;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -836,6 +836,7 @@
             <button type="button" class="card-style-pill" data-card-style="crimson">Royal Velvet</button>
             <button type="button" class="card-style-pill" data-card-style="emerald">Pine Wreath</button>
             <button type="button" class="card-style-pill" data-card-style="parchment">Gold Parchment</button>
+            <button type="button" class="card-style-preview-btn" id="previewCardStyleBtn">👁 Preview</button>
           </div>
 
           <!-- Quick Festive Reaction Sparks -->
@@ -1088,6 +1089,37 @@
       </div>
     </div>
   </aside>
+
+  <!-- Live Keepsake Card Style Preview Dialog -->
+  <dialog id="cardPreviewModal" class="card-preview-dialog" closedby="any" aria-labelledby="cardPreviewTitle">
+    <div class="card-preview-surface">
+      <div class="card-preview-header">
+        <div>
+          <p class="studio-eyebrow">Live Keepsake Studio</p>
+          <h3 id="cardPreviewTitle" class="card-preview-heading">Choose Card Artwork, Layout &amp; Fonts</h3>
+        </div>
+        <button type="button" id="closeCardPreviewBtn" class="studio-close-btn" aria-label="Close card preview">✕</button>
+      </div>
+
+      <div class="card-preview-frame">
+        <canvas id="cardPreviewCanvas" width="1200" height="800"></canvas>
+      </div>
+
+      <div class="card-preview-controls">
+        <div class="card-style-strip" id="modalCardStyleStrip" role="group" aria-label="Choose card style in preview">
+          <button type="button" class="card-style-pill active" data-card-style="gold">Midnight Gold</button>
+          <button type="button" class="card-style-pill" data-card-style="antarctic">Antarctic Polar</button>
+          <button type="button" class="card-style-pill" data-card-style="snowy">Snowy Alpine</button>
+          <button type="button" class="card-style-pill" data-card-style="crimson">Royal Velvet</button>
+          <button type="button" class="card-style-pill" data-card-style="emerald">Pine Wreath</button>
+          <button type="button" class="card-style-pill" data-card-style="parchment">Gold Parchment</button>
+        </div>
+        <button type="button" id="confirmDownloadCardBtn" class="action-btn action-primary">
+          <span>🖼</span> Download This Card (PNG)
+        </button>
+      </div>
+    </div>
+  </dialog>
 
   <audio id="bgMusicAudio" src="bg-music.mp3" loop preload="auto"></audio>
 

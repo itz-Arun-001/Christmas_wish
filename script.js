@@ -129,6 +129,11 @@
   const fireworksBtn = document.getElementById('fireworksBtn');
   const themeChips = Array.from(document.querySelectorAll('.theme-chip'));
   const cardStylePills = Array.from(document.querySelectorAll('.card-style-pill'));
+  const previewCardStyleBtn = document.getElementById('previewCardStyleBtn');
+  const cardPreviewModal = document.getElementById('cardPreviewModal');
+  const closeCardPreviewBtn = document.getElementById('closeCardPreviewBtn');
+  const cardPreviewCanvas = document.getElementById('cardPreviewCanvas');
+  const confirmDownloadCardBtn = document.getElementById('confirmDownloadCardBtn');
   const reactionBtns = Array.from(document.querySelectorAll('.reaction-btn'));
 
   const lanternBtn = document.getElementById('lanternBtn');
@@ -1765,12 +1770,60 @@
   // =========================================================================
   // 5. DOWNLOADABLE KEEPSAKE CARD GENERATOR (CANVAS PNG)
   // =========================================================================
+  function wrapCanvasText(ctx, text, maxWidth, maxLines = 9) {
+    const paragraphs = (text || DEFAULT_MESSAGE).split(/\n+/);
+    const lines = [];
+    paragraphs.forEach((para) => {
+      const words = para.trim().split(/\s+/);
+      let current = '';
+      words.forEach((word) => {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      });
+      if (current) lines.push(current);
+    });
+    return lines.slice(0, maxLines);
+  }
+
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  function drawStarShape(ctx, cx, cy, outerR, innerR, points = 8) {
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const a = (i * Math.PI) / points - Math.PI / 2;
+      const rr = i % 2 === 0 ? outerR : innerR;
+      const px = cx + Math.cos(a) * rr;
+      const py = cy + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
   function drawCardSnowflake(ctx, x, y, r, rot, color) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rot);
     ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(1, r * 0.12);
+    ctx.lineWidth = Math.max(1, r * 0.11);
     ctx.lineCap = 'round';
     for (let i = 0; i < 3; i++) {
       const a = (i * Math.PI) / 3;
@@ -1781,7 +1834,6 @@
       ctx.lineTo(dx, dy);
       ctx.stroke();
 
-      // Delicate crystalline side branches
       const bx = Math.cos(a) * (r * 0.62);
       const by = Math.sin(a) * (r * 0.62);
       const nx = Math.cos(a + 0.6) * (r * 0.28);
@@ -1850,152 +1902,159 @@
     ctx.stroke();
 
     ctx.fillStyle = '#fff0bf';
-    ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4 - Math.PI / 2;
-      const rr = i % 2 === 0 ? 15 : 5.5;
-      const px = cx + Math.cos(a) * rr;
-      const py = cy + Math.sin(a) * rr;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
+    drawStarShape(ctx, cx, cy, 15, 5.5, 4);
     ctx.fill();
     ctx.restore();
   }
 
-  function generateKeepsakePng({ sender, receiver, message, isSpecial = false, styleId }) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1200;
-    canvas.height = 800;
-    const ctx = canvas.getContext('2d');
-
-    const cardStyles = {
-      gold: {
-        c0: '#142c40', c1: '#091522', c2: '#040910',
-        accent: '#eab95c', title: '#fff3d1', body: 'rgba(250, 245, 235, 0.92)',
-        muted: 'rgba(250, 245, 235, 0.64)', sig: '#f5cb73',
-        auroraA: 'rgba(234, 185, 92, 0.16)', auroraB: 'rgba(62, 162, 182, 0.12)',
-        moon: '#fff4d4', peakDark: '#091826', peakSnow: 'rgba(220, 236, 250, 0.25)',
-        seal: '#961727', sealRim: '#d9384a',
-      },
-      antarctic: {
-        c0: '#124a68', c1: '#072235', c2: '#030c16',
-        accent: '#9ee6ff', title: '#f0faff', body: 'rgba(236, 248, 255, 0.94)',
-        muted: 'rgba(186, 226, 246, 0.72)', sig: '#a9ecff',
-        auroraA: 'rgba(92, 245, 224, 0.26)', auroraB: 'rgba(120, 198, 255, 0.22)',
-        moon: '#f3fbff', peakDark: '#0a2b42', peakSnow: 'rgba(224, 246, 255, 0.56)',
-        seal: '#175a7d', sealRim: '#58bae3',
-      },
-      snowy: {
-        c0: '#1f3e59', c1: '#0f2233', c2: '#050d16',
-        accent: '#e3f2fd', title: '#ffffff', body: 'rgba(242, 249, 255, 0.94)',
-        muted: 'rgba(210, 230, 248, 0.72)', sig: '#ffe4a8',
-        auroraA: 'rgba(195, 230, 255, 0.2)', auroraB: 'rgba(255, 232, 184, 0.14)',
-        moon: '#fffdf7', peakDark: '#0e2336', peakSnow: 'rgba(242, 250, 255, 0.62)',
-        seal: '#8c1d2e', sealRim: '#d44256',
-      },
-      crimson: {
-        c0: '#491423', c1: '#230912', c2: '#0a0306',
-        accent: '#f5c79a', title: '#fff1db', body: 'rgba(252, 242, 234, 0.92)',
-        muted: 'rgba(248, 214, 196, 0.68)', sig: '#f8cc7c',
-        auroraA: 'rgba(220, 72, 92, 0.2)', auroraB: 'rgba(245, 195, 118, 0.14)',
-        moon: '#ffefd6', peakDark: '#1d070e', peakSnow: 'rgba(255, 226, 196, 0.2)',
-        seal: '#8a1020', sealRim: '#e0364c',
-      },
-      emerald: {
-        c0: '#0f3d36', c1: '#072122', c2: '#030b0e',
-        accent: '#9cf5da', title: '#f2fff9', body: 'rgba(238, 252, 246, 0.92)',
-        muted: 'rgba(182, 234, 216, 0.7)', sig: '#f4d178',
-        auroraA: 'rgba(84, 242, 194, 0.24)', auroraB: 'rgba(234, 195, 110, 0.14)',
-        moon: '#fff6da', peakDark: '#07221d', peakSnow: 'rgba(210, 246, 236, 0.34)',
-        seal: '#176652', sealRim: '#41b898',
-      },
-      parchment: {
-        isLight: true,
-        c0: '#fdf7eb', c1: '#f2e3c9', c2: '#dec69f',
-        accent: '#9c6b21', title: '#3b1c12', body: 'rgba(54, 34, 24, 0.92)',
-        muted: 'rgba(92, 62, 42, 0.74)', sig: '#9c1b29',
-        auroraA: 'rgba(222, 184, 115, 0.14)', auroraB: 'rgba(168, 42, 54, 0.08)',
-        moon: null, peakDark: '#365745', peakSnow: 'rgba(255, 250, 240, 0.7)',
-        seal: '#9c1828', sealRim: '#d9384a',
-      },
-    };
-    const chosenId = styleId || state.activeCardStyle || state.activeTheme || 'gold';
-    const pal = cardStyles[chosenId] || cardStyles.gold;
-
-    // 1. Scenic Sky / Paper Backdrop
+  // Layout 1: Midnight Gold — Symmetrical Starlit Constellation Keepsake (Cinzel + Cormorant + Great Vibes)
+  function renderGoldCard(ctx, { sender, receiver, message, isSpecial }) {
     const bg = ctx.createRadialGradient(600, 240, 70, 600, 420, 780);
-    bg.addColorStop(0, pal.c0);
-    bg.addColorStop(0.58, pal.c1);
-    bg.addColorStop(1, pal.c2);
+    bg.addColorStop(0, '#142c40');
+    bg.addColorStop(0.58, '#091522');
+    bg.addColorStop(1, '#040910');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1200, 800);
 
-    // 2. Aurora Borealis Ribbon Glow (for dark winter skies)
-    if (!pal.isLight) {
-      const aur1 = ctx.createRadialGradient(360, 180, 20, 460, 210, 520);
-      aur1.addColorStop(0, pal.auroraA);
-      aur1.addColorStop(1, 'transparent');
-      ctx.fillStyle = aur1;
-      ctx.fillRect(0, 0, 1200, 520);
+    // Constellation network lines & warm stars
+    const constPts = [
+      [140, 155], [220, 118], [305, 168], [245, 225],
+      [965, 140], [1045, 192], [935, 228], [1070, 122],
+    ];
+    ctx.strokeStyle = 'rgba(234, 185, 92, 0.24)';
+    ctx.lineWidth = 1.2;
+    [[0, 1], [1, 2], [2, 3], [0, 3], [4, 5], [5, 6], [4, 7]].forEach(([a, b]) => {
+      ctx.beginPath();
+      ctx.moveTo(constPts[a][0], constPts[a][1]);
+      ctx.lineTo(constPts[b][0], constPts[b][1]);
+      ctx.stroke();
+    });
+    constPts.forEach(([x, y]) => {
+      ctx.fillStyle = '#ffe59c';
+      drawStarShape(ctx, x, y, 7, 2.2, 4);
+      ctx.fill();
+    });
 
-      const aur2 = ctx.createRadialGradient(880, 190, 20, 820, 230, 460);
-      aur2.addColorStop(0, pal.auroraB);
-      aur2.addColorStop(1, 'transparent');
-      ctx.fillStyle = aur2;
-      ctx.fillRect(0, 0, 1200, 540);
+    for (let i = 0; i < 120; i++) {
+      ctx.beginPath();
+      ctx.arc((i * 197) % 1200, (i * 131) % 720, (i % 3) * 0.7 + 0.7, 0, Math.PI * 2);
+      ctx.fillStyle = i % 4 === 0 ? 'rgba(255, 226, 152, 0.62)' : 'rgba(255, 255, 255, 0.34)';
+      ctx.fill();
     }
 
-    // 3. Polar Moon & Crater Shading (Night Cards)
-    if (pal.moon) {
-      ctx.save();
-      const moonHalo = ctx.createRadialGradient(1010, 145, 26, 1010, 145, 130);
-      moonHalo.addColorStop(0, 'rgba(255, 248, 224, 0.34)');
-      moonHalo.addColorStop(1, 'transparent');
-      ctx.fillStyle = moonHalo;
-      ctx.beginPath();
-      ctx.arc(1010, 145, 130, 0, Math.PI * 2);
-      ctx.fill();
-
-      const moonBody = ctx.createRadialGradient(996, 132, 6, 1010, 145, 44);
-      moonBody.addColorStop(0, '#ffffff');
-      moonBody.addColorStop(0.55, pal.moon);
-      moonBody.addColorStop(1, 'rgba(180, 196, 216, 0.78)');
-      ctx.fillStyle = moonBody;
-      ctx.beginPath();
-      ctx.arc(1010, 145, 42, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // 4. Horizon Landscape (Antarctic Ice Peaks, Snowdrifts & Frosted Pines)
-    ctx.save();
+    // Moonlit rolling horizon silhouette
+    ctx.fillStyle = '#06111c';
     ctx.beginPath();
     ctx.moveTo(42, 758);
-    ctx.lineTo(42, 650);
-    ctx.lineTo(155, 588);
-    ctx.lineTo(275, 646);
-    ctx.lineTo(395, 568);
-    ctx.lineTo(540, 642);
-    ctx.lineTo(705, 585);
-    ctx.lineTo(855, 640);
-    ctx.lineTo(990, 566);
-    ctx.lineTo(1158, 636);
+    ctx.lineTo(42, 668);
+    ctx.quadraticCurveTo(320, 610, 600, 662);
+    ctx.quadraticCurveTo(910, 710, 1158, 646);
     ctx.lineTo(1158, 758);
     ctx.closePath();
-    ctx.fillStyle = pal.peakDark;
-    ctx.globalAlpha = pal.isLight ? 0.14 : 0.72;
+    ctx.fill();
+    drawCardPineTree(ctx, 118, 745, 140, '#091b2b', 'rgba(220,238,252,0.28)');
+    drawCardPineTree(ctx, 1082, 745, 138, '#091b2b', 'rgba(220,238,252,0.28)');
+
+    // Double filigree gold frame + corner arcs
+    ctx.strokeStyle = '#eab95c';
+    ctx.globalAlpha = 0.72;
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(42, 42, 1116, 716);
+    ctx.globalAlpha = 0.34;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(54, 54, 1092, 692);
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = '#eab95c';
+    drawStarShape(ctx, 600, 106, 28, 8.5, 4);
     ctx.fill();
 
-    // Moonlit snow slope facets on peaks
-    ctx.fillStyle = pal.peakSnow;
-    ctx.globalAlpha = pal.isLight ? 0.35 : 0.68;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#eab95c';
+    ctx.font = '600 21px "Cinzel", Georgia, serif';
+    ctx.fillText(isSpecial ? '✦  SPECIAL CHRISTMAS WISH  ✦' : '✦  MERRY CHRISTMAS 2026  ✦', 600, 168);
+
+    ctx.fillStyle = '#fff3d1';
+    ctx.font = '600 56px "Cinzel", Georgia, serif';
+    ctx.fillText(`Dear ${receiver},`, 600, 248, 960);
+
+    ctx.fillStyle = 'rgba(250, 245, 235, 0.92)';
+    ctx.font = 'italic 29px "Cormorant Garamond", Georgia, serif';
+    const lines = wrapCanvasText(ctx, message, 900, 8);
+    const step = lines.length > 6 ? 37 : 44;
+    if (lines.length > 6) ctx.font = 'italic 25px "Cormorant Garamond", Georgia, serif';
+    const startY = Math.max(304, 426 - (lines.length * step) / 2);
+    lines.forEach((line, i) => ctx.fillText(line, 600, startY + i * step));
+
+    ctx.fillStyle = 'rgba(250, 245, 235, 0.62)';
+    ctx.font = '500 17px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('WITH WARMEST CHRISTMAS WISHES FROM', 600, 622);
+
+    ctx.fillStyle = '#f5cb73';
+    ctx.font = 'italic 64px "Great Vibes", Georgia, cursive';
+    ctx.fillText(sender, 600, 692, 580);
+
+    drawCardWaxSeal(ctx, 945, 668, '#961727', '#d9384a');
+  }
+
+  // Layout 2: Antarctic Polar — Asymmetric Frosted Glass Panel + Glacier Peaks + Aurora (Space Grotesk + Sacramento)
+  function renderAntarcticCard(ctx, { sender, receiver, message, isSpecial }) {
+    const bg = ctx.createLinearGradient(0, 0, 1200, 800);
+    bg.addColorStop(0, '#041322');
+    bg.addColorStop(0.45, '#0b324e');
+    bg.addColorStop(1, '#020b15');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1200, 800);
+
+    // Sweeping Aurora Borealis Curtain Ribbons
+    const aur1 = ctx.createLinearGradient(250, 40, 1100, 380);
+    aur1.addColorStop(0, 'rgba(72, 245, 212, 0.34)');
+    aur1.addColorStop(0.5, 'rgba(92, 198, 255, 0.28)');
+    aur1.addColorStop(1, 'rgba(130, 145, 255, 0.05)');
+    ctx.fillStyle = aur1;
+    ctx.beginPath();
+    ctx.moveTo(0, 220);
+    ctx.bezierCurveTo(320, 40, 640, 280, 1200, 90);
+    ctx.lineTo(1200, 320);
+    ctx.bezierCurveTo(680, 410, 360, 170, 0, 380);
+    ctx.closePath();
+    ctx.fill();
+
+    // Polar Cratered Full Moon Top-Right
+    const moonHalo = ctx.createRadialGradient(990, 155, 20, 990, 155, 160);
+    moonHalo.addColorStop(0, 'rgba(214, 248, 255, 0.38)');
+    moonHalo.addColorStop(1, 'transparent');
+    ctx.fillStyle = moonHalo;
+    ctx.beginPath();
+    ctx.arc(990, 155, 160, 0, Math.PI * 2);
+    ctx.fill();
+    const moonDisc = ctx.createRadialGradient(972, 140, 8, 990, 155, 56);
+    moonDisc.addColorStop(0, '#ffffff');
+    moonDisc.addColorStop(0.65, '#d8f1ff');
+    moonDisc.addColorStop(1, '#7ea8c7');
+    ctx.fillStyle = moonDisc;
+    ctx.beginPath();
+    ctx.arc(990, 155, 54, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dramatic Antarctic Icebergs & Shimmering Glacial Shelf Bottom-Right
+    ctx.fillStyle = '#072238';
+    ctx.beginPath();
+    ctx.moveTo(0, 800);
+    ctx.lineTo(0, 675);
+    ctx.lineTo(520, 615);
+    ctx.lineTo(740, 520);
+    ctx.lineTo(895, 588);
+    ctx.lineTo(1045, 458);
+    ctx.lineTo(1200, 562);
+    ctx.lineTo(1200, 800);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(218, 245, 255, 0.56)';
     [
-      [155, 588, 205, 622, 162, 632],
-      [395, 568, 462, 614, 405, 625],
-      [705, 585, 764, 622, 712, 634],
-      [990, 566, 1060, 612, 1002, 624],
+      [1045, 458, 1140, 526, 1052, 548],
+      [740, 520, 825, 565, 748, 586],
     ].forEach(([x0, y0, x1, y1, x2, y2]) => {
       ctx.beginPath();
       ctx.moveTo(x0, y0);
@@ -2005,133 +2064,594 @@
       ctx.fill();
     });
 
-    // Stylized Pine Trees Framing Card Bottom Corners
-    ctx.globalAlpha = pal.isLight ? 0.38 : 0.85;
-    drawCardPineTree(ctx, 118, 742, 150, pal.peakDark, pal.peakSnow);
-    drawCardPineTree(ctx, 178, 748, 105, pal.peakDark, pal.peakSnow);
-    drawCardPineTree(ctx, 1086, 742, 145, pal.peakDark, pal.peakSnow);
-    drawCardPineTree(ctx, 1024, 748, 96, pal.peakDark, pal.peakSnow);
+    // Large Crystalline Snowflake Emblem on Open Right Side
+    drawCardSnowflake(ctx, 995, 365, 84, 0.25, 'rgba(195, 240, 255, 0.42)');
+    for (let i = 0; i < 24; i++) {
+      drawCardSnowflake(
+        ctx,
+        820 + (i * 83) % 350,
+        (i * 119) % 740,
+        6 + (i % 4) * 2.5,
+        i * 0.4,
+        'rgba(220, 246, 255, 0.32)'
+      );
+    }
+
+    // Left Frosted Glass Card Slab (Modern Asymmetric Layout)
+    ctx.save();
+    drawRoundedRectPath(ctx, 64, 68, 740, 664, 28);
+    ctx.fillStyle = 'rgba(6, 24, 42, 0.78)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(158, 226, 255, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Inner cyan frost stripe on left edge of slab
+    drawRoundedRectPath(ctx, 88, 112, 4, 576, 2);
+    ctx.fillStyle = '#7de8ff';
+    ctx.fill();
     ctx.restore();
 
-    // 5. Realistic Stars & Crystalline Snowflakes
-    for (let i = 0; i < 165; i++) {
-      const x = Math.random() * 1200;
-      const y = Math.random() * 800;
-      const r = Math.random() * 2 + 0.5;
-      if (i % 14 === 0 && (x < 210 || x > 990 || y < 140 || y > 670)) {
-        drawCardSnowflake(
-          ctx,
-          x,
-          y,
-          7 + Math.random() * 7,
-          Math.random() * Math.PI,
-          pal.isLight ? 'rgba(156, 107, 33, 0.25)' : 'rgba(226, 245, 255, 0.42)'
-        );
-      } else {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#8ee6ff';
+    ctx.font = '700 15px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(
+      isSpecial ? "66°33'S  ·  SPECIAL ANTARCTIC KEEPSAKE" : "66°33'S  ·  POLAR WINTER WISH  ·  DEC 25",
+      124,
+      138
+    );
+
+    ctx.fillStyle = '#f2fbff';
+    ctx.font = '700 50px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(`Merry Christmas, ${receiver}`, 124, 212, 640);
+
+    ctx.fillStyle = 'rgba(158, 226, 255, 0.45)';
+    ctx.fillRect(124, 238, 140, 3);
+
+    ctx.fillStyle = 'rgba(236, 248, 255, 0.94)';
+    ctx.font = '400 24px "Plus Jakarta Sans", sans-serif';
+    const lines = wrapCanvasText(ctx, message, 625, 8);
+    const step = lines.length > 6 ? 36 : 42;
+    if (lines.length > 6) ctx.font = '400 22px "Plus Jakarta Sans", sans-serif';
+    lines.forEach((line, i) => ctx.fillText(line, 124, 305 + i * step));
+
+    ctx.fillStyle = 'rgba(182, 224, 248, 0.74)';
+    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('WARMLY SENT ACROSS THE SNOW FROM', 124, 626);
+
+    ctx.fillStyle = '#a9ecff';
+    ctx.font = 'italic 58px "Sacramento", Georgia, cursive';
+    ctx.fillText(sender, 124, 692, 640);
+  }
+
+  // Layout 3: Snowy Alpine — 3D Glass Snowglobe Postcard Split (Lora + Great Vibes)
+  function renderSnowyCard(ctx, { sender, receiver, message, isSpecial }) {
+    const bg = ctx.createRadialGradient(340, 380, 80, 620, 420, 820);
+    bg.addColorStop(0, '#20415e');
+    bg.addColorStop(0.55, '#0f2336');
+    bg.addColorStop(1, '#050d16');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1200, 800);
+
+    // Outer frosty postcard border
+    ctx.strokeStyle = 'rgba(226, 244, 255, 0.46)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(38, 38, 1124, 724);
+
+    // Subtle snow flurries in card background
+    for (let i = 0; i < 60; i++) {
+      const sx = (i * 211) % 1200;
+      const sy = (i * 157) % 800;
+      if (i % 4 === 0) drawCardSnowflake(ctx, sx, sy, 8 + (i % 5) * 2, i, 'rgba(232,246,255,0.34)');
+      else {
         ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fillStyle = pal.isLight
-          ? 'rgba(156, 107, 33, 0.2)'
-          : i % 5 === 0
-            ? 'rgba(255, 226, 150, 0.68)'
-            : 'rgba(240, 248, 255, 0.38)';
+        ctx.arc(sx, sy, 1.5 + (i % 3), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.38)';
         ctx.fill();
       }
     }
 
-    // 6. Double Ornamental Border & Corner Scroll Accents
-    ctx.strokeStyle = pal.accent;
-    ctx.globalAlpha = 0.72;
-    ctx.lineWidth = 2.2;
-    ctx.strokeRect(42, 42, 1116, 716);
-    ctx.globalAlpha = 0.34;
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(54, 54, 1092, 692);
-    ctx.globalAlpha = 0.85;
-    ctx.lineWidth = 2.4;
-    [
-      [42, 42, 1, 1],
-      [1158, 42, -1, 1],
-      [42, 758, 1, -1],
-      [1158, 758, -1, -1],
-    ].forEach(([cx, cy, sx, sy]) => {
-      ctx.beginPath();
-      ctx.moveTo(cx + sx * 12, cy + sy * 44);
-      ctx.lineTo(cx + sx * 12, cy + sy * 12);
-      ctx.lineTo(cx + sx * 44, cy + sy * 12);
-      ctx.stroke();
-    });
-    ctx.globalAlpha = 1;
+    // LEFT: Illustrated 3D Glass Snowglobe on Carved Pedestal
+    const gx = 305;
+    const gy = 370;
+    const gr = 205;
 
-    // 7. Radiant 8-Point North Star & Header Badge
-    ctx.fillStyle = pal.accent;
+    // Pedestal base
+    const pedGrad = ctx.createLinearGradient(gx - 150, 555, gx + 150, 640);
+    pedGrad.addColorStop(0, '#783b20');
+    pedGrad.addColorStop(0.5, '#4b2210');
+    pedGrad.addColorStop(1, '#261007');
+    ctx.fillStyle = pedGrad;
+    drawRoundedRectPath(ctx, gx - 146, 560, 292, 68, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#eac26b';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Brass plaque on pedestal
+    ctx.fillStyle = '#e7bd61';
+    drawRoundedRectPath(ctx, gx - 68, 578, 136, 30, 6);
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#3b1909';
+    ctx.font = '700 14px "Lora", Georgia, serif';
+    ctx.fillText('WINTER · 2026', gx, 598);
+
+    // Clipped Snowglobe Interior Scene
+    ctx.save();
     ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4 - Math.PI / 2;
-      const rr = i % 2 === 0 ? 28 : 9;
-      const px = 600 + Math.cos(a) * rr;
-      const py = 104 + Math.sin(a) * rr;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
+    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+    ctx.clip();
+
+    const globeSky = ctx.createRadialGradient(gx, gy - 40, 20, gx, gy, gr);
+    globeSky.addColorStop(0, '#1e4a70');
+    globeSky.addColorStop(0.68, '#0b2238');
+    globeSky.addColorStop(1, '#04101c');
+    ctx.fillStyle = globeSky;
+    ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+
+    // Crescent Moon inside globe
+    ctx.fillStyle = '#fff4c8';
+    ctx.beginPath();
+    ctx.arc(gx + 85, gy - 82, 26, 0, Math.PI * 2);
     ctx.fill();
 
+    // Snowdrifts & Cozy Glowing Chalet + Frosted Pines inside globe
+    ctx.fillStyle = '#dceefa';
+    ctx.beginPath();
+    ctx.arc(gx, gy + 150, 175, Math.PI, 0, false);
+    ctx.fill();
+    drawCardPineTree(ctx, gx - 88, gy + 108, 128, '#113a2f', '#eff8ff');
+    drawCardPineTree(ctx, gx + 92, gy + 114, 118, '#0d3128', '#eff8ff');
+    // Cozy cabin in center of globe
+    ctx.fillStyle = '#3a2216';
+    ctx.fillRect(gx - 38, gy + 58, 76, 56);
+    ctx.fillStyle = '#eef8ff';
+    ctx.beginPath();
+    ctx.moveTo(gx - 48, gy + 60);
+    ctx.lineTo(gx, gy + 24);
+    ctx.lineTo(gx + 48, gy + 60);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffd573';
+    ctx.fillRect(gx - 22, gy + 74, 16, 18);
+    ctx.fillRect(gx + 6, gy + 74, 16, 18);
+
+    for (let s = 0; s < 35; s++) {
+      ctx.beginPath();
+      ctx.arc(gx - 180 + (s * 43) % 360, gy - 170 + (s * 67) % 300, 1.8 + (s % 2), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Outer Glass Rim & Specular Highlight Arc
+    ctx.save();
+    ctx.strokeStyle = 'rgba(220, 244, 255, 0.72)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(gx, gy, gr - 14, -2.5, -1.75);
+    ctx.stroke();
+    ctx.restore();
+
+    // RIGHT COLUMN: Warm Postcard Letter Layout (center x = 845)
+    // Circular North Pole Express Postmark top-right
+    ctx.save();
+    ctx.strokeStyle = 'rgba(226, 242, 255, 0.45)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(1055, 118, 46, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(1055, 118, 38, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.textAlign = 'center';
-    ctx.fillStyle = pal.accent;
-    ctx.font = '600 22px Cinzel, Georgia, serif';
+    ctx.fillStyle = 'rgba(226, 242, 255, 0.65)';
+    ctx.font = '600 9px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('NORTH POLE', 1055, 108);
+    ctx.fillText('DEC 25', 1055, 126);
+    drawCardSnowflake(ctx, 1055, 140, 8, 0, 'rgba(226,242,255,0.65)');
+    ctx.restore();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#a9dcf9';
+    ctx.font = '600 18px "Lora", Georgia, serif';
+    ctx.fillText(isSpecial ? '✦ SPECIAL ALPINE WISH' : '✦ WINTER GREETINGS', 575, 152);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'italic 700 48px "Lora", Georgia, serif';
+    ctx.fillText(`Dearest ${receiver},`, 575, 222, 540);
+
+    ctx.fillStyle = 'rgba(240, 249, 255, 0.93)';
+    ctx.font = '400 24px "Lora", Georgia, serif';
+    const lines = wrapCanvasText(ctx, message, 540, 9);
+    const step = lines.length > 6 ? 35 : 41;
+    if (lines.length > 6) ctx.font = '400 22px "Lora", Georgia, serif';
+    lines.forEach((line, i) => ctx.fillText(line, 575, 286 + i * step));
+
+    ctx.strokeStyle = 'rgba(255, 226, 152, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(575, 618);
+    ctx.lineTo(860, 618);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(210, 232, 248, 0.72)';
+    ctx.font = '500 15px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('WARMLY YOURS,', 575, 650);
+
+    ctx.fillStyle = '#ffe59c';
+    ctx.font = 'italic 58px "Great Vibes", Georgia, cursive';
+    ctx.fillText(sender, 575, 708, 540);
+  }
+
+  // Layout 4: Royal Velvet — Satin Ribbon Book Cover + Holly Wreath (Playfair Display + Parisienne)
+  function renderCrimsonCard(ctx, { sender, receiver, message, isSpecial }) {
+    const bg = ctx.createRadialGradient(720, 380, 60, 640, 400, 780);
+    bg.addColorStop(0, '#541527');
+    bg.addColorStop(0.58, '#280914');
+    bg.addColorStop(1, '#0d0206');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1200, 800);
+
+    // Subtle damask diagonal shimmer ribs
+    ctx.strokeStyle = 'rgba(255, 212, 168, 0.04)';
+    ctx.lineWidth = 22;
+    for (let x = -400; x < 1400; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + 420, 800);
+      ctx.stroke();
+    }
+
+    // LEFT VERTICAL CRIMSON VELVET RIBBON BANNER + SWALLOWTAIL END
+    const ribGrad = ctx.createLinearGradient(84, 0, 264, 0);
+    ribGrad.addColorStop(0, '#6e0d1a');
+    ribGrad.addColorStop(0.5, '#b81d30');
+    ribGrad.addColorStop(1, '#580914');
+    ctx.fillStyle = ribGrad;
+    ctx.beginPath();
+    ctx.moveTo(84, 0);
+    ctx.lineTo(264, 0);
+    ctx.lineTo(264, 710);
+    ctx.lineTo(174, 652);
+    ctx.lineTo(84, 710);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#f5ca74';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(94, -4, 160, 690);
+
+    // Botanical Evergreen & Holly Berry Wreath Emblem over Ribbon
+    const wx = 174;
+    const wy = 235;
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      const lx = wx + Math.cos(a) * 66;
+      const ly = wy + Math.sin(a) * 66;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(a + 0.5);
+      ctx.fillStyle = i % 2 === 0 ? '#18543e' : '#267859';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      if (i % 3 === 0) {
+        ctx.fillStyle = '#ff384d';
+        ctx.beginPath();
+        ctx.arc(lx + Math.cos(a) * 6, ly + Math.sin(a) * 6, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.fillStyle = '#ffe59c';
+    drawStarShape(ctx, wx, wy, 24, 9, 4);
+    ctx.fill();
+
+    // Right Editorial Frame & Playfair Display Typography (center x = 735)
+    ctx.strokeStyle = 'rgba(245, 202, 116, 0.52)';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(320, 48, 832, 704);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f5ca74';
+    ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(isSpecial ? 'A PRIVATE HOLIDAY KEEPSAKE' : 'SEASONAL EDITION · CHRISTMAS 2026', 736, 130);
+
+    ctx.fillStyle = '#fff2df';
+    ctx.font = '700 54px "Playfair Display", Georgia, serif';
+    ctx.fillText(`Merry Christmas,`, 736, 202);
+    ctx.font = 'italic 700 54px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#ffcf86';
+    ctx.fillText(`${receiver}`, 736, 266, 720);
+
+    ctx.fillStyle = 'rgba(255, 244, 236, 0.92)';
+    ctx.font = 'italic 26px "Playfair Display", Georgia, serif';
+    const lines = wrapCanvasText(ctx, message, 710, 7);
+    const step = lines.length > 5 ? 39 : 45;
+    if (lines.length > 5) ctx.font = 'italic 23px "Playfair Display", Georgia, serif';
+    const startY = Math.max(330, 438 - (lines.length * step) / 2);
+    lines.forEach((line, i) => ctx.fillText(line, 736, startY + i * step));
+
+    ctx.fillStyle = 'rgba(248, 214, 196, 0.72)';
+    ctx.font = '500 15px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('WITH LOVE & WARMEST WISHES FROM', 736, 622);
+
+    ctx.fillStyle = '#f8cc7c';
+    ctx.font = 'italic 62px "Parisienne", Georgia, cursive';
+    ctx.fillText(sender, 736, 690, 500);
+
+    drawCardWaxSeal(ctx, 1055, 675, '#7e0f1d', '#dc3449');
+  }
+
+  // Layout 5: Pine Wreath / Forest — Botanical Archway Window + Dangling Fairy Lights (Lora + Sacramento)
+  function renderEmeraldCard(ctx, { sender, receiver, message, isSpecial }) {
+    const bg = ctx.createRadialGradient(600, 320, 70, 600, 420, 780);
+    bg.addColorStop(0, '#124a40');
+    bg.addColorStop(0.55, '#072222');
+    bg.addColorStop(1, '#020b0e');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1200, 800);
+
+    // Warm forest bokeh fairy orbs outside window
+    [
+      [110, 180, 44, 'rgba(255, 224, 144, 0.16)'],
+      [1095, 210, 52, 'rgba(130, 243, 214, 0.14)'],
+      [130, 580, 62, 'rgba(130, 243, 214, 0.12)'],
+      [1070, 610, 48, 'rgba(255, 224, 144, 0.15)'],
+    ].forEach(([bx, by, br, bc]) => {
+      const g = ctx.createRadialGradient(bx, by, 4, bx, by, br);
+      g.addColorStop(0, bc);
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Cathedral Arch Window Silhouette
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(180, 745);
+    ctx.lineTo(180, 330);
+    ctx.arc(600, 330, 420, Math.PI, 0, false);
+    ctx.lineTo(1020, 745);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(5, 22, 20, 0.78)';
+    ctx.fill();
+    ctx.strokeStyle = '#9cf5da';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Inner gold arch border
+    ctx.beginPath();
+    ctx.moveTo(196, 730);
+    ctx.lineTo(196, 330);
+    ctx.arc(600, 330, 404, Math.PI, 0, false);
+    ctx.lineTo(1004, 730);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(234, 185, 92, 0.58)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Evergreen Pine Garland + Glowing Fairy Bulbs Tracing Upper Arch
+    for (let deg = 195; deg <= 345; deg += 11) {
+      const rad = (deg * Math.PI) / 180;
+      const px = 600 + Math.cos(rad) * 412;
+      const py = 330 + Math.sin(rad) * 412;
+      ctx.fillStyle = deg % 2 === 0 ? '#185942' : '#26785a';
+      ctx.beginPath();
+      ctx.arc(px, py, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dangling golden / ruby twinkle bulbs every second tuft
+      if (deg % 22 === 0) {
+        const bulbY = py + 24;
+        ctx.strokeStyle = 'rgba(234, 185, 92, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px, py + 8);
+        ctx.lineTo(px, bulbY);
+        ctx.stroke();
+        ctx.fillStyle = deg % 44 === 0 ? '#ff697a' : '#ffe696';
+        ctx.beginPath();
+        ctx.arc(px, bulbY + 5, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9cf5da';
+    ctx.font = '600 18px "Cinzel", Georgia, serif';
+    ctx.fillText(isSpecial ? '✦  ENCHANTED FOREST WISH  ✦' : '✦  EVERGREEN BLESSINGS  ✦', 600, 215);
+
+    ctx.fillStyle = '#f2fff9';
+    ctx.font = '600 50px "Lora", Georgia, serif';
+    ctx.fillText(`Dear ${receiver},`, 600, 286, 740);
+
+    ctx.fillStyle = 'rgba(236, 252, 246, 0.92)';
+    ctx.font = 'italic 26px "Lora", Georgia, serif';
+    const lines = wrapCanvasText(ctx, message, 720, 7);
+    const step = lines.length > 5 ? 38 : 44;
+    if (lines.length > 5) ctx.font = 'italic 23px "Lora", Georgia, serif';
+    const startY = Math.max(345, 445 - (lines.length * step) / 2);
+    lines.forEach((line, i) => ctx.fillText(line, 600, startY + i * step));
+
+    ctx.fillStyle = 'rgba(182, 234, 216, 0.74)';
+    ctx.font = '500 16px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('WITH EVERGREEN WARMTH FROM', 600, 622);
+
+    ctx.fillStyle = '#f5d27a';
+    ctx.font = 'italic 64px "Sacramento", Georgia, cursive';
+    ctx.fillText(sender, 600, 692, 740);
+  }
+
+  // Layout 6: Gold Parchment — Handmade Cream Paper Letter + Drop Cap + Stationery Fold (Cormorant + Parisienne)
+  function renderParchmentCard(ctx, { sender, receiver, message, isSpecial }) {
+    const bg = ctx.createRadialGradient(600, 380, 90, 600, 400, 790);
+    bg.addColorStop(0, '#fdf8ec');
+    bg.addColorStop(0.65, '#f2e4ca');
+    bg.addColorStop(1, '#dcc299');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1200, 800);
+
+    // Subtle cotton-paper horizontal fibers
+    ctx.strokeStyle = 'rgba(138, 96, 46, 0.045)';
+    ctx.lineWidth = 1;
+    for (let y = 18; y < 800; y += 11) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(1200, y);
+      ctx.stroke();
+    }
+
+    // Envelope stationery fold crease lines across top corners
+    ctx.strokeStyle = 'rgba(148, 102, 42, 0.16)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(44, 44);
+    ctx.lineTo(600, 225);
+    ctx.lineTo(1156, 44);
+    ctx.stroke();
+
+    // Antique gold deckle border
+    ctx.strokeStyle = '#a47228';
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(44, 44, 1112, 712);
+    ctx.strokeStyle = 'rgba(164, 114, 40, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(56, 56, 1088, 688);
+
+    // Botanical pine sprig illustration lower-left corner
+    drawCardPineTree(ctx, 132, 725, 130, '#2a4d3b', 'rgba(255,250,240,0.65)');
+    drawCardPineTree(ctx, 186, 732, 86, '#39634d', 'rgba(255,250,240,0.65)');
+
+    // Formal Stationery Letterhead (left-aligned editorial letter x = 132)
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#9c6b21';
+    ctx.font = '600 15px "Cinzel", Georgia, serif';
     ctx.fillText(
-      isSpecial ? '✦  SPECIAL CHRISTMAS WISH  ✦' : '✦  MERRY CHRISTMAS 2026  ✦',
-      600,
-      166
+      isSpecial ? 'PRIVATE CORRESPONDENCE  ·  DECEMBER 25, 2026' : 'FROM THE WINTER DESK  ·  DECEMBER 25, 2026',
+      132,
+      128
     );
 
-    ctx.fillStyle = pal.title;
-    ctx.font = '600 54px Cinzel, Georgia, serif';
-    ctx.fillText(`Dear ${receiver},`, 600, 246);
+    ctx.strokeStyle = 'rgba(156, 107, 33, 0.42)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(132, 144);
+    ctx.lineTo(1068, 144);
+    ctx.stroke();
 
-    ctx.fillStyle = pal.body;
-    ctx.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
+    ctx.fillStyle = '#3d1911';
+    ctx.font = 'italic 700 52px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(`Dearest ${receiver},`, 132, 224, 920);
 
-    // Word-wrap custom wish message neatly inside the card
-    const maxWidth = 920;
-    const paragraphs = (message || DEFAULT_MESSAGE).split(/\n+/);
-    const wrappedLines = [];
-    paragraphs.forEach((para) => {
-      const words = para.trim().split(/\s+/);
-      let current = '';
-      words.forEach((word) => {
-        const test = current ? `${current} ${word}` : word;
-        if (ctx.measureText(test).width > maxWidth && current) {
-          wrappedLines.push(current);
-          current = word;
-        } else {
-          current = test;
-        }
+    // Illuminated Gold Drop Cap for first character of the wish message
+    const rawMsg = (message || DEFAULT_MESSAGE).trim();
+    const firstChar = (rawMsg.charAt(0) || 'M').toUpperCase();
+    const restMsg = rawMsg.slice(1);
+
+    drawRoundedRectPath(ctx, 132, 266, 74, 74, 10);
+    ctx.fillStyle = '#9c1b29';
+    ctx.fill();
+    ctx.strokeStyle = '#c8943c';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fdf4dc';
+    ctx.font = '700 46px "Cinzel", Georgia, serif';
+    ctx.fillText(firstChar, 169, 320);
+
+    // Remaining paragraph wrapped nicely beside & below drop cap
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(54, 34, 24, 0.92)';
+    ctx.font = '500 26px "Cormorant Garamond", Georgia, serif';
+    const firstPartLines = wrapCanvasText(ctx, restMsg, 835, 2);
+    firstPartLines.forEach((line, idx) => {
+      ctx.fillText(line, 224, 298 + idx * 38);
+    });
+
+    // Compute remaining words that came after those 2 lines beside Drop Cap
+    const consumedWords = firstPartLines.join(' ').trim().split(/\s+/).filter(Boolean).length;
+    const remainingWords = restMsg.split(/\s+/).filter(Boolean).slice(consumedWords).join(' ');
+    if (remainingWords) {
+      const lowerLines = wrapCanvasText(ctx, remainingWords, 925, 5);
+      lowerLines.forEach((line, idx) => {
+        ctx.fillText(line, 132, 378 + idx * 39);
       });
-      if (current) wrappedLines.push(current);
-    });
-
-    const visibleLines = wrappedLines.slice(0, 8);
-    const lineStep = visibleLines.length > 6 ? 37 : 44;
-    if (visibleLines.length > 6) {
-      ctx.font = 'italic 25px "Cormorant Garamond", Georgia, serif';
     }
-    const startY = Math.max(298, 422 - (visibleLines.length * lineStep) / 2);
-    visibleLines.forEach((line, idx) => {
-      ctx.fillText(line, 600, startY + idx * lineStep);
+
+    ctx.fillStyle = 'rgba(92, 62, 42, 0.78)';
+    ctx.font = '600 16px "Cinzel", Georgia, serif';
+    ctx.fillText('FOREVER WITH WARMTH,', 272, 616);
+
+    ctx.fillStyle = '#9c1828';
+    ctx.font = 'italic 64px "Parisienne", Georgia, cursive';
+    ctx.fillText(sender, 272, 686, 620);
+
+    drawCardWaxSeal(ctx, 972, 650, '#9c1828', '#df3d4f');
+  }
+
+  function renderKeepsakeCardToCanvas(canvas, { sender, receiver, message, isSpecial = false, styleId }) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const chosenId = styleId || state.activeCardStyle || state.activeTheme || 'gold';
+    const renderers = {
+      gold: renderGoldCard,
+      antarctic: renderAntarcticCard,
+      snowy: renderSnowyCard,
+      crimson: renderCrimsonCard,
+      emerald: renderEmeraldCard,
+      parchment: renderParchmentCard,
+    };
+    const draw = renderers[chosenId] || renderGoldCard;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    draw(ctx, { sender, receiver, message, isSpecial });
+    return chosenId;
+  }
+
+  async function ensureCardFontsLoaded() {
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+        const specs = [
+          '600 54px "Cinzel"',
+          'italic 28px "Cormorant Garamond"',
+          'italic 64px "Great Vibes"',
+          '700 50px "Space Grotesk"',
+          '400 24px "Plus Jakarta Sans"',
+          'italic 58px "Sacramento"',
+          '700 50px "Lora"',
+          '700 54px "Playfair Display"',
+          'italic 58px "Parisienne"',
+        ];
+        await Promise.allSettled(specs.map((s) => document.fonts.load(s)));
+      }
+    } catch {
+      // ignore font loading timeout
+    }
+  }
+
+  function generateKeepsakePng({ sender, receiver, message, isSpecial = false, styleId }) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 800;
+    const chosenId = renderKeepsakeCardToCanvas(canvas, {
+      sender,
+      receiver,
+      message,
+      isSpecial,
+      styleId,
     });
-
-    ctx.fillStyle = pal.muted;
-    ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('WITH WARMEST CHRISTMAS WISHES FROM', 600, 616);
-
-    ctx.fillStyle = pal.sig;
-    ctx.font = 'italic 64px "Great Vibes", Georgia, cursive';
-    ctx.fillText(sender, 600, 686);
-
-    // 8. Embossed Holiday Wax Seal Stamp
-    drawCardWaxSeal(ctx, 920, 665, pal.seal, pal.sealRim);
 
     const safeFileName = (receiver || 'Friend').replace(/[^a-z0-9]/gi, '_') || 'Friend';
     const link = document.createElement('a');
@@ -2142,14 +2662,22 @@
     link.remove();
   }
 
+  async function renderPreviewCanvasModal() {
+    if (!cardPreviewCanvas) return;
+    await ensureCardFontsLoaded();
+    const current = state.wishList && state.wishList[state.wishIndex];
+    const isSpecial = Boolean(current && current.type === 'personal');
+    renderKeepsakeCardToCanvas(cardPreviewCanvas, {
+      sender: state.sender,
+      receiver: state.receiver,
+      message: state.message,
+      isSpecial,
+      styleId: state.activeCardStyle,
+    });
+  }
+
   async function downloadKeepsakeCard() {
-    try {
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
-    } catch {
-      // proceed with loaded fallback fonts
-    }
+    await ensureCardFontsLoaded();
     const current = state.wishList && state.wishList[state.wishIndex];
     const isSpecial = Boolean(current && current.type === 'personal');
     generateKeepsakePng({
@@ -2689,7 +3217,7 @@
 
   // Catch falling parachute gifts or tap sky for fireworks + gift drop
   window.addEventListener('click', (e) => {
-    if (e.target.closest('button, a, input, textarea, .finale-card, .studio-panel, .hud-bar, .cinema-controls')) {
+    if (e.target.closest('button, a, input, textarea, .finale-card, .studio-panel, .hud-bar, .cinema-controls, .card-preview-dialog')) {
       return;
     }
 
@@ -2730,6 +3258,9 @@
     cardStylePills.forEach((pill) => {
       pill.classList.toggle('active', pill.dataset.cardStyle === styleId);
     });
+    if (cardPreviewModal && cardPreviewModal.open) {
+      renderPreviewCanvasModal();
+    }
   }
 
   themeChips.forEach((chip) => {
@@ -2760,9 +3291,47 @@
     pill.addEventListener('click', () => {
       const styleId = pill.dataset.cardStyle || 'gold';
       syncCardStyleSelection(styleId);
-      showToast(`🖼 Download card style set to "${pill.textContent.trim()}" — click Save Card to download!`);
+      showToast(`🖼 Download card style set to "${pill.textContent.trim()}"`);
     });
   });
+
+  if (previewCardStyleBtn && cardPreviewModal) {
+    previewCardStyleBtn.addEventListener('click', async () => {
+      if (typeof cardPreviewModal.showModal === 'function') {
+        cardPreviewModal.showModal();
+      } else {
+        cardPreviewModal.setAttribute('open', 'true');
+      }
+      await renderPreviewCanvasModal();
+    });
+  }
+
+  if (closeCardPreviewBtn && cardPreviewModal) {
+    closeCardPreviewBtn.addEventListener('click', () => {
+      if (typeof cardPreviewModal.close === 'function') {
+        cardPreviewModal.close();
+      } else {
+        cardPreviewModal.removeAttribute('open');
+      }
+    });
+  }
+
+  if (cardPreviewModal) {
+    cardPreviewModal.addEventListener('click', (e) => {
+      if (e.target === cardPreviewModal && typeof cardPreviewModal.close === 'function') {
+        cardPreviewModal.close();
+      }
+    });
+  }
+
+  if (confirmDownloadCardBtn) {
+    confirmDownloadCardBtn.addEventListener('click', async () => {
+      await downloadKeepsakeCard();
+      if (cardPreviewModal && typeof cardPreviewModal.close === 'function') {
+        cardPreviewModal.close();
+      }
+    });
+  }
 
   reactionBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -3091,7 +3660,8 @@
       cardBtn.type = 'button';
       cardBtn.className = 'mini-btn';
       cardBtn.textContent = 'Save Card';
-      cardBtn.addEventListener('click', () => {
+      cardBtn.addEventListener('click', async () => {
+        await ensureCardFontsLoaded();
         generateKeepsakePng({
           sender: item.sender,
           receiver: item.receiver,
