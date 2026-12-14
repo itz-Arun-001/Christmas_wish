@@ -1971,27 +1971,27 @@
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#eab95c';
-    ctx.font = '600 21px "Cinzel", Georgia, serif';
+    ctx.font = '600 20px "Cinzel", Georgia, serif';
     ctx.fillText(isSpecial ? '✦  SPECIAL CHRISTMAS WISH  ✦' : '✦  MERRY CHRISTMAS 2026  ✦', 600, 168);
 
     ctx.fillStyle = '#fff3d1';
-    ctx.font = '600 56px "Cinzel", Georgia, serif';
+    ctx.font = '700 54px "Cinzel", Georgia, serif';
     ctx.fillText(`Dear ${receiver},`, 600, 248, 960);
 
     ctx.fillStyle = 'rgba(250, 245, 235, 0.92)';
-    ctx.font = 'italic 29px "Cormorant Garamond", Georgia, serif';
+    ctx.font = 'italic 500 29px "EB Garamond", Georgia, serif';
     const lines = wrapCanvasText(ctx, message, 900, 8);
     const step = lines.length > 6 ? 37 : 44;
-    if (lines.length > 6) ctx.font = 'italic 25px "Cormorant Garamond", Georgia, serif';
+    if (lines.length > 6) ctx.font = 'italic 500 25px "EB Garamond", Georgia, serif';
     const startY = Math.max(304, 426 - (lines.length * step) / 2);
     lines.forEach((line, i) => ctx.fillText(line, 600, startY + i * step));
 
     ctx.fillStyle = 'rgba(250, 245, 235, 0.62)';
-    ctx.font = '500 17px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '500 15px "Cinzel", Georgia, serif';
     ctx.fillText('WITH WARMEST CHRISTMAS WISHES FROM', 600, 622);
 
     ctx.fillStyle = '#f5cb73';
-    ctx.font = 'italic 64px "Great Vibes", Georgia, cursive';
+    ctx.font = '400 68px "Great Vibes", Georgia, cursive';
     ctx.fillText(sender, 600, 692, 580);
 
     drawCardWaxSeal(ctx, 945, 668, '#961727', '#d9384a');
@@ -2094,7 +2094,7 @@
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#8ee6ff';
-    ctx.font = '700 15px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 15px "Space Grotesk", sans-serif';
     ctx.fillText(
       isSpecial ? "66°33'S  ·  SPECIAL ANTARCTIC KEEPSAKE" : "66°33'S  ·  POLAR WINTER WISH  ·  DEC 25",
       124,
@@ -2102,25 +2102,25 @@
     );
 
     ctx.fillStyle = '#f2fbff';
-    ctx.font = '700 50px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 48px "Space Grotesk", sans-serif';
     ctx.fillText(`Merry Christmas, ${receiver}`, 124, 212, 640);
 
     ctx.fillStyle = 'rgba(158, 226, 255, 0.45)';
     ctx.fillRect(124, 238, 140, 3);
 
     ctx.fillStyle = 'rgba(236, 248, 255, 0.94)';
-    ctx.font = '400 24px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '400 24px "Outfit", sans-serif';
     const lines = wrapCanvasText(ctx, message, 625, 8);
     const step = lines.length > 6 ? 36 : 42;
-    if (lines.length > 6) ctx.font = '400 22px "Plus Jakarta Sans", sans-serif';
+    if (lines.length > 6) ctx.font = '400 22px "Outfit", sans-serif';
     lines.forEach((line, i) => ctx.fillText(line, 124, 305 + i * step));
 
     ctx.fillStyle = 'rgba(182, 224, 248, 0.74)';
-    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '500 15px "Outfit", sans-serif';
     ctx.fillText('WARMLY SENT ACROSS THE SNOW FROM', 124, 626);
 
     ctx.fillStyle = '#a9ecff';
-    ctx.font = 'italic 58px "Sacramento", Georgia, cursive';
+    ctx.font = '700 64px "Caveat", cursive';
     ctx.fillText(sender, 124, 692, 640);
   }
 
@@ -2174,7 +2174,7 @@
     ctx.fill();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#3b1909';
-    ctx.font = '700 14px "Lora", Georgia, serif';
+    ctx.font = '400 14px "Merriweather", Georgia, serif';
     ctx.fillText('WINTER · 2026', gx, 598);
 
     // Clipped Snowglobe Interior Scene
@@ -2253,7 +2253,7 @@
     ctx.stroke();
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(226, 242, 255, 0.65)';
-    ctx.font = '600 9px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '400 9px "Merriweather", Georgia, serif';
     ctx.fillText('NORTH POLE', 1055, 108);
     ctx.fillText('DEC 25', 1055, 126);
     drawCardSnowflake(ctx, 1055, 140, 8, 0, 'rgba(226,242,255,0.65)');
@@ -2261,18 +2261,18 @@
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#a9dcf9';
-    ctx.font = '600 18px "Lora", Georgia, serif';
-    ctx.fillText(isSpecial ? '✦ SPECIAL ALPINE WISH' : '✦ WINTER GREETINGS', 575, 152);
+    ctx.font = 'italic 400 18px "Merriweather", Georgia, serif';
+    ctx.fillText(isSpecial ? '✦ Special Alpine Wish' : '✦ Winter Greetings', 575, 152);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'italic 700 48px "Lora", Georgia, serif';
-    ctx.fillText(`Dearest ${receiver},`, 575, 222, 540);
+    ctx.font = '400 50px "Berkshire Swash", Georgia, serif';
+    ctx.fillText(`Dearest ${receiver},`, 575, 224, 540);
 
     ctx.fillStyle = 'rgba(240, 249, 255, 0.93)';
-    ctx.font = '400 24px "Lora", Georgia, serif';
-    const lines = wrapCanvasText(ctx, message, 540, 9);
+    ctx.font = '400 22px "Merriweather", Georgia, serif';
+    const lines = wrapCanvasText(ctx, message, 540, 8);
     const step = lines.length > 6 ? 35 : 41;
-    if (lines.length > 6) ctx.font = '400 22px "Lora", Georgia, serif';
+    if (lines.length > 6) ctx.font = '400 20px "Merriweather", Georgia, serif';
     lines.forEach((line, i) => ctx.fillText(line, 575, 286 + i * step));
 
     ctx.strokeStyle = 'rgba(255, 226, 152, 0.45)';
@@ -2283,11 +2283,11 @@
     ctx.stroke();
 
     ctx.fillStyle = 'rgba(210, 232, 248, 0.72)';
-    ctx.font = '500 15px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '400 14px "Merriweather", Georgia, serif';
     ctx.fillText('WARMLY YOURS,', 575, 650);
 
     ctx.fillStyle = '#ffe59c';
-    ctx.font = 'italic 58px "Great Vibes", Georgia, cursive';
+    ctx.font = '700 58px "Dancing Script", cursive';
     ctx.fillText(sender, 575, 708, 540);
   }
 
@@ -2361,7 +2361,7 @@
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f5ca74';
-    ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 15px "Libre Baskerville", Georgia, serif';
     ctx.fillText(isSpecial ? 'A PRIVATE HOLIDAY KEEPSAKE' : 'SEASONAL EDITION · CHRISTMAS 2026', 736, 130);
 
     ctx.fillStyle = '#fff2df';
@@ -2372,20 +2372,20 @@
     ctx.fillText(`${receiver}`, 736, 266, 720);
 
     ctx.fillStyle = 'rgba(255, 244, 236, 0.92)';
-    ctx.font = 'italic 26px "Playfair Display", Georgia, serif';
-    const lines = wrapCanvasText(ctx, message, 710, 7);
-    const step = lines.length > 5 ? 39 : 45;
-    if (lines.length > 5) ctx.font = 'italic 23px "Playfair Display", Georgia, serif';
+    ctx.font = 'italic 400 23px "Libre Baskerville", Georgia, serif';
+    const lines = wrapCanvasText(ctx, message, 700, 7);
+    const step = lines.length > 5 ? 38 : 44;
+    if (lines.length > 5) ctx.font = 'italic 400 21px "Libre Baskerville", Georgia, serif';
     const startY = Math.max(330, 438 - (lines.length * step) / 2);
     lines.forEach((line, i) => ctx.fillText(line, 736, startY + i * step));
 
     ctx.fillStyle = 'rgba(248, 214, 196, 0.72)';
-    ctx.font = '500 15px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '400 14px "Libre Baskerville", Georgia, serif';
     ctx.fillText('WITH LOVE & WARMEST WISHES FROM', 736, 622);
 
     ctx.fillStyle = '#f8cc7c';
-    ctx.font = 'italic 62px "Parisienne", Georgia, cursive';
-    ctx.fillText(sender, 736, 690, 500);
+    ctx.font = '400 66px "Alex Brush", cursive';
+    ctx.fillText(sender, 736, 692, 500);
 
     drawCardWaxSeal(ctx, 1055, 675, '#7e0f1d', '#dc3449');
   }
@@ -2469,27 +2469,27 @@
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9cf5da';
-    ctx.font = '600 18px "Cinzel", Georgia, serif';
+    ctx.font = '700 17px "Philosopher", Georgia, serif';
     ctx.fillText(isSpecial ? '✦  ENCHANTED FOREST WISH  ✦' : '✦  EVERGREEN BLESSINGS  ✦', 600, 215);
 
     ctx.fillStyle = '#f2fff9';
-    ctx.font = '600 50px "Lora", Georgia, serif';
+    ctx.font = 'italic 700 52px "Philosopher", Georgia, serif';
     ctx.fillText(`Dear ${receiver},`, 600, 286, 740);
 
     ctx.fillStyle = 'rgba(236, 252, 246, 0.92)';
-    ctx.font = 'italic 26px "Lora", Georgia, serif';
+    ctx.font = 'italic 400 26px "Lora", Georgia, serif';
     const lines = wrapCanvasText(ctx, message, 720, 7);
     const step = lines.length > 5 ? 38 : 44;
-    if (lines.length > 5) ctx.font = 'italic 23px "Lora", Georgia, serif';
+    if (lines.length > 5) ctx.font = 'italic 400 23px "Lora", Georgia, serif';
     const startY = Math.max(345, 445 - (lines.length * step) / 2);
     lines.forEach((line, i) => ctx.fillText(line, 600, startY + i * step));
 
     ctx.fillStyle = 'rgba(182, 234, 216, 0.74)';
-    ctx.font = '500 16px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 15px "Philosopher", Georgia, serif';
     ctx.fillText('WITH EVERGREEN WARMTH FROM', 600, 622);
 
     ctx.fillStyle = '#f5d27a';
-    ctx.font = 'italic 64px "Sacramento", Georgia, cursive';
+    ctx.font = '400 68px "Sacramento", cursive';
     ctx.fillText(sender, 600, 692, 740);
   }
 
@@ -2536,7 +2536,7 @@
     // Formal Stationery Letterhead (left-aligned editorial letter x = 132)
     ctx.textAlign = 'left';
     ctx.fillStyle = '#9c6b21';
-    ctx.font = '600 15px "Cinzel", Georgia, serif';
+    ctx.font = '600 15px "Cormorant Garamond", Georgia, serif';
     ctx.fillText(
       isSpecial ? 'PRIVATE CORRESPONDENCE  ·  DECEMBER 25, 2026' : 'FROM THE WINTER DESK  ·  DECEMBER 25, 2026',
       132,
@@ -2551,7 +2551,7 @@
     ctx.stroke();
 
     ctx.fillStyle = '#3d1911';
-    ctx.font = 'italic 700 52px "Cormorant Garamond", Georgia, serif';
+    ctx.font = 'italic 700 54px "Cormorant Garamond", Georgia, serif';
     ctx.fillText(`Dearest ${receiver},`, 132, 224, 920);
 
     // Illuminated Gold Drop Cap for first character of the wish message
@@ -2568,13 +2568,13 @@
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fdf4dc';
-    ctx.font = '700 46px "Cinzel", Georgia, serif';
+    ctx.font = '700 48px "Cormorant Garamond", Georgia, serif';
     ctx.fillText(firstChar, 169, 320);
 
     // Remaining paragraph wrapped nicely beside & below drop cap
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(54, 34, 24, 0.92)';
-    ctx.font = '500 26px "Cormorant Garamond", Georgia, serif';
+    ctx.font = '400 27px "Crimson Pro", Georgia, serif';
     const firstPartLines = wrapCanvasText(ctx, restMsg, 835, 2);
     firstPartLines.forEach((line, idx) => {
       ctx.fillText(line, 224, 298 + idx * 38);
@@ -2591,11 +2591,11 @@
     }
 
     ctx.fillStyle = 'rgba(92, 62, 42, 0.78)';
-    ctx.font = '600 16px "Cinzel", Georgia, serif';
+    ctx.font = '600 16px "Cormorant Garamond", Georgia, serif';
     ctx.fillText('FOREVER WITH WARMTH,', 272, 616);
 
     ctx.fillStyle = '#9c1828';
-    ctx.font = 'italic 64px "Parisienne", Georgia, cursive';
+    ctx.font = '400 66px "Parisienne", cursive';
     ctx.fillText(sender, 272, 686, 620);
 
     drawCardWaxSeal(ctx, 972, 650, '#9c1828', '#df3d4f');
@@ -2624,15 +2624,24 @@
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
         const specs = [
-          '600 54px "Cinzel"',
-          'italic 28px "Cormorant Garamond"',
-          'italic 64px "Great Vibes"',
-          '700 50px "Space Grotesk"',
-          '400 24px "Plus Jakarta Sans"',
-          'italic 58px "Sacramento"',
-          '700 50px "Lora"',
+          '700 54px "Cinzel"',
+          'italic 500 29px "EB Garamond"',
+          '400 68px "Great Vibes"',
+          '700 48px "Space Grotesk"',
+          '400 24px "Outfit"',
+          '700 64px "Caveat"',
+          '400 50px "Berkshire Swash"',
+          '400 22px "Merriweather"',
+          '700 58px "Dancing Script"',
           '700 54px "Playfair Display"',
-          'italic 58px "Parisienne"',
+          'italic 400 23px "Libre Baskerville"',
+          '400 66px "Alex Brush"',
+          'italic 700 52px "Philosopher"',
+          'italic 400 26px "Lora"',
+          '400 68px "Sacramento"',
+          'italic 700 54px "Cormorant Garamond"',
+          '400 27px "Crimson Pro"',
+          '400 66px "Parisienne"',
         ];
         await Promise.allSettled(specs.map((s) => document.fonts.load(s)));
       }

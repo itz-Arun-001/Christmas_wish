@@ -1231,8 +1231,8 @@ body.finale-mode .winter-moon {
 }
 
 .finale-poem {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.04rem, 0.9rem + 0.7vw, 1.2rem);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: clamp(1.06rem, 0.92rem + 0.7vw, 1.24rem);
   line-height: 1.5;
   font-size-adjust: from-font;
   text-wrap: pretty;
@@ -2282,6 +2282,22 @@ body.theme-antarctic .finale-card {
     inset 0 1px 0 rgba(220, 246, 255, 0.32);
 }
 
+body.theme-antarctic .finale-heading,
+body.theme-antarctic .finale-ribbon-badge {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+body.theme-antarctic .finale-poem {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(0.98rem, 0.88rem + 0.55vw, 1.12rem);
+}
+
+body.theme-antarctic .finale-receiver,
+body.theme-antarctic .sig-name {
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+}
+
 body.theme-snowy {
   background: radial-gradient(circle at 50% 24%, #1d3c57 0%, #0e2030 50%, #050c14 100%);
 }
@@ -2301,6 +2317,22 @@ body.theme-snowy .finale-card {
     inset 0 1px 0 rgba(240, 249, 255, 0.32);
 }
 
+body.theme-snowy .finale-heading {
+  font-family: 'Berkshire Swash', Georgia, serif;
+}
+
+body.theme-snowy .finale-poem,
+body.theme-snowy .finale-ribbon-badge {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.08rem);
+}
+
+body.theme-snowy .finale-receiver,
+body.theme-snowy .sig-name {
+  font-family: 'Dancing Script', cursive;
+  font-weight: 700;
+}
+
 body.theme-crimson {
   background: radial-gradient(circle at 50% 25%, #34101a 0%, #190810 52%, #070306 100%);
 }
@@ -2310,6 +2342,22 @@ body.theme-crimson .finale-card {
   border-color: rgba(242, 165, 145, 0.45);
 }
 
+body.theme-crimson .finale-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+}
+
+body.theme-crimson .finale-poem,
+body.theme-crimson .finale-ribbon-badge {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.08rem);
+}
+
+body.theme-crimson .finale-receiver,
+body.theme-crimson .sig-name {
+  font-family: 'Alex Brush', cursive;
+}
+
 body.theme-aurora {
   background: radial-gradient(circle at 50% 25%, #0d3336 0%, #071923 52%, #02080d 100%);
 }
@@ -2317,6 +2365,21 @@ body.theme-aurora {
 body.theme-aurora .finale-card {
   background: linear-gradient(160deg, rgba(10, 35, 41, 0.88) 0%, rgba(5, 15, 23, 0.95) 100%);
   border-color: rgba(125, 243, 214, 0.42);
+}
+
+body.theme-aurora .finale-heading,
+body.theme-aurora .finale-ribbon-badge {
+  font-family: 'Philosopher', Georgia, serif;
+  font-weight: 700;
+}
+
+body.theme-aurora .finale-poem {
+  font-family: 'Lora', Georgia, serif;
+}
+
+body.theme-aurora .finale-receiver,
+body.theme-aurora .sig-name {
+  font-family: 'Sacramento', cursive;
 }
 
 /* Card Style Selector Strip & Distinct Font Previews */
@@ -2362,7 +2425,7 @@ body.theme-aurora .finale-card {
 }
 
 .card-style-pill[data-card-style='snowy'] {
-  font-family: 'Lora', serif;
+  font-family: 'Berkshire Swash', Georgia, serif;
   border-color: rgba(214, 238, 255, 0.42);
   color: #ebf6ff;
 }
@@ -2375,8 +2438,8 @@ body.theme-aurora .finale-card {
 }
 
 .card-style-pill[data-card-style='emerald'] {
-  font-family: 'Lora', serif;
-  font-weight: 600;
+  font-family: 'Philosopher', serif;
+  font-weight: 700;
   border-color: rgba(125, 243, 204, 0.42);
   color: #b7f7e0;
 }
