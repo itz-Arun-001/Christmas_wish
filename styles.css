@@ -656,17 +656,24 @@ body.finale-mode .winter-moon {
   background: linear-gradient(180deg, transparent, #fff7d6, transparent);
 }
 
-/* Sleigh Animation & Mouse Follower (Above Cards) */
+/* Sleigh Animation & Sky Roamer (Above Cards) */
 .sleigh-track {
   position: fixed;
-  top: 13%;
-  left: -340px;
-  width: clamp(210px, 24vw, 290px);
+  top: 12%;
+  left: -540px;
+  width: clamp(320px, 38vw, 490px);
   opacity: 0;
-  filter: drop-shadow(0 0 14px rgba(247, 219, 160, 0.72));
+  filter: drop-shadow(0 0 18px rgba(255, 224, 150, 0.58));
   z-index: 22;
   pointer-events: none;
   will-change: transform, opacity;
+}
+
+.sleigh-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
 .sleigh-track.fly {
@@ -676,29 +683,48 @@ body.finale-mode .winter-moon {
 .sleigh-track.roam-mode {
   top: 0;
   left: 0;
-  width: clamp(145px, 16vw, 210px);
-  opacity: 0.96;
+  width: clamp(235px, 26vw, 350px);
+  opacity: 0.98;
   animation: none;
 }
 
-/* Realistic Reindeer Gallop, Sleigh Sway & Rudolph Glow */
+/* Realistic Reindeer Gallop, Leg Strides, Sleigh Sway & Rudolph Glow */
 .reindeer-unit,
 .sleigh-chassis,
-.rudolph-nose {
+.rudolph-nose,
+.deer-leg {
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.reindeer-unit {
-  animation: reindeerPrance 0.95s ease-in-out infinite;
+.deer-leg-f {
+  animation: legFrontGallop 0.72s ease-in-out infinite;
 }
 
-.reindeer-1 { animation-delay: 0s; }
-.reindeer-2 { animation-delay: 0.22s; }
-.reindeer-lead { animation-delay: 0.44s; }
+.deer-leg-b {
+  animation: legBackGallop 0.72s ease-in-out infinite;
+}
+
+.reindeer-unit {
+  animation: reindeerPrance 0.92s ease-in-out infinite;
+}
+
+.reindeer-back-1 { animation-delay: 0s; }
+.reindeer-front-1 { animation-delay: -0.16s; }
+.reindeer-back-2 { animation-delay: -0.28s; }
+.reindeer-lead { animation-delay: -0.44s; }
+
+.reindeer-back-1 .deer-leg { animation-delay: 0s; }
+.reindeer-back-1 .deer-leg.stride-alt { animation-delay: -0.13s; }
+.reindeer-front-1 .deer-leg { animation-delay: -0.18s; }
+.reindeer-front-1 .deer-leg.stride-alt { animation-delay: -0.31s; }
+.reindeer-back-2 .deer-leg { animation-delay: -0.26s; }
+.reindeer-back-2 .deer-leg.stride-alt { animation-delay: -0.39s; }
+.reindeer-lead .deer-leg { animation-delay: -0.42s; }
+.reindeer-lead .deer-leg.stride-alt { animation-delay: -0.55s; }
 
 .sleigh-chassis {
-  animation: sleighRock 1.7s ease-in-out infinite;
+  animation: sleighRock 1.65s ease-in-out infinite;
 }
 
 .rudolph-nose {
@@ -706,18 +732,28 @@ body.finale-mode .winter-moon {
 }
 
 @keyframes reindeerPrance {
-  0%, 100% { transform: translateY(0px) rotate(-2.5deg); }
-  50% { transform: translateY(-4.5px) rotate(4.5deg); }
+  0%, 100% { transform: translateY(0px) rotate(-2.4deg); }
+  50% { transform: translateY(-4.5px) rotate(3.4deg); }
+}
+
+@keyframes legFrontGallop {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(18deg); }
+}
+
+@keyframes legBackGallop {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-14deg); }
 }
 
 @keyframes sleighRock {
-  0%, 100% { transform: translateY(0px) rotate(-1.4deg); }
-  50% { transform: translateY(-2.4px) rotate(1.8deg); }
+  0%, 100% { transform: translateY(0px) rotate(-1.3deg); }
+  50% { transform: translateY(-2.4px) rotate(1.7deg); }
 }
 
 @keyframes noseGlow {
-  0%, 100% { opacity: 0.78; transform: scale(0.95); }
-  50% { opacity: 1; transform: scale(1.38); }
+  0%, 100% { opacity: 0.8; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.36); }
 }
 
 /* Chimney Smoke */
@@ -739,21 +775,21 @@ body.finale-mode .winter-moon {
 
 @keyframes sleighFly {
   0% {
-    transform: translate(0, 42px) scale(0.75) rotate(-4deg);
+    transform: translate(0, 42px) scale(0.78) rotate(-4deg);
     opacity: 0;
   }
-  12% {
-    opacity: 0.95;
+  10% {
+    opacity: 0.96;
   }
   50% {
-    transform: translate(62vw, -28px) scale(0.95) rotate(-2deg);
-    opacity: 0.95;
+    transform: translate(calc(50vw + 240px), -26px) scale(0.96) rotate(-2deg);
+    opacity: 0.98;
   }
   88% {
-    opacity: 0.85;
+    opacity: 0.88;
   }
   100% {
-    transform: translate(128vw, -75px) scale(0.7) rotate(-6deg);
+    transform: translate(calc(100vw + 620px), -74px) scale(0.76) rotate(-5deg);
     opacity: 0;
   }
 }

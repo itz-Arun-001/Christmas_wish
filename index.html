@@ -181,38 +181,234 @@
       <div class="aurora aurora-2"></div>
     </div>
 
-    <!-- Santa Sleigh & Reindeer Overlay (Always visible above cards & roams sky) -->
+    <!-- Santa Sleigh & 4-Reindeer Overlay (Recreated from reference flight style) -->
     <div class="sleigh-track" id="sleighTrack" aria-hidden="true">
-      <svg class="sleigh-svg" viewBox="0 0 320 90" fill="none">
-        <g fill="#f7dba0" opacity="0.96">
-          <!-- Sleigh + Santa -->
-          <g class="sleigh-chassis">
-            <path d="M28 63c8 4 38 4 50-1 6-3 10-10 11-16h-10l-4 7H46l-7-11H26l7 15c-4 1-7-1-9-4l-4 3c3 4 5 6 8 7z" />
-            <path d="M21 69c18 5 46 5 64 0 5-2 8-5 10-9l-4-2c-2 3-4 5-8 7-16 4-42 4-59-1l-3 5z" />
-            <!-- Santa with hat & sack -->
-            <circle cx="40" cy="48" r="5" fill="#b37a24" />
-            <circle cx="52" cy="40" r="6" />
-            <path d="M46 36l6-8 7 6z" fill="#d93649" />
-            <circle cx="59" cy="34" r="2" fill="#fff6dc" />
-            <path d="M43 54c1-6 5-9 10-9s9 4 9 9H43z" fill="#c9283b" />
+      <svg class="sleigh-svg" viewBox="0 0 486 158" fill="none">
+        <defs>
+          <linearGradient id="sleighCrimson" x1="26" y1="80" x2="152" y2="128" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e82438" />
+            <stop offset="52%" stop-color="#a81121" />
+            <stop offset="100%" stop-color="#610710" />
+          </linearGradient>
+          <linearGradient id="sleighGold" x1="20" y1="76" x2="170" y2="145" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fff6cf" />
+            <stop offset="48%" stop-color="#f2c45c" />
+            <stop offset="100%" stop-color="#b57b1e" />
+          </linearGradient>
+          <linearGradient id="deerCoat" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#d48042" />
+            <stop offset="55%" stop-color="#96491b" />
+            <stop offset="100%" stop-color="#582609" />
+          </linearGradient>
+          <linearGradient id="deerCoatDark" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#b2632b" />
+            <stop offset="58%" stop-color="#7a3a13" />
+            <stop offset="100%" stop-color="#451e06" />
+          </linearGradient>
+        </defs>
+
+        <!-- Background Reins & Traces (Connecting Sleigh to Far Reindeer Pair) -->
+        <path d="M129 72 Q252 60 395 48" stroke="url(#sleighGold)" stroke-width="1.25" opacity="0.68" fill="none" />
+        <path d="M146 94 Q212 90 259 77 Q328 65 395 49" stroke="url(#sleighGold)" stroke-width="1.15" opacity="0.58" fill="none" />
+
+        <!-- Back Reindeer Pair (Wheelers-Far & Leaders-Far for Depth) -->
+        <g transform="translate(206, 50)">
+          <g class="reindeer-unit reindeer-back-1">
+            <path d="M14 29 Q6 22 4 26 Q7 32 15 32 Z" fill="#dcaf7d" />
+            <g class="deer-leg deer-leg-b stride-alt">
+              <rect x="-2" y="10" width="44" height="44" fill="rgba(0,0,0,0)" />
+              <path d="M19 32 L11 43 L5 47" stroke="#5b280a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <circle cx="4.5" cy="47.5" r="1.7" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-f stride-alt">
+              <rect x="28" y="6" width="48" height="48" fill="rgba(0,0,0,0)" />
+              <path d="M51 30 Q62 35 72 30" stroke="#5b280a" stroke-width="3.3" stroke-linecap="round" fill="none" />
+              <circle cx="72.5" cy="30" r="1.6" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-b">
+              <rect x="-2" y="10" width="44" height="44" fill="rgba(0,0,0,0)" />
+              <path d="M22 33 L14 44 L7 48" stroke="#783912" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <circle cx="6.5" cy="48.5" r="1.7" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-f">
+              <rect x="28" y="6" width="48" height="48" fill="rgba(0,0,0,0)" />
+              <path d="M54 31 Q62 38 71 36" stroke="#803d14" stroke-width="3.2" stroke-linecap="round" fill="none" />
+              <circle cx="71.5" cy="36" r="1.6" fill="#231006" />
+            </g>
+            <path d="M14 29 C20 22 34 22 46 23 C50 18 53 12 56 8 L53 4 L58 7 C61 6 65 8 71 11 C72 13 70 15 67 16 C64 16 61 15 59 18 C60 24 62 29 57 35 C50 38 34 37 21 35 C15 34 12 32 14 29 Z" fill="url(#deerCoatDark)" />
+            <path d="M24 35 Q40 37 54 33" stroke="#d8ad7b" stroke-width="2.1" stroke-linecap="round" fill="none" opacity="0.58" />
+            <path d="M48 22 C52 27 56 32 58 34" stroke="#d11f30" stroke-width="3" stroke-linecap="round" fill="none" />
+            <circle cx="58" cy="29" r="2" fill="#f7d26a" />
+            <path d="M57 7 C55 1 51 -3 47 -5 M53 2 L49 0 M59 8 C61 1 65 -2 69 -5 M61 3 L66 2" stroke="#ebd4ab" stroke-width="1.45" stroke-linecap="round" fill="none" />
+            <circle cx="62.5" cy="10.5" r="1.1" fill="#1e1007" />
+            <circle cx="70.8" cy="11.5" r="1.4" fill="#281308" />
           </g>
-          <!-- Reins -->
-          <path class="sleigh-reins" d="M62 49 Q130 56 260 44" stroke="#f7dba0" stroke-width="1.2" opacity="0.7" fill="none" />
-          <!-- Reindeer 1 -->
-          <g class="reindeer-unit reindeer-1">
-            <path d="M134 52c4-5 12-6 17-3l6-9 4 2-3 8c4 1 6 4 6 8l6 7-3 2-6-6h-12l-6 7-3-2 5-7c-4-2-9-4-11-7z" />
-            <path d="M156 36l-3-7m3 7l4-6" stroke="#f7dba0" stroke-width="1.4" stroke-linecap="round" />
+        </g>
+
+        <g transform="translate(342, 22)">
+          <g class="reindeer-unit reindeer-back-2">
+            <path d="M14 29 Q6 22 4 26 Q7 32 15 32 Z" fill="#dcaf7d" />
+            <g class="deer-leg deer-leg-b stride-alt">
+              <rect x="-2" y="10" width="44" height="44" fill="rgba(0,0,0,0)" />
+              <path d="M19 32 L11 43 L5 47" stroke="#5b280a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <circle cx="4.5" cy="47.5" r="1.7" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-f stride-alt">
+              <rect x="28" y="6" width="48" height="48" fill="rgba(0,0,0,0)" />
+              <path d="M51 30 Q62 35 72 30" stroke="#5b280a" stroke-width="3.3" stroke-linecap="round" fill="none" />
+              <circle cx="72.5" cy="30" r="1.6" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-b">
+              <rect x="-2" y="10" width="44" height="44" fill="rgba(0,0,0,0)" />
+              <path d="M22 33 L14 44 L7 48" stroke="#783912" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <circle cx="6.5" cy="48.5" r="1.7" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-f">
+              <rect x="28" y="6" width="48" height="48" fill="rgba(0,0,0,0)" />
+              <path d="M54 31 Q62 38 71 36" stroke="#803d14" stroke-width="3.2" stroke-linecap="round" fill="none" />
+              <circle cx="71.5" cy="36" r="1.6" fill="#231006" />
+            </g>
+            <path d="M14 29 C20 22 34 22 46 23 C50 18 53 12 56 8 L53 4 L58 7 C61 6 65 8 71 11 C72 13 70 15 67 16 C64 16 61 15 59 18 C60 24 62 29 57 35 C50 38 34 37 21 35 C15 34 12 32 14 29 Z" fill="url(#deerCoatDark)" />
+            <path d="M24 35 Q40 37 54 33" stroke="#d8ad7b" stroke-width="2.1" stroke-linecap="round" fill="none" opacity="0.58" />
+            <path d="M48 22 C52 27 56 32 58 34" stroke="#d11f30" stroke-width="3" stroke-linecap="round" fill="none" />
+            <circle cx="58" cy="29" r="2" fill="#f7d26a" />
+            <path d="M57 7 C55 1 51 -3 47 -5 M53 2 L49 0 M59 8 C61 1 65 -2 69 -5 M61 3 L66 2" stroke="#ebd4ab" stroke-width="1.45" stroke-linecap="round" fill="none" />
+            <circle cx="62.5" cy="10.5" r="1.1" fill="#1e1007" />
+            <circle cx="70.8" cy="11.5" r="1.4" fill="#281308" />
           </g>
-          <!-- Reindeer 2 -->
-          <g class="reindeer-unit reindeer-2">
-            <path d="M196 47c4-5 12-6 17-3l6-9 4 2-3 8c4 1 6 4 6 8l6 7-3 2-6-6h-12l-6 7-3-2 5-7c-4-2-9-4-11-7z" />
-            <path d="M218 31l-3-7m3 7l4-6" stroke="#f7dba0" stroke-width="1.4" stroke-linecap="round" />
+        </g>
+
+        <!-- Crimson & Gold Sleigh + Gifts + Santa -->
+        <g class="sleigh-chassis">
+          <!-- Gold Struts & Curled Runners -->
+          <path d="M50 120 L44 137 M94 123 L92 140 M132 119 L135 135" stroke="url(#sleighGold)" stroke-width="3" stroke-linecap="round" />
+          <path
+            d="M22 132 Q88 148 150 134 C164 130 170 116 161 108 C154 103 145 108 147 115 C148 119 154 119 155 115"
+            stroke="url(#sleighGold)"
+            stroke-width="3.6"
+            stroke-linecap="round"
+            fill="none"
+          />
+
+          <!-- Santa's Plush Toy Sack & Piled Presents -->
+          <g>
+            <path d="M34 92 C32 72 40 62 52 63 C64 64 70 76 66 93 Z" fill="#9c1424" stroke="#f2c45c" stroke-width="1" />
+            <path d="M43 64 C41 56 54 54 57 62" fill="#b81a2c" stroke="#f2c45c" stroke-width="1" />
+            <rect x="52" y="64" width="18" height="18" rx="2.5" fill="#1a7d58" stroke="#f7dc88" stroke-width="1.1" transform="rotate(-8 61 73)" />
+            <rect x="59.5" y="64" width="3.2" height="18" fill="#f7dc88" transform="rotate(-8 61 73)" />
+            <rect x="66" y="70" width="17" height="17" rx="2.5" fill="#2b6cb8" stroke="#fff0c4" stroke-width="1.1" transform="rotate(9 74 78)" />
+            <rect x="73" y="70" width="3" height="17" fill="#fff0c4" transform="rotate(9 74 78)" />
+            <rect x="46" y="76" width="16" height="16" rx="2" fill="#e6a832" stroke="#b81b2a" stroke-width="1" transform="rotate(-14 54 84)" />
+            <rect x="52.5" y="76" width="3" height="16" fill="#c92334" transform="rotate(-14 54 84)" />
           </g>
-          <!-- Lead Reindeer (Rudolph) -->
+
+          <!-- Santa Claus Seated Clearly in Crimson Suit -->
+          <g>
+            <!-- Red Fur-Trimmed Torso & Belt -->
+            <path d="M84 96 C82 74 91 65 105 65 C118 65 124 75 122 96 Z" fill="#db1f32" />
+            <path d="M85 84 Q104 87 121 84" stroke="#1e130f" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <rect x="102" y="80.5" width="7" height="6.5" rx="1.2" fill="#ffd970" />
+            <rect x="104" y="82.2" width="3" height="3.1" fill="#5e3a0a" />
+            <!-- Fur Collar & Vertical Coat Trim -->
+            <path d="M92 67 Q104 72 116 67" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" fill="none" />
+            <!-- Head, Rosy Cheek, Nose, Eye, Flowing Beard & Mustache -->
+            <circle cx="104" cy="52" r="9" fill="#fbd3b6" />
+            <circle cx="109" cy="53.5" r="2.2" fill="#f28c88" opacity="0.65" />
+            <circle cx="108" cy="49.5" r="1.2" fill="#28150f" />
+            <path d="M96 53 C95 66 101 73 107 72 C114 71 116 61 113 53 Z" fill="#ffffff" />
+            <path d="M103 54 Q108 52 114 55" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none" />
+            <circle cx="112.5" cy="51.5" r="1.7" fill="#f49d90" />
+            <!-- Iconic Draped Santa Hat + Fur Brim + Pom-Pom -->
+            <path d="M94 46 C95 36 101 31 107 32 C111 33 113 39 114 46 Z" fill="#db1f32" />
+            <path d="M105 32 C95 30 85 36 81 44 C86 43 92 40 97 39 Z" fill="#c4192b" />
+            <path d="M94 46 Q105 43 114 47" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" fill="none" />
+            <circle cx="81" cy="44" r="3.5" fill="#ffffff" />
+            <!-- Bent Arm & Gloved Hand Holding Golden Reins -->
+            <path d="M108 70 L117 76 L127 72.5" stroke="#db1f32" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <circle cx="123.5" cy="73.5" r="3.4" fill="#fffaf0" />
+            <circle cx="128" cy="72" r="3.6" fill="#3a1c14" />
+          </g>
+
+          <!-- Crimson Velvet Sleigh Hull & Ornate Gold Scroll Trim -->
+          <path
+            d="M26 84 C20 96 34 126 78 126 L136 121 C150 118 156 97 148 82 C144 76 135 77 132 84 C124 94 112 96 96 95 C72 93 52 78 26 84 Z"
+            fill="url(#sleighCrimson)"
+            stroke="url(#sleighGold)"
+            stroke-width="2.5"
+          />
+          <path d="M44 102 C62 115 82 114 96 105 C108 98 122 101 132 109" stroke="url(#sleighGold)" stroke-width="1.9" stroke-linecap="round" fill="none" opacity="0.92" />
+          <path d="M56 109 C49 112 46 103 53 102" stroke="url(#sleighGold)" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.88" />
+          <circle cx="114" cy="109" r="2.2" fill="#fff3c4" />
+        </g>
+
+        <!-- Foreground Reins & Harness Traces (Santa Hand -> Lead Reindeer + Sleigh Prow -> Wheelers) -->
+        <path d="M129 72 Q272 68 441 54" stroke="url(#sleighGold)" stroke-width="1.5" opacity="0.88" fill="none" />
+        <path d="M146 97 Q232 95 301 85 Q372 72 441 55" stroke="url(#sleighGold)" stroke-width="1.25" opacity="0.72" fill="none" />
+
+        <!-- Foreground Reindeer Pair (Brighter Chestnut + Glowing Rudolph Nose) -->
+        <g transform="translate(248, 58)">
+          <g class="reindeer-unit reindeer-front-1">
+            <path d="M14 29 Q6 22 4 26 Q7 32 15 32 Z" fill="#eed0a3" />
+            <g class="deer-leg deer-leg-b stride-alt">
+              <rect x="-2" y="10" width="44" height="44" fill="rgba(0,0,0,0)" />
+              <path d="M19 32 L11 43 L5 47" stroke="#6f3410" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <circle cx="4.5" cy="47.5" r="1.8" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-f stride-alt">
+              <rect x="28" y="6" width="48" height="48" fill="rgba(0,0,0,0)" />
+              <path d="M51 30 Q62 35 72 30" stroke="#6f3410" stroke-width="3.4" stroke-linecap="round" fill="none" />
+              <circle cx="72.5" cy="30" r="1.7" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-b">
+              <rect x="-2" y="10" width="44" height="44" fill="rgba(0,0,0,0)" />
+              <path d="M22 33 L14 44 L7 48" stroke="#92491b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <circle cx="6.5" cy="48.5" r="1.8" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-f">
+              <rect x="28" y="6" width="48" height="48" fill="rgba(0,0,0,0)" />
+              <path d="M54 31 Q62 38 71 36" stroke="#a65622" stroke-width="3.3" stroke-linecap="round" fill="none" />
+              <circle cx="71.5" cy="36" r="1.7" fill="#231006" />
+            </g>
+            <path d="M14 29 C20 22 34 22 46 23 C50 18 53 12 56 8 L53 4 L58 7 C61 6 65 8 71 11 C72 13 70 15 67 16 C64 16 61 15 59 18 C60 24 62 29 57 35 C50 38 34 37 21 35 C15 34 12 32 14 29 Z" fill="url(#deerCoat)" />
+            <path d="M24 35 Q40 37 54 33" stroke="#ebd0a4" stroke-width="2.3" stroke-linecap="round" fill="none" opacity="0.72" />
+            <path d="M48 22 C52 27 56 32 58 34" stroke="#eb2639" stroke-width="3.2" stroke-linecap="round" fill="none" />
+            <circle cx="58.5" cy="29" r="2.2" fill="#ffe27a" />
+            <path d="M57 7 C55 1 51 -3 47 -5 M53 2 L49 0 M59 8 C61 1 65 -2 69 -5 M61 3 L66 2" stroke="#f7e6c4" stroke-width="1.55" stroke-linecap="round" fill="none" />
+            <circle cx="62.5" cy="10.5" r="1.15" fill="#1e1007" />
+            <circle cx="70.8" cy="11.5" r="1.5" fill="#281308" />
+          </g>
+        </g>
+
+        <g transform="translate(388, 28)">
           <g class="reindeer-unit reindeer-lead">
-            <path d="M254 42c4-5 12-6 17-3l6-9 4 2-3 8c4 1 6 4 6 8l6 7-3 2-6-6h-12l-6 7-3-2 5-7c-4-2-9-4-11-7z" />
-            <path d="M276 26l-3-7m3 7l4-6" stroke="#f7dba0" stroke-width="1.4" stroke-linecap="round" />
-            <circle class="rudolph-nose" cx="285" cy="39" r="3" fill="#ff4d5a" />
+            <path d="M14 29 Q6 22 4 26 Q7 32 15 32 Z" fill="#eed0a3" />
+            <g class="deer-leg deer-leg-b stride-alt">
+              <rect x="-2" y="10" width="44" height="44" fill="rgba(0,0,0,0)" />
+              <path d="M19 32 L11 43 L5 47" stroke="#6f3410" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <circle cx="4.5" cy="47.5" r="1.8" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-f stride-alt">
+              <rect x="28" y="6" width="48" height="48" fill="rgba(0,0,0,0)" />
+              <path d="M51 30 Q62 35 72 30" stroke="#6f3410" stroke-width="3.4" stroke-linecap="round" fill="none" />
+              <circle cx="72.5" cy="30" r="1.7" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-b">
+              <rect x="-2" y="10" width="44" height="44" fill="rgba(0,0,0,0)" />
+              <path d="M22 33 L14 44 L7 48" stroke="#92491b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <circle cx="6.5" cy="48.5" r="1.8" fill="#231006" />
+            </g>
+            <g class="deer-leg deer-leg-f">
+              <rect x="28" y="6" width="48" height="48" fill="rgba(0,0,0,0)" />
+              <path d="M54 31 Q62 38 71 36" stroke="#a65622" stroke-width="3.3" stroke-linecap="round" fill="none" />
+              <circle cx="71.5" cy="36" r="1.7" fill="#231006" />
+            </g>
+            <path d="M14 29 C20 22 34 22 46 23 C50 18 53 12 56 8 L53 4 L58 7 C61 6 65 8 71 11 C72 13 70 15 67 16 C64 16 61 15 59 18 C60 24 62 29 57 35 C50 38 34 37 21 35 C15 34 12 32 14 29 Z" fill="url(#deerCoat)" />
+            <path d="M24 35 Q40 37 54 33" stroke="#ebd0a4" stroke-width="2.3" stroke-linecap="round" fill="none" opacity="0.72" />
+            <path d="M48 22 C52 27 56 32 58 34" stroke="#eb2639" stroke-width="3.2" stroke-linecap="round" fill="none" />
+            <circle cx="58.5" cy="29" r="2.2" fill="#ffe27a" />
+            <path d="M57 7 C55 1 51 -3 47 -5 M53 2 L49 0 M59 8 C61 1 65 -2 69 -5 M61 3 L66 2" stroke="#f7e6c4" stroke-width="1.55" stroke-linecap="round" fill="none" />
+            <circle cx="62.5" cy="10.5" r="1.15" fill="#1e1007" />
+            <circle class="rudolph-nose" cx="71.2" cy="11.5" r="2.8" fill="#ff3b4e" />
           </g>
         </g>
       </svg>

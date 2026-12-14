@@ -561,12 +561,27 @@
 
   function enableSantaAutoRoam() {
     if (!sleighTrack) return;
+    const w = state.width || window.innerWidth;
+    const h = state.height || window.innerHeight;
+    let startX = w * 0.18;
+    let startY = h * 0.14;
+
+    if (sleighTrack.classList.contains('fly')) {
+      const rect = sleighTrack.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      if (rect.width > 40 && cx > 90 && cx < w - 90) {
+        startX = cx;
+        startY = Math.max(58, Math.min(h * 0.42, cy));
+      }
+    }
+
     santaFlight = null;
     sleighTrack.classList.remove('fly');
     sleighTrack.classList.add('roam-mode');
     santaRoamer.active = true;
-    santaRoamer.x = state.width * 0.14;
-    santaRoamer.y = state.height * 0.13;
+    santaRoamer.x = startX;
+    santaRoamer.y = startY;
     santaRoamer.angle = 0.05;
     santaRoamer.speed = 1.85;
     santaRoamer.vx = 1.85;
@@ -587,8 +602,13 @@
   }
 
   function dropGiftsFromSanta(count = 3) {
-    const baseX = santaRoamer.active ? santaRoamer.x : state.width * 0.5;
-    const baseY = santaRoamer.active ? santaRoamer.y + 18 : state.height * 0.16;
+    const rect = sleighTrack && santaRoamer.active ? sleighTrack.getBoundingClientRect() : null;
+    const baseX = rect && rect.width > 20
+      ? (santaRoamer.facing >= 0 ? rect.left + rect.width * 0.24 : rect.right - rect.width * 0.24)
+      : santaRoamer.active ? santaRoamer.x : state.width * 0.5;
+    const baseY = rect && rect.width > 20
+      ? rect.top + rect.height * 0.72
+      : santaRoamer.active ? santaRoamer.y + 18 : state.height * 0.16;
     for (let i = 0; i < count; i++) {
       scheduleTimer(() => {
         const offsetX = (i - (count - 1) / 2) * 48 + (Math.random() - 0.5) * 20;
@@ -736,8 +756,13 @@
       santaRoamer.vx = Math.cos(santaRoamer.angle) * santaRoamer.speed;
       santaRoamer.vy = Math.sin(santaRoamer.angle) * santaRoamer.speed;
 
-      santaRoamer.x = Math.max(85, Math.min(w - 85, santaRoamer.x + santaRoamer.vx));
-      santaRoamer.y = Math.max(48, Math.min(h - 90, santaRoamer.y + santaRoamer.vy));
+      const halfW = sleighTrack.offsetWidth ? sleighTrack.offsetWidth / 2 : 145;
+      const halfH = sleighTrack.offsetHeight ? sleighTrack.offsetHeight / 2 : 48;
+      const marginX = Math.max(95, Math.min(w * 0.25, halfW * 0.85));
+      const marginY = Math.max(52, halfH + 14);
+
+      santaRoamer.x = Math.max(marginX, Math.min(w - marginX, santaRoamer.x + santaRoamer.vx));
+      santaRoamer.y = Math.max(marginY, Math.min(h - Math.max(88, marginY), santaRoamer.y + santaRoamer.vy));
 
       if (santaRoamer.vx > 0.35) {
         santaRoamer.facing = 1;
@@ -753,31 +778,57 @@
           : Math.min(-0.22, santaRoamer.visualFacing);
 
       // Subtle 3D depth breathing & aerodynamic pitch tilt
-      const depthScale = 0.92 + Math.sin(frameTick * 0.015) * 0.08;
+      const depthScale = 0.94 + Math.sin(frameTick * 0.015) * 0.06;
       const tiltDeg = Math.max(-13, Math.min(13, santaRoamer.vy * 4.5)) * santaRoamer.facing;
       const bobY = Math.sin(frameTick * 0.055) * 3.8;
-      const halfW = sleighTrack.offsetWidth ? sleighTrack.offsetWidth / 2 : 90;
-      const halfH = sleighTrack.offsetHeight ? sleighTrack.offsetHeight / 2 : 25;
 
       sleighTrack.style.transform = `translate3d(${(santaRoamer.x - halfW).toFixed(1)}px, ${(santaRoamer.y - halfH + bobY).toFixed(1)}px, 0) scale(${(scaleX * depthScale).toFixed(3)}, ${depthScale.toFixed(3)}) rotate(${tiltDeg.toFixed(1)}deg)`;
 
-      // Golden sleigh-dust trail behind the sleigh runners
-      if (frameTick % 2 === 0) {
+      // Dense sparkling white + golden magic stardust wake anchored directly to rendered sleigh
+      const rect = sleighTrack.getBoundingClientRect();
+      if (rect.width > 20) {
+        const trailX =
+          santaRoamer.facing >= 0
+            ? rect.left + rect.width * 0.16
+            : rect.right - rect.width * 0.16;
+        const trailY = rect.top + rect.height * 0.64;
+
         particles.push({
-          x: santaRoamer.x - santaRoamer.facing * (halfW * 0.65 * depthScale),
-          y: santaRoamer.y + bobY + 5,
-          vx: -santaRoamer.facing * (0.45 + Math.random() * 0.65),
-          vy: 0.2 + Math.random() * 0.35,
-          r: 1.3 + Math.random() * 1.5,
-          life: 0.85,
-          decay: 0.02,
-          color: '255, 226, 148',
+          x: trailX + (Math.random() - 0.5) * 14,
+          y: trailY + (Math.random() - 0.5) * 14,
+          vx: -santaRoamer.facing * (0.55 + Math.random() * 0.9),
+          vy: 0.18 + Math.random() * 0.44,
+          r: 1 + Math.random() * 1.9,
+          life: 0.94,
+          decay: 0.017,
+          color: Math.random() > 0.42 ? '245, 250, 255' : '255, 226, 148',
         });
+
+        if (frameTick % 2 === 0) {
+          const hoofX =
+            santaRoamer.facing >= 0
+              ? rect.left + rect.width * 0.56
+              : rect.right - rect.width * 0.56;
+          particles.push({
+            x: hoofX + (Math.random() - 0.5) * 16,
+            y: rect.top + rect.height * 0.54 + (Math.random() - 0.5) * 10,
+            vx: -santaRoamer.facing * (0.45 + Math.random() * 0.7),
+            vy: 0.22 + Math.random() * 0.38,
+            r: 0.9 + Math.random() * 1.4,
+            life: 0.85,
+            decay: 0.02,
+            color: Math.random() > 0.5 ? '245, 250, 255' : '255, 226, 148',
+          });
+        }
       }
 
-      // Periodically drop a wrapped gift while cruising the sky
+      // Periodically drop a wrapped gift directly from under the sleigh while cruising
       if (now >= santaRoamer.nextDropAt) {
-        spawnParachuteGift(Math.max(55, Math.min(w - 55, santaRoamer.x)), santaRoamer.y + 18);
+        const dropX = rect.width > 20
+          ? (santaRoamer.facing >= 0 ? rect.left + rect.width * 0.24 : rect.right - rect.width * 0.24)
+          : santaRoamer.x;
+        const dropY = rect.width > 20 ? rect.top + rect.height * 0.72 : santaRoamer.y + 18;
+        spawnParachuteGift(Math.max(55, Math.min(w - 55, dropX)), dropY);
         santaRoamer.nextDropAt = now + 7500 + Math.random() * 4000;
       }
     }
@@ -788,31 +839,33 @@
       if (progress >= 1) {
         santaFlight = null;
       } else {
-        const sx = -180 + progress * (w + 360);
-        const sy = h * 0.14 - Math.sin(progress * Math.PI) * 34;
+        const rect = sleighTrack ? sleighTrack.getBoundingClientRect() : null;
+        if (rect && rect.width > 20 && rect.right > -40 && rect.left < w + 40) {
+          const sleighBackX = rect.left + rect.width * 0.16;
+          const sleighBackY = rect.top + rect.height * 0.64;
 
-        // Golden sleigh-dust trail
-        if (frameTick % 2 === 0 && sx > -40 && sx < w + 40) {
-          particles.push({
-            x: sx - 25 + (Math.random() - 0.5) * 20,
-            y: sy + (Math.random() - 0.5) * 14,
-            vx: -0.9 - Math.random() * 1.1,
-            vy: 0.25 + Math.random() * 0.5,
-            r: 1.4 + Math.random() * 1.8,
-            life: 0.9,
-            decay: 0.022,
-            color: '255, 226, 148',
-          });
-        }
+          for (let k = 0; k < 2; k++) {
+            particles.push({
+              x: (k === 0 ? sleighBackX : rect.left + rect.width * 0.55) + (Math.random() - 0.5) * 20,
+              y: (k === 0 ? sleighBackY : rect.top + rect.height * 0.54) + (Math.random() - 0.5) * 14,
+              vx: -0.9 - Math.random() * 1.2,
+              vy: 0.2 + Math.random() * 0.5,
+              r: 1.1 + Math.random() * 1.9,
+              life: 0.95,
+              decay: 0.018,
+              color: k === 0 ? '245, 250, 255' : '255, 226, 148',
+            });
+          }
 
-        if (
-          santaFlight.dropGifts &&
-          santaFlight.droppedIndex < santaFlight.drops.length &&
-          progress >= santaFlight.drops[santaFlight.droppedIndex]
-        ) {
-          const dropX = Math.max(60, Math.min(w - 60, sx));
-          spawnParachuteGift(dropX, sy + 18);
-          santaFlight.droppedIndex += 1;
+          if (
+            santaFlight.dropGifts &&
+            santaFlight.droppedIndex < santaFlight.drops.length &&
+            progress >= santaFlight.drops[santaFlight.droppedIndex]
+          ) {
+            const dropX = Math.max(60, Math.min(w - 60, rect.left + rect.width * 0.24));
+            spawnParachuteGift(dropX, rect.top + rect.height * 0.72);
+            santaFlight.droppedIndex += 1;
+          }
         }
       }
     }
