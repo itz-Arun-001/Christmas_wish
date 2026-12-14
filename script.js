@@ -128,6 +128,7 @@
   const santaFlybyBtn = document.getElementById('santaFlybyBtn');
   const fireworksBtn = document.getElementById('fireworksBtn');
   const themeChips = Array.from(document.querySelectorAll('.theme-chip'));
+  const cardStylePills = Array.from(document.querySelectorAll('.card-style-pill'));
   const reactionBtns = Array.from(document.querySelectorAll('.reaction-btn'));
 
   const lanternBtn = document.getElementById('lanternBtn');
@@ -150,6 +151,7 @@
     wishIndex: 0,
     accessTier: 'Default Only',
     activeTheme: 'gold',
+    activeCardStyle: 'gold',
     activeEnvelope: null,
     serverMode: false,
     dbConnected: false,
@@ -182,7 +184,77 @@
     'Wishing you warmth, laughter, and bright mornings.',
     'May every dream you carry bloom this coming year.',
     'Sending starlight, comfort, and endless cheer.',
+    'May kindness meet you at every corner of the new year.',
+    'May your home stay full of gentle laughter and warm cocoa.',
+    'Wishing you golden memories that outshine the coldest winter.',
+    'May every silent hope you hold begin to take flight tonight.',
+    'Here is to bright horizons, steady courage, and restful nights.',
+    'May gratitude and wonder walk beside you all year round.',
+    'Wishing you serene snowfalls, warm hearts, and sunny tomorrows.',
+    'May love arrive softly and stay warmly in every season ahead.',
+    'May every small step this year lead somewhere truly wonderful.',
   ];
+
+  const LANTERN_WISHES = [
+    'May this floating light carry your heaviest worries far above the clouds.',
+    'May tonight kindle a gentle hope that warms you all through the coming year.',
+    'Wishing you unexpected joys, soft mornings, and doors opening effortlessly.',
+    'May the people who make life feel like home stay close to your heart.',
+    'May your courage burn brighter than any doubt in the year ahead.',
+    'Here is to unhurried evenings, honest laughter, and deeply peaceful sleep.',
+    'May every kindness you have given return to you multiplied tenfold.',
+    'May this lantern guide bright opportunities straight to your doorstep.',
+    'Wishing you crystal-clear dreams and the calm strength to reach every one.',
+    'May every cold day this winter still hold something warm to smile about.',
+    'May old aches fade gently like footprints covered in fresh December snow.',
+    'Wishing you adventures that thrill your spirit and mornings filled with calm.',
+    'May good health, quiet confidence, and genuine joy surround your days.',
+    'May this sky wish bloom into a memory you look back on with pride.',
+    'Sending light for your dark days, calm for your storms, and song for your heart.',
+    'May everything you are quietly working toward take root and flourish soon.',
+    'Wishing you golden friendships, safe travels, and laughter around bright tables.',
+    'May the magic of tonight linger long after the holiday lights come down.',
+    'May you find small miracles tucked inside ordinary Tuesday afternoons.',
+    'Here is to letting go gracefully and stepping boldly into fresh beginnings.',
+    'May your heart feel lighter with every snowdrift and starlit sky above.',
+    'Wishing you wisdom in big choices and sweetness in little moments.',
+    'May warmth greet you whenever you walk through your own front door.',
+    'May a wish you thought was out of reach quietly find its way to you.',
+    'Sending endless grace, deep resilience, and bright sparkles into your tomorrow.',
+    'May every step you take this winter be steadied by peace and love.',
+    'Wishing you songs worth humming and stories worth retelling for years.',
+    'May your patience be rewarded with something even sweeter than imagined.',
+    'May this paper light remind you how brightly your presence shines for others.',
+    'Here is to fresh starts, gentle healing, and sunlit possibilities ahead.',
+    'May serenity fill your mind like first snow blanketing a quiet pine forest.',
+    'Wishing you love without measure, health without worry, and joy without end.',
+    'May tonight mark the beginning of your kindest, brightest chapter yet.',
+    'May every star you look up to remind you that brighter things are already on their way.',
+  ];
+
+  function createShuffleDeck(items) {
+    let deck = [];
+    let lastDrawn = '';
+    return function drawNext() {
+      if (deck.length === 0) {
+        deck = items.slice();
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        if (deck.length > 1 && deck[deck.length - 1] === lastDrawn) {
+          const swapIdx = Math.floor(Math.random() * (deck.length - 1));
+          [deck[deck.length - 1], deck[swapIdx]] = [deck[swapIdx], deck[deck.length - 1]];
+        }
+      }
+      const next = deck.pop();
+      lastDrawn = next;
+      return next;
+    };
+  }
+
+  const drawRandomLanternWish = createShuffleDeck(LANTERN_WISHES);
+  const drawRandomGiftBlessing = createShuffleDeck(BLESSINGS);
 
   // =========================================================================
   // 1. PROCEDURAL WEB AUDIO MUSIC BOX & CHIMES
@@ -439,19 +511,28 @@
       });
     }
 
-    const snowCount = Math.min(140, Math.floor((state.width * state.height) / 10500));
+    const snowCount = Math.min(200, Math.floor((state.width * state.height) / 7600));
     for (let i = 0; i < snowCount; i++) {
       const depth = Math.random();
+      const isCrystal = depth > 0.87;
+      const isBokeh = !isCrystal && depth > 0.74;
       snowflakes.push({
         x: Math.random() * state.width,
         y: Math.random() * state.height,
-        r: 0.9 + depth * 2.6,
-        vy: 0.38 + depth * 1.15,
-        vx: (Math.random() - 0.5) * 0.35,
-        swayAmp: 0.3 + Math.random() * 0.7,
+        r: isCrystal ? 2.6 + Math.random() * 1.6 : 0.7 + depth * 2.5,
+        vy: isCrystal ? 0.85 + Math.random() * 0.55 : 0.34 + depth * 1.18,
+        vx: (Math.random() - 0.5) * 0.42,
+        windFactor: 0.35 + depth * 0.85,
+        swayAmp: 0.22 + Math.random() * 0.65,
+        swayFreq: 0.01 + Math.random() * 0.015,
         swayPhase: Math.random() * Math.PI * 2,
-        alpha: 0.24 + depth * 0.62,
-        goldTint: Math.random() > 0.88,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.025,
+        alpha: isCrystal ? 0.42 + Math.random() * 0.36 : 0.22 + depth * 0.62,
+        isCrystal,
+        isBokeh,
+        frostTint: Math.random() > 0.42,
+        goldTint: Math.random() > 0.9,
       });
     }
   }
@@ -525,21 +606,23 @@
     const w = state.width || window.innerWidth;
     const h = state.height || window.innerHeight;
     const zone = Math.random();
-    if (zone < 0.45) {
-      // High sky sweep above the card
-      santaRoamer.targetX = w * (0.1 + Math.random() * 0.8);
-      santaRoamer.targetY = h * (0.09 + Math.random() * 0.14);
-    } else if (zone < 0.75) {
-      // Left or right side sky around the card
-      const onLeft = Math.random() > 0.5;
-      santaRoamer.targetX = onLeft ? w * (0.08 + Math.random() * 0.14) : w * (0.78 + Math.random() * 0.14);
-      santaRoamer.targetY = h * (0.16 + Math.random() * 0.56);
+    const currentlyLeft = santaRoamer.x < w * 0.5;
+    if (zone < 0.58) {
+      // Sweeping figure-8 sky passage favoring opposite side for long graceful arcs
+      const targetBandX = currentlyLeft ? 0.62 + Math.random() * 0.22 : 0.16 + Math.random() * 0.22;
+      santaRoamer.targetX = w * targetBandX;
+      santaRoamer.targetY = h * (0.1 + Math.random() * 0.15);
+    } else if (zone < 0.84) {
+      // Wide scenic lateral arc beside the wish card
+      const onLeft = !currentlyLeft && Math.random() > 0.3;
+      santaRoamer.targetX = onLeft ? w * (0.15 + Math.random() * 0.12) : w * (0.73 + Math.random() * 0.12);
+      santaRoamer.targetY = h * (0.18 + Math.random() * 0.34);
     } else {
-      // Open panoramic swoop anywhere across the page
-      santaRoamer.targetX = w * (0.14 + Math.random() * 0.72);
-      santaRoamer.targetY = h * (0.12 + Math.random() * 0.58);
+      // High glide across upper moonlit sky
+      santaRoamer.targetX = w * (0.2 + Math.random() * 0.6);
+      santaRoamer.targetY = h * (0.11 + Math.random() * 0.18);
     }
-    santaRoamer.nextWaypointAt = performance.now() + 4800 + Math.random() * 3400;
+    santaRoamer.nextWaypointAt = performance.now() + 5200 + Math.random() * 3200;
   }
 
   function triggerSantaFlyby(dropGifts = true) {
@@ -618,16 +701,25 @@
   }
 
   function spawnLantern(customX) {
+    const lanternPalettes = [
+      { top: '#b82534', mid: '#f29944', glow: '#fff2c2' },
+      { top: '#9c1b29', mid: '#e85a4a', glow: '#ffdfba' },
+      { top: '#b8681f', mid: '#f2b850', glow: '#fff7d4' },
+      { top: '#185c52', mid: '#e8aa54', glow: '#fff1c9' },
+    ];
+    const palette = lanternPalettes[Math.floor(Math.random() * lanternPalettes.length)];
     const x = typeof customX === 'number'
       ? customX
-      : state.width * (0.2 + Math.random() * 0.6);
+      : state.width * (0.16 + Math.random() * 0.68);
     lanterns.push({
       x,
-      y: state.height - 30,
-      vy: 0.85 + Math.random() * 0.7,
+      y: state.height - 22 - Math.random() * 24,
+      vy: 0.78 + Math.random() * 0.68,
       swayPhase: Math.random() * Math.PI * 2,
-      scale: 0.75 + Math.random() * 0.45,
-      alpha: 0.95,
+      swayAmp: 0.38 + Math.random() * 0.35,
+      scale: 0.72 + Math.random() * 0.48,
+      alpha: 0.96,
+      palette,
     });
   }
 
@@ -698,34 +790,69 @@
       skyCtx.stroke();
     }
 
-    for (const f of snowflakes) {
-      f.swayPhase += 0.015;
-      f.y += f.vy;
-      f.x += f.vx + Math.sin(f.swayPhase) * f.swayAmp;
+    const windStrength = state.activeTheme === 'snowy' ? 1.45 : state.activeTheme === 'antarctic' ? 1.25 : 0.85;
+    const polarWind =
+      (Math.sin(frameTick * 0.0042) * 0.52 + Math.sin(frameTick * 0.011) * 0.24) * windStrength;
 
-      if (f.y > h + 8) {
-        f.y = -8;
+    for (const f of snowflakes) {
+      f.swayPhase += f.swayFreq || 0.015;
+      f.rot += f.rotSpeed || 0;
+      f.y += f.vy;
+      f.x += f.vx + polarWind * (f.windFactor || 0.6) + Math.sin(f.swayPhase) * f.swayAmp;
+
+      if (f.y > h + 12) {
+        f.y = -12;
         f.x = Math.random() * w;
       }
-      if (f.x > w + 8) f.x = -8;
-      if (f.x < -8) f.x = w + 8;
+      if (f.x > w + 12) f.x = -12;
+      if (f.x < -12) f.x = w + 12;
 
-      skyCtx.beginPath();
-      if (f.r > 2.9) {
-        // Soft bokeh snow orb for cinematic depth
-        const bokeh = skyCtx.createRadialGradient(f.x, f.y, 0.3, f.x, f.y, f.r * 2.1);
-        const tint = f.goldTint ? '255, 226, 152' : '238, 246, 255';
-        bokeh.addColorStop(0, `rgba(${tint}, ${f.alpha * 0.72})`);
-        bokeh.addColorStop(1, `rgba(${tint}, 0)`);
-        skyCtx.fillStyle = bokeh;
-        skyCtx.arc(f.x, f.y, f.r * 2.1, 0, Math.PI * 2);
+      if (f.isCrystal) {
+        skyCtx.save();
+        skyCtx.translate(f.x, f.y);
+        skyCtx.rotate(f.rot);
+        skyCtx.strokeStyle = `rgba(226, 244, 255, ${f.alpha})`;
+        skyCtx.lineWidth = 0.9;
+        const arm = f.r;
+        for (let b = 0; b < 3; b++) {
+          const angle = (b * Math.PI) / 3;
+          const ca = Math.cos(angle) * arm;
+          const sa = Math.sin(angle) * arm;
+          skyCtx.beginPath();
+          skyCtx.moveTo(-ca, -sa);
+          skyCtx.lineTo(ca, sa);
+          skyCtx.stroke();
+        }
+        skyCtx.restore();
       } else {
-        skyCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        skyCtx.fillStyle = f.goldTint
-          ? `rgba(255, 226, 152, ${f.alpha * 0.78})`
-          : `rgba(244, 248, 255, ${f.alpha})`;
+        skyCtx.beginPath();
+        if (f.isBokeh) {
+          const bokeh = skyCtx.createRadialGradient(f.x, f.y, 0.3, f.x, f.y, f.r * 2.2);
+          const tint = f.goldTint ? '255, 226, 152' : f.frostTint ? '208, 236, 255' : '242, 248, 255';
+          bokeh.addColorStop(0, `rgba(${tint}, ${f.alpha * 0.68})`);
+          bokeh.addColorStop(1, `rgba(${tint}, 0)`);
+          skyCtx.fillStyle = bokeh;
+          skyCtx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+        } else {
+          skyCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          skyCtx.fillStyle = f.goldTint
+            ? `rgba(255, 226, 152, ${f.alpha * 0.72})`
+            : f.frostTint
+              ? `rgba(210, 236, 255, ${f.alpha})`
+              : `rgba(246, 250, 255, ${f.alpha})`;
+        }
+        skyCtx.fill();
       }
-      skyCtx.fill();
+    }
+
+    // Subtle Arctic / Snowy Horizon Mist Veil
+    if (state.activeTheme === 'antarctic' || state.activeTheme === 'snowy') {
+      const mistGrad = skyCtx.createLinearGradient(0, h - 180, 0, h);
+      mistGrad.addColorStop(0, 'rgba(180, 225, 250, 0)');
+      mistGrad.addColorStop(0.65, state.activeTheme === 'antarctic' ? 'rgba(140, 212, 248, 0.08)' : 'rgba(218, 238, 252, 0.1)');
+      mistGrad.addColorStop(1, 'rgba(200, 232, 250, 0.03)');
+      skyCtx.fillStyle = mistGrad;
+      skyCtx.fillRect(0, h - 180, w, 180);
     }
 
     // 2. FX Canvas: Santa Sleigh Trail, Falling Parachute Gifts, Lanterns, Fireworks & Particles
@@ -737,50 +864,62 @@
       const dy = santaRoamer.targetY - santaRoamer.y;
       const distSq = dx * dx + dy * dy;
 
-      if (distSq < 3600 || now >= santaRoamer.nextWaypointAt) {
+      if (distSq < 4900 || now >= santaRoamer.nextWaypointAt) {
         pickSantaWaypoint();
       }
 
-      // Smooth aerodynamic heading-based steering (curves realistically instead of snapping)
-      const desiredAngle = Math.atan2(dy, dx);
+      const halfW = sleighTrack.offsetWidth ? sleighTrack.offsetWidth / 2 : 145;
+      const halfH = sleighTrack.offsetHeight ? sleighTrack.offsetHeight / 2 : 48;
+      const safeMarginX = Math.max(105, Math.min(w * 0.24, halfW * 0.85));
+      const safeMarginY = Math.max(54, halfH + 16);
+      const bottomLimit = h - Math.max(94, safeMarginY);
+
+      // Soft aerodynamic perimeter avoidance + smooth curvature-capped turning
+      let steerX = dx;
+      let steerY = dy;
+      const edgePad = 65;
+      if (santaRoamer.x < safeMarginX + edgePad) steerX += (safeMarginX + edgePad - santaRoamer.x) * 3.5;
+      if (santaRoamer.x > w - safeMarginX - edgePad) steerX -= (santaRoamer.x - (w - safeMarginX - edgePad)) * 3.5;
+      if (santaRoamer.y < safeMarginY + 35) steerY += (safeMarginY + 35 - santaRoamer.y) * 3.5;
+      if (santaRoamer.y > bottomLimit - 45) steerY -= (santaRoamer.y - (bottomLimit - 45)) * 3.5;
+
+      const desiredAngle = Math.atan2(steerY, steerX);
       const angleDiff = Math.atan2(
         Math.sin(desiredAngle - santaRoamer.angle),
         Math.cos(desiredAngle - santaRoamer.angle)
       );
-      santaRoamer.angle += angleDiff * 0.022;
+      const turnStep = Math.max(-0.026, Math.min(0.026, angleDiff * 0.022));
+      santaRoamer.angle += turnStep;
 
-      // Gentle speed modulation when turning vs cruising straight
-      const targetSpeed = Math.abs(angleDiff) > 0.8 ? 1.45 : 2.15;
-      santaRoamer.speed += (targetSpeed - santaRoamer.speed) * 0.04;
+      // Natural glide cadence: slows smoothly into banks, accelerates slightly on long straight glides
+      const turnSharpness = Math.min(1, Math.abs(angleDiff) / 1.4);
+      const hoofSurge = 1 + Math.sin(frameTick * 0.072) * 0.055;
+      const targetSpeed = (2.18 - turnSharpness * 0.82) * hoofSurge;
+      santaRoamer.speed += (targetSpeed - santaRoamer.speed) * 0.036;
 
       santaRoamer.vx = Math.cos(santaRoamer.angle) * santaRoamer.speed;
       santaRoamer.vy = Math.sin(santaRoamer.angle) * santaRoamer.speed;
 
-      const halfW = sleighTrack.offsetWidth ? sleighTrack.offsetWidth / 2 : 145;
-      const halfH = sleighTrack.offsetHeight ? sleighTrack.offsetHeight / 2 : 48;
-      const marginX = Math.max(95, Math.min(w * 0.25, halfW * 0.85));
-      const marginY = Math.max(52, halfH + 14);
+      santaRoamer.x = Math.max(safeMarginX, Math.min(w - safeMarginX, santaRoamer.x + santaRoamer.vx));
+      santaRoamer.y = Math.max(safeMarginY, Math.min(bottomLimit, santaRoamer.y + santaRoamer.vy));
 
-      santaRoamer.x = Math.max(marginX, Math.min(w - marginX, santaRoamer.x + santaRoamer.vx));
-      santaRoamer.y = Math.max(marginY, Math.min(h - Math.max(88, marginY), santaRoamer.y + santaRoamer.vy));
-
-      if (santaRoamer.vx > 0.35) {
+      if (santaRoamer.vx > 0.42) {
         santaRoamer.facing = 1;
-      } else if (santaRoamer.vx < -0.35) {
+      } else if (santaRoamer.vx < -0.42) {
         santaRoamer.facing = -1;
       }
 
-      // Smooth horizontal turn transition (no instant snap flip)
-      santaRoamer.visualFacing += (santaRoamer.facing - santaRoamer.visualFacing) * 0.075;
-      const scaleX =
-        santaRoamer.visualFacing >= 0
-          ? Math.max(0.22, santaRoamer.visualFacing)
-          : Math.min(-0.22, santaRoamer.visualFacing);
+      // Smooth eased turnaround banking (never squishes flat like cardboard)
+      santaRoamer.visualFacing += (santaRoamer.facing - santaRoamer.visualFacing) * 0.068;
+      const absFace = Math.abs(santaRoamer.visualFacing);
+      const easedAbs = Math.max(0.28, Math.pow(absFace, 0.72));
+      const scaleX = santaRoamer.visualFacing >= 0 ? easedAbs : -easedAbs;
 
-      // Subtle 3D depth breathing & aerodynamic pitch tilt
-      const depthScale = 0.94 + Math.sin(frameTick * 0.015) * 0.06;
-      const tiltDeg = Math.max(-13, Math.min(13, santaRoamer.vy * 4.5)) * santaRoamer.facing;
-      const bobY = Math.sin(frameTick * 0.055) * 3.8;
+      // Natural air-current vertical drift & aerodynamic climb/bank pitch
+      const depthScale = 0.94 + Math.sin(frameTick * 0.014) * 0.055 + (1 - easedAbs) * 0.05;
+      const glidePitch = santaRoamer.vy * 4.2 - turnStep * 140;
+      const tiltDeg = Math.max(-12, Math.min(12, glidePitch)) * santaRoamer.facing;
+      const bobY = Math.sin(frameTick * 0.042) * 3.4 + Math.sin(frameTick * 0.095) * 1.3;
 
       sleighTrack.style.transform = `translate3d(${(santaRoamer.x - halfW).toFixed(1)}px, ${(santaRoamer.y - halfH + bobY).toFixed(1)}px, 0) scale(${(scaleX * depthScale).toFixed(3)}, ${depthScale.toFixed(3)}) rotate(${tiltDeg.toFixed(1)}deg)`;
 
@@ -936,7 +1075,7 @@
       const l = lanterns[i];
       l.swayPhase += 0.025;
       l.y -= l.vy;
-      l.x += Math.sin(l.swayPhase) * 0.55;
+      l.x += Math.sin(l.swayPhase) * (l.swayAmp || 0.55);
       if (l.y < h * 0.16) {
         l.alpha -= 0.012;
       }
@@ -945,25 +1084,39 @@
         continue;
       }
 
+      if (frameTick % 12 === 0 && l.alpha > 0.4) {
+        particles.push({
+          x: l.x + (Math.random() - 0.5) * 6,
+          y: l.y + 14 * l.scale,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: 0.25 + Math.random() * 0.35,
+          r: 1.1,
+          life: 0.7,
+          decay: 0.025,
+          color: '255, 224, 144',
+        });
+      }
+
+      const pal = l.palette || { top: '#c8343d', mid: '#f49d46', glow: '#fff1bd' };
       fxCtx.save();
       fxCtx.translate(l.x, l.y);
       fxCtx.scale(l.scale, l.scale);
       fxCtx.globalAlpha = l.alpha;
 
-      const glow = fxCtx.createRadialGradient(0, 0, 2, 0, 0, 32);
+      const glow = fxCtx.createRadialGradient(0, 0, 2, 0, 0, 34);
       glow.addColorStop(0, 'rgba(255, 224, 140, 0.85)');
       glow.addColorStop(0.5, 'rgba(234, 155, 62, 0.25)');
       glow.addColorStop(1, 'rgba(234, 155, 62, 0)');
       fxCtx.fillStyle = glow;
       fxCtx.beginPath();
-      fxCtx.arc(0, 0, 32, 0, Math.PI * 2);
+      fxCtx.arc(0, 0, 34, 0, Math.PI * 2);
       fxCtx.fill();
 
       // Lantern body
       const bodyGrad = fxCtx.createLinearGradient(0, -14, 0, 14);
-      bodyGrad.addColorStop(0, '#c8343d');
-      bodyGrad.addColorStop(0.65, '#f49d46');
-      bodyGrad.addColorStop(1, '#fff1bd');
+      bodyGrad.addColorStop(0, pal.top);
+      bodyGrad.addColorStop(0.65, pal.mid);
+      bodyGrad.addColorStop(1, pal.glow);
       fxCtx.fillStyle = bodyGrad;
       fxCtx.beginPath();
       fxCtx.moveTo(-10, -13);
@@ -1612,58 +1765,315 @@
   // =========================================================================
   // 5. DOWNLOADABLE KEEPSAKE CARD GENERATOR (CANVAS PNG)
   // =========================================================================
-  function generateKeepsakePng({ sender, receiver, message, isSpecial = false }) {
+  function drawCardSnowflake(ctx, x, y, r, rot, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1, r * 0.12);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI) / 3;
+      const dx = Math.cos(a) * r;
+      const dy = Math.sin(a) * r;
+      ctx.beginPath();
+      ctx.moveTo(-dx, -dy);
+      ctx.lineTo(dx, dy);
+      ctx.stroke();
+
+      // Delicate crystalline side branches
+      const bx = Math.cos(a) * (r * 0.62);
+      const by = Math.sin(a) * (r * 0.62);
+      const nx = Math.cos(a + 0.6) * (r * 0.28);
+      const ny = Math.sin(a + 0.6) * (r * 0.28);
+      const px = Math.cos(a - 0.6) * (r * 0.28);
+      const py = Math.sin(a - 0.6) * (r * 0.28);
+      ctx.beginPath();
+      ctx.moveTo(bx - nx, by - ny);
+      ctx.lineTo(bx, by);
+      ctx.lineTo(bx - px, by - py);
+      ctx.moveTo(-bx + nx, -by + ny);
+      ctx.lineTo(-bx, -by);
+      ctx.lineTo(-bx + px, -by + py);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCardPineTree(ctx, x, baseY, height, shade, snowCapColor) {
+    const halfW = height * 0.34;
+    ctx.fillStyle = shade;
+    for (let tier = 0; tier < 4; tier++) {
+      const topY = baseY - height + tier * (height * 0.2);
+      const botY = topY + height * (0.34 + tier * 0.04);
+      const wTier = halfW * (0.42 + tier * 0.2);
+      ctx.beginPath();
+      ctx.moveTo(x, topY);
+      ctx.lineTo(x + wTier, botY);
+      ctx.quadraticCurveTo(x, botY + 8, x - wTier, botY);
+      ctx.closePath();
+      ctx.fill();
+      if (snowCapColor) {
+        ctx.strokeStyle = snowCapColor;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x - wTier * 0.72, botY - 2);
+        ctx.quadraticCurveTo(x, botY + 4, x + wTier * 0.72, botY - 2);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawCardWaxSeal(ctx, cx, cy, sealFill, rimColor) {
+    ctx.save();
+    const grad = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, 42);
+    grad.addColorStop(0, rimColor);
+    grad.addColorStop(0.45, sealFill);
+    grad.addColorStop(1, '#26060b');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const rr = i % 2 === 0 ? 40 : 35.5;
+      const px = cx + Math.cos(a) * rr;
+      const py = cy + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 232, 168, 0.52)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 27, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff0bf';
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4 - Math.PI / 2;
+      const rr = i % 2 === 0 ? 15 : 5.5;
+      const px = cx + Math.cos(a) * rr;
+      const py = cy + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function generateKeepsakePng({ sender, receiver, message, isSpecial = false, styleId }) {
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
     canvas.height = 800;
     const ctx = canvas.getContext('2d');
 
-    const themePalettes = {
-      gold: { c0: '#142c40', c1: '#091522', c2: '#040910', accent: '#eab95c' },
-      crimson: { c0: '#3c1320', c1: '#1d0911', c2: '#090306', accent: '#f4b59a' },
-      aurora: { c0: '#0f393c', c1: '#081d27', c2: '#030a10', accent: '#82f5d8' },
+    const cardStyles = {
+      gold: {
+        c0: '#142c40', c1: '#091522', c2: '#040910',
+        accent: '#eab95c', title: '#fff3d1', body: 'rgba(250, 245, 235, 0.92)',
+        muted: 'rgba(250, 245, 235, 0.64)', sig: '#f5cb73',
+        auroraA: 'rgba(234, 185, 92, 0.16)', auroraB: 'rgba(62, 162, 182, 0.12)',
+        moon: '#fff4d4', peakDark: '#091826', peakSnow: 'rgba(220, 236, 250, 0.25)',
+        seal: '#961727', sealRim: '#d9384a',
+      },
+      antarctic: {
+        c0: '#124a68', c1: '#072235', c2: '#030c16',
+        accent: '#9ee6ff', title: '#f0faff', body: 'rgba(236, 248, 255, 0.94)',
+        muted: 'rgba(186, 226, 246, 0.72)', sig: '#a9ecff',
+        auroraA: 'rgba(92, 245, 224, 0.26)', auroraB: 'rgba(120, 198, 255, 0.22)',
+        moon: '#f3fbff', peakDark: '#0a2b42', peakSnow: 'rgba(224, 246, 255, 0.56)',
+        seal: '#175a7d', sealRim: '#58bae3',
+      },
+      snowy: {
+        c0: '#1f3e59', c1: '#0f2233', c2: '#050d16',
+        accent: '#e3f2fd', title: '#ffffff', body: 'rgba(242, 249, 255, 0.94)',
+        muted: 'rgba(210, 230, 248, 0.72)', sig: '#ffe4a8',
+        auroraA: 'rgba(195, 230, 255, 0.2)', auroraB: 'rgba(255, 232, 184, 0.14)',
+        moon: '#fffdf7', peakDark: '#0e2336', peakSnow: 'rgba(242, 250, 255, 0.62)',
+        seal: '#8c1d2e', sealRim: '#d44256',
+      },
+      crimson: {
+        c0: '#491423', c1: '#230912', c2: '#0a0306',
+        accent: '#f5c79a', title: '#fff1db', body: 'rgba(252, 242, 234, 0.92)',
+        muted: 'rgba(248, 214, 196, 0.68)', sig: '#f8cc7c',
+        auroraA: 'rgba(220, 72, 92, 0.2)', auroraB: 'rgba(245, 195, 118, 0.14)',
+        moon: '#ffefd6', peakDark: '#1d070e', peakSnow: 'rgba(255, 226, 196, 0.2)',
+        seal: '#8a1020', sealRim: '#e0364c',
+      },
+      emerald: {
+        c0: '#0f3d36', c1: '#072122', c2: '#030b0e',
+        accent: '#9cf5da', title: '#f2fff9', body: 'rgba(238, 252, 246, 0.92)',
+        muted: 'rgba(182, 234, 216, 0.7)', sig: '#f4d178',
+        auroraA: 'rgba(84, 242, 194, 0.24)', auroraB: 'rgba(234, 195, 110, 0.14)',
+        moon: '#fff6da', peakDark: '#07221d', peakSnow: 'rgba(210, 246, 236, 0.34)',
+        seal: '#176652', sealRim: '#41b898',
+      },
+      parchment: {
+        isLight: true,
+        c0: '#fdf7eb', c1: '#f2e3c9', c2: '#dec69f',
+        accent: '#9c6b21', title: '#3b1c12', body: 'rgba(54, 34, 24, 0.92)',
+        muted: 'rgba(92, 62, 42, 0.74)', sig: '#9c1b29',
+        auroraA: 'rgba(222, 184, 115, 0.14)', auroraB: 'rgba(168, 42, 54, 0.08)',
+        moon: null, peakDark: '#365745', peakSnow: 'rgba(255, 250, 240, 0.7)',
+        seal: '#9c1828', sealRim: '#d9384a',
+      },
     };
-    const pal = themePalettes[state.activeTheme] || themePalettes.gold;
+    const chosenId = styleId || state.activeCardStyle || state.activeTheme || 'gold';
+    const pal = cardStyles[chosenId] || cardStyles.gold;
 
-    // Theme gradient background
-    const bg = ctx.createRadialGradient(600, 260, 60, 600, 400, 740);
+    // 1. Scenic Sky / Paper Backdrop
+    const bg = ctx.createRadialGradient(600, 240, 70, 600, 420, 780);
     bg.addColorStop(0, pal.c0);
-    bg.addColorStop(0.55, pal.c1);
+    bg.addColorStop(0.58, pal.c1);
     bg.addColorStop(1, pal.c2);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1200, 800);
 
-    // Subtle starry snow
-    for (let i = 0; i < 140; i++) {
-      const x = Math.random() * 1200;
-      const y = Math.random() * 800;
-      const r = Math.random() * 2 + 0.6;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = i % 5 === 0 ? 'rgba(255, 224, 145, 0.65)' : 'rgba(255, 255, 255, 0.35)';
-      ctx.fill();
+    // 2. Aurora Borealis Ribbon Glow (for dark winter skies)
+    if (!pal.isLight) {
+      const aur1 = ctx.createRadialGradient(360, 180, 20, 460, 210, 520);
+      aur1.addColorStop(0, pal.auroraA);
+      aur1.addColorStop(1, 'transparent');
+      ctx.fillStyle = aur1;
+      ctx.fillRect(0, 0, 1200, 520);
+
+      const aur2 = ctx.createRadialGradient(880, 190, 20, 820, 230, 460);
+      aur2.addColorStop(0, pal.auroraB);
+      aur2.addColorStop(1, 'transparent');
+      ctx.fillStyle = aur2;
+      ctx.fillRect(0, 0, 1200, 540);
     }
 
-    // Gold inner border frame + corner filigree accents
+    // 3. Polar Moon & Crater Shading (Night Cards)
+    if (pal.moon) {
+      ctx.save();
+      const moonHalo = ctx.createRadialGradient(1010, 145, 26, 1010, 145, 130);
+      moonHalo.addColorStop(0, 'rgba(255, 248, 224, 0.34)');
+      moonHalo.addColorStop(1, 'transparent');
+      ctx.fillStyle = moonHalo;
+      ctx.beginPath();
+      ctx.arc(1010, 145, 130, 0, Math.PI * 2);
+      ctx.fill();
+
+      const moonBody = ctx.createRadialGradient(996, 132, 6, 1010, 145, 44);
+      moonBody.addColorStop(0, '#ffffff');
+      moonBody.addColorStop(0.55, pal.moon);
+      moonBody.addColorStop(1, 'rgba(180, 196, 216, 0.78)');
+      ctx.fillStyle = moonBody;
+      ctx.beginPath();
+      ctx.arc(1010, 145, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 4. Horizon Landscape (Antarctic Ice Peaks, Snowdrifts & Frosted Pines)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(42, 758);
+    ctx.lineTo(42, 650);
+    ctx.lineTo(155, 588);
+    ctx.lineTo(275, 646);
+    ctx.lineTo(395, 568);
+    ctx.lineTo(540, 642);
+    ctx.lineTo(705, 585);
+    ctx.lineTo(855, 640);
+    ctx.lineTo(990, 566);
+    ctx.lineTo(1158, 636);
+    ctx.lineTo(1158, 758);
+    ctx.closePath();
+    ctx.fillStyle = pal.peakDark;
+    ctx.globalAlpha = pal.isLight ? 0.14 : 0.72;
+    ctx.fill();
+
+    // Moonlit snow slope facets on peaks
+    ctx.fillStyle = pal.peakSnow;
+    ctx.globalAlpha = pal.isLight ? 0.35 : 0.68;
+    [
+      [155, 588, 205, 622, 162, 632],
+      [395, 568, 462, 614, 405, 625],
+      [705, 585, 764, 622, 712, 634],
+      [990, 566, 1060, 612, 1002, 624],
+    ].forEach(([x0, y0, x1, y1, x2, y2]) => {
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Stylized Pine Trees Framing Card Bottom Corners
+    ctx.globalAlpha = pal.isLight ? 0.38 : 0.85;
+    drawCardPineTree(ctx, 118, 742, 150, pal.peakDark, pal.peakSnow);
+    drawCardPineTree(ctx, 178, 748, 105, pal.peakDark, pal.peakSnow);
+    drawCardPineTree(ctx, 1086, 742, 145, pal.peakDark, pal.peakSnow);
+    drawCardPineTree(ctx, 1024, 748, 96, pal.peakDark, pal.peakSnow);
+    ctx.restore();
+
+    // 5. Realistic Stars & Crystalline Snowflakes
+    for (let i = 0; i < 165; i++) {
+      const x = Math.random() * 1200;
+      const y = Math.random() * 800;
+      const r = Math.random() * 2 + 0.5;
+      if (i % 14 === 0 && (x < 210 || x > 990 || y < 140 || y > 670)) {
+        drawCardSnowflake(
+          ctx,
+          x,
+          y,
+          7 + Math.random() * 7,
+          Math.random() * Math.PI,
+          pal.isLight ? 'rgba(156, 107, 33, 0.25)' : 'rgba(226, 245, 255, 0.42)'
+        );
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = pal.isLight
+          ? 'rgba(156, 107, 33, 0.2)'
+          : i % 5 === 0
+            ? 'rgba(255, 226, 150, 0.68)'
+            : 'rgba(240, 248, 255, 0.38)';
+        ctx.fill();
+      }
+    }
+
+    // 6. Double Ornamental Border & Corner Scroll Accents
     ctx.strokeStyle = pal.accent;
-    ctx.globalAlpha = 0.68;
-    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.72;
+    ctx.lineWidth = 2.2;
     ctx.strokeRect(42, 42, 1116, 716);
-    ctx.globalAlpha = 0.28;
+    ctx.globalAlpha = 0.34;
+    ctx.lineWidth = 1.2;
     ctx.strokeRect(54, 54, 1092, 692);
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = 2.4;
+    [
+      [42, 42, 1, 1],
+      [1158, 42, -1, 1],
+      [42, 758, 1, -1],
+      [1158, 758, -1, -1],
+    ].forEach(([cx, cy, sx, sy]) => {
+      ctx.beginPath();
+      ctx.moveTo(cx + sx * 12, cy + sy * 44);
+      ctx.lineTo(cx + sx * 12, cy + sy * 12);
+      ctx.lineTo(cx + sx * 44, cy + sy * 12);
+      ctx.stroke();
+    });
     ctx.globalAlpha = 1;
 
-    // Glowing North Star emblem at top
+    // 7. Radiant 8-Point North Star & Header Badge
     ctx.fillStyle = pal.accent;
     ctx.beginPath();
-    ctx.moveTo(600, 74);
-    ctx.lineTo(607, 94);
-    ctx.lineTo(627, 101);
-    ctx.lineTo(607, 108);
-    ctx.lineTo(600, 128);
-    ctx.lineTo(593, 108);
-    ctx.lineTo(573, 101);
-    ctx.lineTo(593, 94);
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4 - Math.PI / 2;
+      const rr = i % 2 === 0 ? 28 : 9;
+      const px = 600 + Math.cos(a) * rr;
+      const py = 104 + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
     ctx.closePath();
     ctx.fill();
 
@@ -1673,18 +2083,18 @@
     ctx.fillText(
       isSpecial ? '✦  SPECIAL CHRISTMAS WISH  ✦' : '✦  MERRY CHRISTMAS 2026  ✦',
       600,
-      162
+      166
     );
 
-    ctx.fillStyle = '#fff3d1';
+    ctx.fillStyle = pal.title;
     ctx.font = '600 54px Cinzel, Georgia, serif';
-    ctx.fillText(`Dear ${receiver},`, 600, 245);
+    ctx.fillText(`Dear ${receiver},`, 600, 246);
 
-    ctx.fillStyle = 'rgba(250, 245, 235, 0.9)';
+    ctx.fillStyle = pal.body;
     ctx.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
 
     // Word-wrap custom wish message neatly inside the card
-    const maxWidth = 940;
+    const maxWidth = 920;
     const paragraphs = (message || DEFAULT_MESSAGE).split(/\n+/);
     const wrappedLines = [];
     paragraphs.forEach((para) => {
@@ -1707,29 +2117,39 @@
     if (visibleLines.length > 6) {
       ctx.font = 'italic 25px "Cormorant Garamond", Georgia, serif';
     }
-    const startY = Math.max(298, 425 - (visibleLines.length * lineStep) / 2);
+    const startY = Math.max(298, 422 - (visibleLines.length * lineStep) / 2);
     visibleLines.forEach((line, idx) => {
       ctx.fillText(line, 600, startY + idx * lineStep);
     });
 
-    ctx.fillStyle = 'rgba(250, 245, 235, 0.62)';
+    ctx.fillStyle = pal.muted;
     ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('WITH WARMEST CHRISTMAS WISHES FROM', 600, 620);
+    ctx.fillText('WITH WARMEST CHRISTMAS WISHES FROM', 600, 616);
 
-    ctx.fillStyle = '#f5cb73';
+    ctx.fillStyle = pal.sig;
     ctx.font = 'italic 64px "Great Vibes", Georgia, cursive';
-    ctx.fillText(sender, 600, 690);
+    ctx.fillText(sender, 600, 686);
+
+    // 8. Embossed Holiday Wax Seal Stamp
+    drawCardWaxSeal(ctx, 920, 665, pal.seal, pal.sealRim);
 
     const safeFileName = (receiver || 'Friend').replace(/[^a-z0-9]/gi, '_') || 'Friend';
     const link = document.createElement('a');
-    link.download = `Christmas-Wish-for-${safeFileName}.png`;
+    link.download = `Christmas-Wish-${chosenId}-for-${safeFileName}.png`;
     link.href = canvas.toDataURL('image/png');
     document.body.appendChild(link);
     link.click();
     link.remove();
   }
 
-  function downloadKeepsakeCard() {
+  async function downloadKeepsakeCard() {
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+    } catch {
+      // proceed with loaded fallback fonts
+    }
     const current = state.wishList && state.wishList[state.wishIndex];
     const isSpecial = Boolean(current && current.type === 'personal');
     generateKeepsakePng({
@@ -1737,6 +2157,7 @@
       receiver: state.receiver,
       message: state.message,
       isSpecial,
+      styleId: state.activeCardStyle,
     });
     recordCardSave(state.sender, state.receiver, state.accessTier);
     showToast('Keepsake card saved to your downloads!');
@@ -2246,10 +2667,11 @@
 
   lanternBtn.addEventListener('click', () => {
     spawnLantern();
-    spawnLantern();
+    scheduleTimer(() => spawnLantern(), 160);
+    scheduleTimer(() => spawnLantern(), 320);
     audio.playBell(783.99, 1.4, 0.16);
-    const blessing = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)];
-    showToast(`Lantern released for ${state.receiver}: "${blessing}"`);
+    const randomWish = drawRandomLanternWish();
+    showToast(`🏮 Lantern released for ${state.receiver}: "${randomWish}"`);
   });
 
   if (santaFlybyBtn) {
@@ -2278,7 +2700,7 @@
       if (dx * dx + dy * dy < 1800) {
         g.caught = true;
         audio.playBell(1046.5, 1.2, 0.2);
-        const giftBlessing = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)];
+        const giftBlessing = drawRandomGiftBlessing();
         showToast(`🎁 Caught Santa's gift! "${giftBlessing}"`);
         return;
       }
@@ -2303,14 +2725,42 @@
     });
   }
 
+  function syncCardStyleSelection(styleId) {
+    state.activeCardStyle = styleId;
+    cardStylePills.forEach((pill) => {
+      pill.classList.toggle('active', pill.dataset.cardStyle === styleId);
+    });
+  }
+
   themeChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       const theme = chip.dataset.theme || 'gold';
       state.activeTheme = theme;
-      document.body.classList.remove('theme-crimson', 'theme-aurora');
+      document.body.classList.remove('theme-antarctic', 'theme-snowy', 'theme-crimson', 'theme-aurora');
+      if (theme === 'antarctic') document.body.classList.add('theme-antarctic');
+      if (theme === 'snowy') document.body.classList.add('theme-snowy');
       if (theme === 'crimson') document.body.classList.add('theme-crimson');
       if (theme === 'aurora') document.body.classList.add('theme-aurora');
       themeChips.forEach((c) => c.classList.toggle('active', c === chip));
+
+      const matchedStyle = theme === 'aurora' ? 'emerald' : theme;
+      syncCardStyleSelection(matchedStyle);
+      const themeLabels = {
+        gold: 'Midnight Gold sky',
+        antarctic: 'Antarctic Glacier & Aurora sky',
+        snowy: 'Snowy Alpine winter sky',
+        crimson: 'Crimson Velvet hearth',
+        aurora: 'Northern Aurora forest',
+      };
+      showToast(`✦ Switched scene & card style to ${themeLabels[theme] || theme}`);
+    });
+  });
+
+  cardStylePills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const styleId = pill.dataset.cardStyle || 'gold';
+      syncCardStyleSelection(styleId);
+      showToast(`🖼 Download card style set to "${pill.textContent.trim()}" — click Save Card to download!`);
     });
   });
 

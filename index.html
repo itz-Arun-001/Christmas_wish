@@ -426,55 +426,120 @@
         </div>
       </div>
 
-      <!-- Mountain & Pine Forest Silhouette Horizon -->
+      <!-- Antarctic Glacier, Snowy Peaks & Polar Pine Horizon -->
       <div class="horizon-layer" aria-hidden="true">
-        <svg class="horizon-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <svg class="horizon-svg" viewBox="0 0 1440 360" preserveAspectRatio="none">
           <defs>
-            <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#102537" />
-              <stop offset="100%" stop-color="#071018" />
+            <linearGradient id="antarcticSkyMist" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0d2336" stop-opacity="0" />
+              <stop offset="55%" stop-color="#193b56" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#8ec4e6" stop-opacity="0.16" />
             </linearGradient>
-            <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#09151e" />
-              <stop offset="100%" stop-color="#04080d" />
+            <linearGradient id="glacierPeakShade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1d4462" />
+              <stop offset="60%" stop-color="#0d2234" />
+              <stop offset="100%" stop-color="#06111c" />
             </linearGradient>
+            <linearGradient id="glacierSnowFace" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e3f4ff" stop-opacity="0.72" />
+              <stop offset="55%" stop-color="#8bbbd9" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#1e4463" stop-opacity="0.1" />
+            </linearGradient>
+            <linearGradient id="snowDriftTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#cce7f8" stop-opacity="0.58" />
+              <stop offset="35%" stop-color="#1d3c56" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#050c14" />
+            </linearGradient>
+            <linearGradient id="frozenIceLake" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#07131e" />
+              <stop offset="50%" stop-color="#143248" />
+              <stop offset="82%" stop-color="#225270" />
+              <stop offset="100%" stop-color="#081521" />
+            </linearGradient>
+            <radialGradient id="cabinSnowGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffd584" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#ffd584" stop-opacity="0" />
+            </radialGradient>
           </defs>
+
+          <!-- Low Polar Ground Haze -->
+          <rect x="0" y="95" width="1440" height="265" fill="url(#antarcticSkyMist)" />
+
+          <!-- Far Jagged Antarctic Ice Mountains -->
           <path
-            d="M0 240 L180 155 L340 215 L540 120 L740 205 L930 130 L1140 195 L1310 140 L1440 200 L1440 320 L0 320 Z"
-            fill="url(#mtnFar)"
+            d="M0 265 L95 190 L175 215 L290 132 L415 212 L520 112 L640 198 L770 142 L880 208 L1010 105 L1145 196 L1260 128 L1380 190 L1440 165 L1440 360 L0 360 Z"
+            fill="url(#glacierPeakShade)"
           />
-          <!-- Cozy Village Cottages & Pine Trees -->
-          <g fill="#08131d">
-            <!-- Left Cottage -->
-            <path d="M225 260 V222 L248 203 L271 222 V260 Z" />
-            <rect x="258" y="200" width="6" height="14" />
-            <!-- Right Cottage -->
-            <path d="M1140 256 V214 L1166 194 L1192 214 V256 Z" />
-            <rect x="1177" y="191" width="7" height="15" />
-            <!-- Pine Silhouettes -->
-            <path d="M90 270 L108 212 L126 270 Z M130 272 L144 228 L158 272 Z M320 264 L336 218 L352 264 Z M1055 268 L1073 214 L1091 268 Z M1260 268 L1278 214 L1296 268 Z M1310 270 L1325 224 L1340 270 Z" />
+          <!-- Moonlit Snow Facets on Antarctic Ridge Slopes (Right-Facing Moon Highlight) -->
+          <path d="M290 132 L352 178 L312 195 L296 225 L268 188 Z" fill="url(#glacierSnowFace)" />
+          <path d="M520 112 L595 166 L545 182 L526 224 L496 172 Z" fill="url(#glacierSnowFace)" />
+          <path d="M770 142 L836 184 L792 196 L765 224 L744 185 Z" fill="url(#glacierSnowFace)" />
+          <path d="M1010 105 L1098 168 L1042 182 L1018 228 L985 170 Z" fill="url(#glacierSnowFace)" />
+          <path d="M1260 128 L1338 175 L1285 188 L1254 225 L1228 178 Z" fill="url(#glacierSnowFace)" />
+
+          <!-- Shimmering Polar Glacial Ice Sheet / Bay -->
+          <path d="M0 268 Q360 250 740 264 T1440 256 L1440 360 L0 360 Z" fill="url(#frozenIceLake)" />
+          <path d="M980 278 Q1120 274 1230 279 Q1135 286 980 278 Z" fill="#cde8fa" opacity="0.22" />
+          <path d="M1060 292 Q1175 288 1255 294 Q1150 299 1060 292 Z" fill="#ffe7ad" opacity="0.2" />
+
+          <!-- Mid-Ground Snow-Dusted Pine Forest & Alpine Cabins -->
+          <g fill="#081622">
+            <!-- Detailed Pine Tree Silhouettes (Multi-tier Organic) -->
+            <path d="M62 292 L78 248 L69 250 L82 214 L75 216 L86 186 L97 216 L90 214 L103 250 L94 248 L110 292 Z" />
+            <path d="M112 296 L124 260 L118 262 L129 232 L140 262 L134 260 L146 296 Z" />
+            <path d="M298 286 L312 246 L305 248 L317 214 L329 248 L322 246 L336 286 Z" />
+            <path d="M338 290 L350 258 L359 234 L368 258 L380 290 Z" />
+            <path d="M936 288 L950 246 L942 248 L955 212 L968 248 L960 246 L974 288 Z" />
+            <path d="M1248 292 L1264 248 L1255 250 L1269 212 L1283 250 L1274 248 L1290 292 Z" />
+            <path d="M1302 295 L1315 256 L1326 226 L1337 256 L1350 295 Z" />
+            <path d="M1354 298 L1366 266 L1375 242 L1384 266 L1396 298 Z" />
+            <!-- Left & Right Snow-Roofed Cabins -->
+            <path d="M210 282 V240 L238 218 L266 240 V282 Z" />
+            <rect x="250" y="213" width="7" height="16" />
+            <path d="M1142 278 V232 L1174 208 L1206 232 V278 Z" />
+            <rect x="1188" y="203" width="8" height="17" />
           </g>
-          <!-- Warm Cabin Window Lights -->
-          <g fill="#ffcf70" opacity="0.9">
-            <rect x="237" y="226" width="7" height="8" rx="1" />
-            <rect x="251" y="226" width="7" height="8" rx="1" />
-            <rect x="1154" y="218" width="8" height="9" rx="1" />
-            <rect x="1170" y="218" width="8" height="9" rx="1" />
-            <circle cx="810" cy="222" r="2.2" />
-            <circle cx="822" cy="225" r="1.8" />
-            <circle cx="520" cy="238" r="2" />
-            <circle cx="534" cy="241" r="1.8" />
+
+          <!-- Frost & Fresh Snow Dusting on Pine Branches & Cabin Roofs -->
+          <g stroke="#d6edfc" stroke-linecap="round" fill="none" opacity="0.58">
+            <path d="M206 242 L238 216 L270 242" stroke-width="3.2" />
+            <path d="M1138 234 L1174 206 L1210 234" stroke-width="3.4" />
+            <path d="M77 216 L86 186 L95 216" stroke-width="1.8" />
+            <path d="M308 246 L317 214 L326 246" stroke-width="1.6" />
+            <path d="M1260 248 L1269 212 L1278 248" stroke-width="1.8" />
           </g>
+
+          <!-- Warm Glowing Windows & Amber Snow Reflections -->
+          <ellipse cx="238" cy="276" rx="34" ry="12" fill="url(#cabinSnowGlow)" />
+          <ellipse cx="1174" cy="272" rx="40" ry="14" fill="url(#cabinSnowGlow)" />
+          <g fill="#ffd478" opacity="0.94">
+            <rect x="225" y="246" width="8" height="9" rx="1" />
+            <rect x="242" y="246" width="8" height="9" rx="1" />
+            <rect x="1160" y="238" width="9" height="10" rx="1" />
+            <rect x="1179" y="238" width="9" height="10" rx="1" />
+            <circle cx="808" cy="252" r="2.2" />
+            <circle cx="822" cy="255" r="1.8" />
+            <circle cx="518" cy="258" r="2" />
+            <circle cx="534" cy="260" r="1.8" />
+          </g>
+
           <!-- Chimney Smoke Puffs -->
-          <g fill="#d9e7f5" opacity="0.22">
-            <circle class="smoke-puff sp-1" cx="261" cy="192" r="4" />
-            <circle class="smoke-puff sp-2" cx="266" cy="180" r="6" />
-            <circle class="smoke-puff sp-1" cx="1181" cy="184" r="4.5" />
-            <circle class="smoke-puff sp-2" cx="1187" cy="171" r="6.5" />
+          <g fill="#d9ecfa" opacity="0.24">
+            <circle class="smoke-puff sp-1" cx="254" cy="206" r="4.5" />
+            <circle class="smoke-puff sp-2" cx="260" cy="193" r="6.5" />
+            <circle class="smoke-puff sp-1" cx="1192" cy="196" r="5" />
+            <circle class="smoke-puff sp-2" cx="1199" cy="182" r="7" />
           </g>
+
+          <!-- Sculpted Foreground Snowdrifts -->
           <path
-            d="M0 265 Q240 225 480 258 T960 250 T1440 262 L1440 320 L0 320 Z"
-            fill="url(#mtnNear)"
+            d="M0 296 Q190 258 430 292 Q690 322 960 282 Q1220 252 1440 288 L1440 360 L0 360 Z"
+            fill="url(#snowDriftTop)"
+          />
+          <path
+            d="M0 322 Q320 290 660 320 T1440 308 L1440 360 L0 360 Z"
+            fill="#040b12"
+            opacity="0.88"
           />
         </svg>
       </div>
@@ -493,96 +558,165 @@
         </div>
       </section>
 
-      <!-- SCENE 2: THE ENCHANTED CHRISTMAS TREE -->
+      <!-- SCENE 2: THE REALISTIC SNOW-FROSTED CHRISTMAS SPRUCE -->
       <section class="scene-layer scene-tree" id="sceneTree">
         <div class="tree-stage">
           <div class="tree-aura" aria-hidden="true"></div>
-          <svg class="christmas-tree-svg" viewBox="0 0 360 440" fill="none">
+          <svg class="christmas-tree-svg" viewBox="0 0 400 470" fill="none">
             <defs>
-              <radialGradient id="treeGlow" cx="50%" cy="45%" r="50%">
-                <stop offset="0%" stop-color="#f8d47c" stop-opacity="0.35" />
+              <radialGradient id="treeGlow" cx="50%" cy="46%" r="52%">
+                <stop offset="0%" stop-color="#f8d47c" stop-opacity="0.42" />
+                <stop offset="55%" stop-color="#3c8d72" stop-opacity="0.14" />
                 <stop offset="100%" stop-color="#f8d47c" stop-opacity="0" />
               </radialGradient>
-              <linearGradient id="pineTier1" x1="180" y1="68" x2="180" y2="170" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#1c4b3c" />
-                <stop offset="1" stop-color="#0c2821" />
+              <radialGradient id="snowBaseGrad" cx="50%" cy="40%" r="55%">
+                <stop offset="0%" stop-color="#d4ecfc" stop-opacity="0.72" />
+                <stop offset="55%" stop-color="#366282" stop-opacity="0.65" />
+                <stop offset="100%" stop-color="#0b1824" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="trunkBark" x1="180" y1="360" x2="220" y2="418" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#5d3822" />
+                <stop offset="55%" stop-color="#3a2012" />
+                <stop offset="100%" stop-color="#22120a" />
               </linearGradient>
-              <linearGradient id="pineTier2" x1="180" y1="135" x2="180" y2="255" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#194436" />
-                <stop offset="1" stop-color="#09211b" />
+              <linearGradient id="spruceDeep" x1="200" y1="70" x2="200" y2="390" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#194d3b" />
+                <stop offset="100%" stop-color="#061913" />
               </linearGradient>
-              <linearGradient id="pineTier3" x1="180" y1="210" x2="180" y2="355" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#153b2f" />
-                <stop offset="1" stop-color="#071a15" />
+              <linearGradient id="spruceMid" x1="200" y1="70" x2="200" y2="380" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#266d54" />
+                <stop offset="65%" stop-color="#123d2f" />
+                <stop offset="100%" stop-color="#082018" />
               </linearGradient>
-              <linearGradient id="garlandGold" x1="80" y1="120" x2="280" y2="320" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#fff4c4" />
-                <stop offset="0.5" stop-color="#e9b957" />
-                <stop offset="1" stop-color="#ffd984" />
+              <linearGradient id="spruceHighlight" x1="160" y1="68" x2="250" y2="365" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#358669" />
+                <stop offset="100%" stop-color="#174d3b" />
               </linearGradient>
+              <linearGradient id="snowBoughFrost" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f2f9ff" stop-opacity="0.88" />
+                <stop offset="100%" stop-color="#9cc6e3" stop-opacity="0.18" />
+              </linearGradient>
+              <linearGradient id="garlandGold" x1="80" y1="120" x2="320" y2="340" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#fff6cf" />
+                <stop offset="0.5" stop-color="#ebb956" />
+                <stop offset="100%" stop-color="#ffd984" />
+              </linearGradient>
+              <radialGradient id="baubleGoldGrad" cx="35%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#fff8d6" />
+                <stop offset="42%" stop-color="#f2be52" />
+                <stop offset="100%" stop-color="#9e6615" />
+              </radialGradient>
+              <radialGradient id="baubleCrimsonGrad" cx="35%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#ff9ea8" />
+                <stop offset="38%" stop-color="#cf2336" />
+                <stop offset="100%" stop-color="#690915" />
+              </radialGradient>
+              <radialGradient id="baublePearlGrad" cx="35%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="50%" stop-color="#dceefa" />
+                <stop offset="100%" stop-color="#7fa2bd" />
+              </radialGradient>
             </defs>
 
-            <ellipse cx="180" cy="230" rx="150" ry="170" fill="url(#treeGlow)" />
-            <!-- Snow floor under tree -->
-            <ellipse cx="180" cy="396" rx="125" ry="18" fill="#132938" opacity="0.85" />
-            <!-- Trunk -->
-            <rect x="163" y="345" width="34" height="50" rx="5" fill="#3b2316" />
+            <ellipse cx="200" cy="245" rx="170" ry="185" fill="url(#treeGlow)" />
+            <!-- Soft Polar Snowbank Floor Under Tree -->
+            <ellipse cx="200" cy="422" rx="148" ry="26" fill="url(#snowBaseGrad)" />
+            <!-- Bark-Textured Trunk + Shadow -->
+            <rect x="180" y="362" width="40" height="58" rx="6" fill="url(#trunkBark)" />
+            <path d="M192 368 V414 M206 372 V416" stroke="#241209" stroke-width="2" opacity="0.55" />
 
-            <!-- Pine Tiers -->
-            <path class="tree-tier tier-3" d="M180 205 L292 350 Q180 370 68 350 Z" fill="url(#pineTier3)" stroke="#2f6b56" stroke-width="1.2" />
-            <path class="tree-tier tier-2" d="M180 132 L264 258 Q180 276 96 258 Z" fill="url(#pineTier2)" stroke="#32735c" stroke-width="1.2" />
-            <path class="tree-tier tier-1" d="M180 68 L236 168 Q180 182 124 168 Z" fill="url(#pineTier1)" stroke="#387f66" stroke-width="1.2" />
+            <!-- Multi-Tiered Organic Pine Needles (Back Shadow -> Front Midtone -> Frost Snow Caps) -->
+            <!-- Tier 6 (Bottom Lush Skirt) -->
+            <path d="M200 288 L334 366 Q304 374 282 362 L308 380 Q268 386 244 372 L254 388 Q200 396 146 388 L156 372 Q132 386 92 380 L118 362 Q96 374 66 366 Z" fill="url(#spruceDeep)" />
+            <path d="M200 280 L322 352 Q292 360 272 349 L292 366 Q256 372 234 358 L242 374 Q200 382 158 374 L166 358 Q144 372 108 366 L128 349 Q108 360 78 352 Z" fill="url(#spruceMid)" stroke="#2f795e" stroke-width="0.9" />
+            <path d="M98 354 Q112 362 126 353 M154 372 Q178 378 198 372 M224 372 Q246 376 266 366 M282 355 Q302 360 318 350" stroke="url(#snowBoughFrost)" stroke-width="4" stroke-linecap="round" opacity="0.65" />
+
+            <!-- Tier 5 -->
+            <path d="M200 232 L306 312 Q280 318 260 307 L282 325 Q246 330 225 316 L234 332 Q200 338 166 332 L175 316 Q154 330 118 325 L140 307 Q120 318 94 312 Z" fill="url(#spruceDeep)" />
+            <path d="M200 226 L296 300 Q270 308 250 296 L270 314 Q238 320 220 306 L226 320 Q200 326 174 320 L180 306 Q162 320 130 314 L150 296 Q130 308 104 300 Z" fill="url(#spruceMid)" stroke="#328064" stroke-width="0.9" />
+            <path d="M112 302 Q128 310 144 301 M172 316 Q200 324 228 316 M258 302 Q278 308 292 299" stroke="url(#snowBoughFrost)" stroke-width="3.6" stroke-linecap="round" opacity="0.72" />
+
+            <!-- Tier 4 -->
+            <path d="M200 182 L282 254 Q256 262 240 250 L258 268 Q228 273 200 264 Q172 273 142 268 L160 250 Q144 262 118 254 Z" fill="url(#spruceDeep)" />
+            <path d="M200 176 L272 244 Q248 252 232 240 L248 256 Q220 262 200 254 Q180 262 152 256 L168 240 Q152 252 128 244 Z" fill="url(#spruceHighlight)" stroke="#398d6e" stroke-width="0.9" />
+            <path d="M134 246 Q150 252 166 244 M184 256 Q200 260 216 256 M236 244 Q252 252 268 244" stroke="url(#snowBoughFrost)" stroke-width="3.2" stroke-linecap="round" opacity="0.76" />
+
+            <!-- Tier 3 -->
+            <path d="M200 136 L258 202 Q238 209 224 198 L238 214 Q216 219 200 212 Q184 219 162 214 L176 198 Q162 209 142 202 Z" fill="url(#spruceMid)" stroke="#3a9171" stroke-width="0.9" />
+            <path d="M148 202 Q162 208 176 200 M188 211 Q200 215 212 211 M226 200 Q240 207 254 201" stroke="url(#snowBoughFrost)" stroke-width="2.8" stroke-linecap="round" opacity="0.78" />
+
+            <!-- Tier 2 -->
+            <path d="M200 96 L240 156 Q224 162 213 153 L223 166 Q208 171 200 165 Q192 171 177 166 L187 153 Q176 162 160 156 Z" fill="url(#spruceHighlight)" stroke="#44a07e" stroke-width="0.9" />
+            <path d="M166 156 Q178 161 190 154 M210 154 Q222 161 234 156" stroke="url(#snowBoughFrost)" stroke-width="2.5" stroke-linecap="round" opacity="0.82" />
+
+            <!-- Tier 1 (Crisp Snow-Dusted Crown) -->
+            <path d="M200 66 L224 112 Q212 118 200 113 Q188 118 176 112 Z" fill="url(#spruceHighlight)" stroke="#4cb08b" stroke-width="0.9" />
+            <path d="M180 111 Q200 116 220 111" stroke="#eef7ff" stroke-width="2.2" stroke-linecap="round" opacity="0.84" />
 
             <!-- Golden Garland Ribbons (animated stroke draw) -->
-            <path class="tree-garland" d="M138 148 Q182 175 224 148" stroke="url(#garlandGold)" stroke-width="2.6" stroke-linecap="round" fill="none" />
-            <path class="tree-garland" d="M110 232 Q180 270 250 228" stroke="url(#garlandGold)" stroke-width="3" stroke-linecap="round" fill="none" />
-            <path class="tree-garland" d="M84 326 Q180 370 278 322" stroke="url(#garlandGold)" stroke-width="3.2" stroke-linecap="round" fill="none" />
+            <path class="tree-garland" d="M174 128 Q200 144 226 128" stroke="url(#garlandGold)" stroke-width="2.4" stroke-linecap="round" fill="none" />
+            <path class="tree-garland" d="M150 184 Q200 212 250 182" stroke="url(#garlandGold)" stroke-width="2.8" stroke-linecap="round" fill="none" />
+            <path class="tree-garland" d="M124 252 Q200 292 278 248" stroke="url(#garlandGold)" stroke-width="3.2" stroke-linecap="round" fill="none" />
+            <path class="tree-garland" d="M92 336 Q200 384 310 332" stroke="url(#garlandGold)" stroke-width="3.4" stroke-linecap="round" fill="none" />
 
             <!-- Twinkling Fairy String Lights -->
             <g class="tree-fairy-lights" aria-hidden="true">
-              <circle class="fairy-light fl-1" cx="154" cy="116" r="2.6" />
-              <circle class="fairy-light fl-2" cx="204" cy="118" r="2.6" />
-              <circle class="fairy-light fl-3" cx="179" cy="162" r="2.8" />
-              <circle class="fairy-light fl-4" cx="128" cy="195" r="2.8" />
-              <circle class="fairy-light fl-5" cx="230" cy="196" r="2.8" />
-              <circle class="fairy-light fl-6" cx="160" cy="242" r="3" />
-              <circle class="fairy-light fl-7" cx="202" cy="246" r="3" />
-              <circle class="fairy-light fl-8" cx="102" cy="286" r="3" />
-              <circle class="fairy-light fl-9" cx="256" cy="280" r="3" />
-              <circle class="fairy-light fl-10" cx="144" cy="336" r="3.2" />
-              <circle class="fairy-light fl-11" cx="218" cy="338" r="3.2" />
+              <circle class="fairy-light fl-1" cx="184" cy="108" r="2.6" />
+              <circle class="fairy-light fl-2" cx="215" cy="112" r="2.6" />
+              <circle class="fairy-light fl-3" cx="168" cy="152" r="2.8" />
+              <circle class="fairy-light fl-4" cx="232" cy="154" r="2.8" />
+              <circle class="fairy-light fl-5" cx="198" cy="176" r="2.9" />
+              <circle class="fairy-light fl-6" cx="144" cy="212" r="3" />
+              <circle class="fairy-light fl-7" cx="256" cy="210" r="3" />
+              <circle class="fairy-light fl-8" cx="180" cy="242" r="3" />
+              <circle class="fairy-light fl-9" cx="225" cy="248" r="3" />
+              <circle class="fairy-light fl-10" cx="118" cy="288" r="3.2" />
+              <circle class="fairy-light fl-11" cx="282" cy="284" r="3.2" />
+              <circle class="fairy-light fl-1" cx="158" cy="316" r="3.2" />
+              <circle class="fairy-light fl-2" cx="244" cy="322" r="3.2" />
+              <circle class="fairy-light fl-3" cx="100" cy="356" r="3.4" />
+              <circle class="fairy-light fl-4" cx="202" cy="364" r="3.4" />
+              <circle class="fairy-light fl-5" cx="304" cy="354" r="3.4" />
             </g>
 
-            <!-- Gifts Under the Tree -->
+            <!-- Wrapped Satin Gifts Nestled in the Snowbank -->
             <g class="tree-gifts" aria-hidden="true">
-              <rect x="96" y="366" width="34" height="26" rx="4" fill="#9e1d2d" stroke="#eab95c" stroke-width="1.2" />
-              <rect x="110" y="366" width="6" height="26" fill="#f5cf76" />
-              <rect x="228" y="362" width="38" height="30" rx="4" fill="#174c3e" stroke="#eab95c" stroke-width="1.2" />
-              <rect x="244" y="362" width="6" height="30" fill="#f5cf76" />
-              <rect x="192" y="372" width="28" height="22" rx="3" fill="#b87a24" stroke="#fff0c2" stroke-width="1" />
-              <rect x="203" y="372" width="5" height="22" fill="#fff0c2" />
+              <rect x="92" y="384" width="40" height="30" rx="4" fill="#9e1d2d" stroke="#eab95c" stroke-width="1.2" />
+              <rect x="108" y="384" width="7" height="30" fill="#f7d682" />
+              <rect x="92" y="396" width="40" height="5.5" fill="#f7d682" />
+              <path d="M111 384 C103 375 96 382 111 384 C126 382 119 375 111 384 Z" stroke="#f7d682" stroke-width="1.6" fill="none" />
+
+              <rect x="262" y="380" width="44" height="34" rx="4" fill="#174c3e" stroke="#eab95c" stroke-width="1.2" />
+              <rect x="281" y="380" width="7" height="34" fill="#f7d682" />
+              <rect x="262" y="394" width="44" height="5.5" fill="#f7d682" />
+              <path d="M284 380 C276 371 269 378 284 380 C299 378 292 371 284 380 Z" stroke="#f7d682" stroke-width="1.6" fill="none" />
+
+              <rect x="224" y="392" width="32" height="24" rx="3" fill="#b87a24" stroke="#fff0c2" stroke-width="1.1" />
+              <rect x="237" y="392" width="6" height="24" fill="#fff0c2" />
+              <rect x="142" y="394" width="30" height="22" rx="3" fill="#2b6cb8" stroke="#e4f2ff" stroke-width="1.1" />
+              <rect x="154" y="394" width="5.5" height="22" fill="#e4f2ff" />
             </g>
 
-            <!-- Interactive Ornaments -->
+            <!-- Interactive Glossy 3D Glass Ornaments -->
             <g class="tree-ornaments">
-              <circle class="ornament orn-gold" cx="162" cy="135" r="6" data-wish="Joy that lingers all year long" />
-              <circle class="ornament orn-crimson" cx="198" cy="148" r="6.5" data-wish="Warmth in every winter evening" />
-              <circle class="ornament orn-gold" cx="140" cy="212" r="7" data-wish="Courage for every new chapter" />
-              <circle class="ornament orn-ivory" cx="184" cy="196" r="6.5" data-wish="Peace that calms the busiest days" />
-              <circle class="ornament orn-crimson" cx="222" cy="224" r="7.5" data-wish="Laughter shared with loved ones" />
-              <circle class="ornament orn-gold" cx="118" cy="304" r="8" data-wish="Serendipity & gentle surprises" />
-              <circle class="ornament orn-crimson" cx="170" cy="285" r="8" data-wish="Health, wonder, and bright mornings" />
-              <circle class="ornament orn-ivory" cx="212" cy="308" r="7" data-wish="Dreams blooming into reality" />
-              <circle class="ornament orn-gold" cx="250" cy="296" r="8" data-wish="Endless reasons to smile" />
+              <circle class="ornament orn-gold" cx="182" cy="142" r="6.5" fill="url(#baubleGoldGrad)" data-wish="Joy that lingers all year long" />
+              <circle class="ornament orn-crimson" cx="218" cy="152" r="7" fill="url(#baubleCrimsonGrad)" data-wish="Warmth in every winter evening" />
+              <circle class="ornament orn-gold" cx="154" cy="218" r="7.5" fill="url(#baubleGoldGrad)" data-wish="Courage for every new chapter" />
+              <circle class="ornament orn-ivory" cx="202" cy="202" r="7" fill="url(#baublePearlGrad)" data-wish="Peace that calms the busiest days" />
+              <circle class="ornament orn-crimson" cx="246" cy="230" r="8" fill="url(#baubleCrimsonGrad)" data-wish="Laughter shared with loved ones" />
+              <circle class="ornament orn-gold" cx="132" cy="306" r="8.5" fill="url(#baubleGoldGrad)" data-wish="Serendipity &amp; gentle surprises" />
+              <circle class="ornament orn-crimson" cx="186" cy="292" r="8.5" fill="url(#baubleCrimsonGrad)" data-wish="Health, wonder, and bright mornings" />
+              <circle class="ornament orn-ivory" cx="234" cy="312" r="7.5" fill="url(#baublePearlGrad)" data-wish="Dreams blooming into reality" />
+              <circle class="ornament orn-gold" cx="274" cy="300" r="8.5" fill="url(#baubleGoldGrad)" data-wish="Endless reasons to smile" />
             </g>
 
-            <!-- Star Topper -->
+            <!-- Radiant 8-Point Golden Bethlehem Star Topper -->
             <g class="tree-star-topper">
-              <circle cx="180" cy="52" r="22" fill="#fde395" opacity="0.22" />
+              <circle cx="200" cy="48" r="28" fill="#fde395" opacity="0.22" />
               <path
-                d="M180 22 L187 43 L209 43 L191 56 L198 77 L180 64 L162 77 L169 56 L151 43 L173 43 Z"
-                fill="#ffe598"
-                stroke="#fff7dc"
+                d="M200 14 L205 38 L229 34 L211 49 L226 68 L203 57 L200 80 L197 57 L174 68 L189 49 L171 34 L195 38 Z"
+                fill="#ffe9a6"
+                stroke="#fffaf0"
                 stroke-width="1.2"
               />
             </g>
@@ -621,12 +755,19 @@
       <!-- SCENE 4: GRAND PERSONALIZED WISH REVEAL -->
       <section class="scene-layer scene-finale" id="sceneFinale">
         <article class="finale-card" id="finaleCard">
+          <div class="finale-foil-sheen" aria-hidden="true"></div>
+          <div class="corner corner-tl" aria-hidden="true"></div>
+          <div class="corner corner-tr" aria-hidden="true"></div>
+          <div class="corner corner-bl" aria-hidden="true"></div>
+          <div class="corner corner-br" aria-hidden="true"></div>
           <div class="finale-top-row">
             <div class="finale-ribbon-badge" id="wishTypeBadge">✦ Merry Christmas 2026 ✦</div>
-            <div class="theme-switcher" role="group" aria-label="Card color theme">
+            <div class="theme-switcher" role="group" aria-label="Scene and snow theme">
               <button type="button" class="theme-chip active" data-theme="gold" title="Midnight Gold">✦</button>
+              <button type="button" class="theme-chip" data-theme="antarctic" title="Antarctic Glacier">🧊</button>
+              <button type="button" class="theme-chip" data-theme="snowy" title="Snowy Alpine">❄</button>
               <button type="button" class="theme-chip" data-theme="crimson" title="Crimson Hearth">♥</button>
-              <button type="button" class="theme-chip" data-theme="aurora" title="Northern Aurora">❄</button>
+              <button type="button" class="theme-chip" data-theme="aurora" title="Northern Aurora">🌌</button>
             </div>
           </div>
 
@@ -684,6 +825,17 @@
             <button type="button" id="shareLinkBtn" class="action-btn action-secondary">
               <span>🔗</span> Copy Link
             </button>
+          </div>
+
+          <!-- Download Keepsake Card Art Style Picker -->
+          <div class="card-style-strip" id="cardStyleSelector" role="group" aria-label="Downloadable card style">
+            <span class="card-style-label">Save Card Style:</span>
+            <button type="button" class="card-style-pill active" data-card-style="gold">Midnight Gold</button>
+            <button type="button" class="card-style-pill" data-card-style="antarctic">Antarctic Polar</button>
+            <button type="button" class="card-style-pill" data-card-style="snowy">Snowy Alpine</button>
+            <button type="button" class="card-style-pill" data-card-style="crimson">Royal Velvet</button>
+            <button type="button" class="card-style-pill" data-card-style="emerald">Pine Wreath</button>
+            <button type="button" class="card-style-pill" data-card-style="parchment">Gold Parchment</button>
           </div>
 
           <!-- Quick Festive Reaction Sparks -->
