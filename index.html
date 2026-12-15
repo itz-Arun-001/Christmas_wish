@@ -12,7 +12,23 @@
   />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="intro-mode">
+  <!-- Inline SVG HD Unsharp Filter for local/fallback video sharpness -->
+  <svg class="svg-filters" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="introCrispFilter" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix
+          order="3"
+          kernelMatrix="0 -0.22 0 -0.22 1.88 -0.22 0 -0.22 0"
+          divisor="1"
+          bias="0"
+          edgeMode="duplicate"
+          preserveAlpha="true"
+        />
+      </filter>
+    </defs>
+  </svg>
+
   <!-- Fullscreen Atmospheric Canvases -->
   <canvas id="skyCanvas" aria-hidden="true"></canvas>
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
@@ -53,8 +69,64 @@
     </div>
   </header>
 
+  <!-- ACT 0: CINEMATIC OPENING VIDEO -->
+  <section id="introStage" class="stage stage-active intro-stage" aria-label="Opening Christmas Video">
+    <div class="intro-ambient-glow" aria-hidden="true"></div>
+    <div class="intro-video-shell" id="introVideoShell">
+      <video
+        id="introVideoAmbient"
+        class="intro-video-ambient"
+        src="intro-video.mp4"
+        muted
+        playsinline
+        webkit-playsinline
+        preload="auto"
+        aria-hidden="true"
+      ></video>
+      <video
+        id="introVideo"
+        class="intro-video"
+        src="intro-video.mp4"
+        playsinline
+        webkit-playsinline
+        preload="auto"
+        disablepictureinpicture
+      ></video>
+      <canvas id="introRenderCanvas" class="intro-render-canvas" aria-hidden="true"></canvas>
+
+      <div id="introBufferHint" class="intro-buffer-hint hidden" aria-live="polite">
+        <span class="intro-spinner" aria-hidden="true"></span>
+        <span>Preparing Christmas story&hellip;</span>
+      </div>
+
+      <button type="button" id="introPlayOverlay" class="intro-play-overlay hidden" aria-label="Play Opening Christmas Video">
+        <span class="intro-play-badge">
+          <span class="intro-play-icon" aria-hidden="true">&#9654;</span>
+          <span class="intro-play-text">Tap to Play Opening Story</span>
+        </span>
+      </button>
+
+      <button type="button" id="introSoundPrompt" class="intro-sound-prompt hidden" aria-label="Unmute opening video sound">
+        <span aria-hidden="true">🔊</span>
+        <span>Tap anywhere on video for sound</span>
+      </button>
+    </div>
+
+    <div class="intro-footer">
+      <div class="intro-progress-track" aria-hidden="true">
+        <div id="introProgressFill" class="intro-progress-fill"></div>
+      </div>
+      <div class="intro-footer-row">
+        <span class="intro-caption">Christmas Eve Prelude</span>
+        <button type="button" id="skipIntroBtn" class="skip-btn intro-skip-btn">
+          Skip Intro &rarr;
+        </button>
+      </div>
+    </div>
+  </section>
+
   <!-- ACT I: THE SEALED INVITATION GATE -->
-  <main id="gateStage" class="stage stage-active" aria-label="Christmas Wish Envelope Gate">
+  <main id="gateStage" class="stage" aria-label="Christmas Wish Envelope Gate" aria-hidden="true">
     <div class="aurora-backdrop" aria-hidden="true">
       <div class="aurora aurora-1"></div>
       <div class="aurora aurora-2"></div>
@@ -168,6 +240,9 @@
           <p class="gate-footnote" id="gateFootnote">Best experienced with sound on · Interactive animatic keepsake</p>
           <button type="button" class="studio-inline-link" id="inlineStudioBtn">
             Sender / Host? Unlock Sender Portal (Manage Wishes, Replies &amp; Visits) →
+          </button>
+          <button type="button" class="studio-inline-link replay-intro-link" id="replayIntroBtn">
+            ▶ Watch Opening Christmas Video Again
           </button>
         </div>
       </div>

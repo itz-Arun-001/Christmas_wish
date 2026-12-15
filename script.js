@@ -28,6 +28,18 @@
         : FALLBACK_DEFAULT_WISHES;
   const DEFAULT_MESSAGE = CONFIG_DEFAULTS[0];
 
+  const introStage = document.getElementById('introStage');
+  const introVideoShell = document.getElementById('introVideoShell');
+  const introVideoAmbient = document.getElementById('introVideoAmbient');
+  const introVideo = document.getElementById('introVideo');
+  const introRenderCanvas = document.getElementById('introRenderCanvas');
+  const introBufferHint = document.getElementById('introBufferHint');
+  const introPlayOverlay = document.getElementById('introPlayOverlay');
+  const introSoundPrompt = document.getElementById('introSoundPrompt');
+  const introProgressFill = document.getElementById('introProgressFill');
+  const skipIntroBtn = document.getElementById('skipIntroBtn');
+  const replayIntroBtn = document.getElementById('replayIntroBtn');
+
   const gateStage = document.getElementById('gateStage');
   const cinemaStage = document.getElementById('cinemaStage');
   const envelopeTiltCard = document.getElementById('envelopeTiltCard');
@@ -165,6 +177,8 @@
     studioPinSession: '',
     studioUnlocked: false,
     muted: false,
+    introActive: false,
+    introCompleted: false,
     timers: [],
     progressInterval: null,
     currentChapter: 0,
@@ -3127,6 +3141,25 @@
   });
 
   audioToggleBtn.addEventListener('click', () => {
+    if (state.introActive && introVideo) {
+      if (audioLabel.textContent === 'Tap for Sound ♪' || (!state.muted && introVideo.muted)) {
+        introVideo.muted = false;
+        introVideo.volume = 0.88;
+        if (introSoundPrompt) introSoundPrompt.classList.add('hidden');
+        setIntroSoundUi(true, false);
+        primeBgAudioOnGesture();
+        return;
+      }
+      state.muted = !state.muted;
+      introVideo.muted = state.muted;
+      if (introSoundPrompt) introSoundPrompt.classList.add('hidden');
+      setIntroSoundUi(!state.muted, false);
+      if (!state.muted) {
+        primeBgAudioOnGesture();
+      }
+      return;
+    }
+
     if (audioLabel.textContent === 'Tap for Music ♪' && !state.muted) {
       audio.startMusic();
       return;
@@ -4136,7 +4169,610 @@
   });
 
   // =========================================================================
-  // 8. INITIALIZE GATE MODE FROM HASH / QUERY / CONFIG
+  // 8. OPENING INTRO VIDEO STAGE & TRANSITION INTO GATE STAGE
+  // =========================================================================
+  let introBufferTimer = null;
+  let introWebGLState = null;
+
+  function syncAmbientVideo(forceSeek = false) {
+    if (!introVideoAmbient || !introVideo) return;
+    if (introWebGLState && introWebGLState.active) {
+      if (!introVideoAmbient.paused) introVideoAmbient.pause();
+      return;
+    }
+    const style = window.getComputedStyle(introVideoAmbient);
+    if (style.display === 'none') {
+      if (!introVideoAmbient.paused) introVideoAmbient.pause();
+      return;
+    }
+    if (forceSeek || Math.abs((introVideoAmbient.currentTime || 0) - (introVideo.currentTime || 0)) > 0.25) {
+      try {
+        introVideoAmbient.currentTime = introVideo.currentTime || 0;
+      } catch {
+        // ignore
+      }
+    }
+    if (introVideo.paused && !introVideoAmbient.paused) {
+      introVideoAmbient.pause();
+    } else if (!introVideo.paused && introVideoAmbient.paused && state.introActive) {
+      introVideoAmbient.muted = true;
+      introVideoAmbient.play().catch(() => {});
+    }
+  }
+
+  function disableIntroWebGL() {
+    if (introWebGLState) {
+      introWebGLState.disabled = true;
+      introWebGLState.active = false;
+      if (introWebGLState.rafId) {
+        cancelAnimationFrame(introWebGLState.rafId);
+        introWebGLState.rafId = 0;
+      }
+    }
+    if (introRenderCanvas) introRenderCanvas.classList.remove('active');
+    if (introStage) introStage.classList.remove('webgl-active');
+    syncAmbientVideo(true);
+  }
+
+  function initIntroWebGL() {
+    if (!introRenderCanvas || !introVideo) return null;
+    if (introWebGLState && introWebGLState.disabled) return null;
+    if (introWebGLState) return introWebGLState;
+
+    const gl = introRenderCanvas.getContext('webgl2', {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'high-performance',
+    });
+    if (!gl) return null;
+
+    const vsSrc = `#version 300 es
+precision highp float;
+in vec2 aPos;
+out vec2 vUv;
+void main() {
+  vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+    const fsSrc = `#version 300 es
+precision highp float;
+uniform sampler2D uTex;
+uniform vec2 uTexSize;
+uniform vec2 uViewSize;
+in vec2 vUv;
+out vec4 fragColor;
+
+float catmullRomWeight(float x) {
+  float ax = abs(x);
+  if (ax < 1.0) {
+    return 0.5 * (2.0 - 5.0 * ax * ax + 3.0 * ax * ax * ax);
+  }
+  if (ax < 2.0) {
+    return 0.5 * (-ax * ax * ax + 5.0 * ax * ax - 8.0 * ax + 4.0);
+  }
+  return 0.0;
+}
+
+vec3 sampleBicubic(vec2 uv) {
+  vec2 texCoord = uv * uTexSize - 0.5;
+  vec2 base = floor(texCoord);
+  vec2 f = texCoord - base;
+  vec2 invSize = 1.0 / max(uTexSize, vec2(1.0));
+  vec3 acc = vec3(0.0);
+  float wSum = 0.0;
+  for (int j = -1; j <= 2; j++) {
+    float wy = catmullRomWeight(float(j) - f.y);
+    for (int i = -1; i <= 2; i++) {
+      float wx = catmullRomWeight(float(i) - f.x);
+      float w = wx * wy;
+      vec2 suv = clamp((base + vec2(float(i), float(j)) + 0.5) * invSize, vec2(0.0005), vec2(0.9995));
+      acc += texture(uTex, suv).rgb * w;
+      wSum += w;
+    }
+  }
+  return clamp(acc / max(wSum, 0.0001), 0.0, 1.0);
+}
+
+vec3 sharpenCAS(vec2 uv, vec3 center) {
+  vec2 inv = 1.0 / max(uTexSize, vec2(1.0));
+  vec3 up    = texture(uTex, clamp(uv + vec2(0.0, -inv.y), 0.0, 1.0)).rgb;
+  vec3 down  = texture(uTex, clamp(uv + vec2(0.0,  inv.y), 0.0, 1.0)).rgb;
+  vec3 left  = texture(uTex, clamp(uv + vec2(-inv.x, 0.0), 0.0, 1.0)).rgb;
+  vec3 right = texture(uTex, clamp(uv + vec2( inv.x, 0.0), 0.0, 1.0)).rgb;
+
+  vec3 mn = min(min(up, down), min(left, right));
+  mn = min(mn, center);
+  vec3 mx = max(max(up, down), max(left, right));
+  mx = max(mx, center);
+
+  vec3 amp = clamp(min(mn, 1.0 - mx) / max(mx, vec3(0.001)), 0.0, 1.0);
+  amp = sqrt(amp);
+  float peak = -1.0 / 5.85;
+  vec3 weight = amp * peak;
+  return clamp((center + (up + down + left + right) * weight) / (1.0 + 4.0 * weight), 0.0, 1.0);
+}
+
+vec3 polishTone(vec3 col) {
+  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  vec3 sat = mix(vec3(luma), col, 1.09);
+  vec3 contrasted = (sat - 0.5) * 1.065 + 0.506;
+  return clamp(contrasted, 0.0, 1.0);
+}
+
+vec3 sampleBlurredAmbient(vec2 uv) {
+  vec2 d = 14.0 / max(uTexSize, vec2(1.0));
+  vec3 sum = vec3(0.0);
+  sum += texture(uTex, clamp(uv, 0.0, 1.0)).rgb * 0.24;
+  sum += texture(uTex, clamp(uv + vec2( d.x,  0.0), 0.0, 1.0)).rgb * 0.12;
+  sum += texture(uTex, clamp(uv + vec2(-d.x,  0.0), 0.0, 1.0)).rgb * 0.12;
+  sum += texture(uTex, clamp(uv + vec2( 0.0,  d.y), 0.0, 1.0)).rgb * 0.12;
+  sum += texture(uTex, clamp(uv + vec2( 0.0, -d.y), 0.0, 1.0)).rgb * 0.12;
+  sum += texture(uTex, clamp(uv + vec2( d.x,  d.y), 0.0, 1.0)).rgb * 0.07;
+  sum += texture(uTex, clamp(uv + vec2(-d.x,  d.y), 0.0, 1.0)).rgb * 0.07;
+  sum += texture(uTex, clamp(uv + vec2( d.x, -d.y), 0.0, 1.0)).rgb * 0.07;
+  sum += texture(uTex, clamp(uv + vec2(-d.x, -d.y), 0.0, 1.0)).rgb * 0.07;
+  float lum = dot(sum, vec3(0.2126, 0.7152, 0.0722));
+  return mix(vec3(lum), sum, 1.24) * 0.55;
+}
+
+void main() {
+  float vAspect = max(uTexSize.x / max(uTexSize.y, 1.0), 0.01);
+  float sAspect = max(uViewSize.x / max(uViewSize.y, 1.0), 0.01);
+
+  if (sAspect >= 1.45 && sAspect <= 2.35) {
+    vec2 uv = vUv;
+    if (sAspect > vAspect) {
+      float sy = vAspect / sAspect;
+      uv.y = (1.0 - sy) * 0.25 + vUv.y * sy;
+    } else {
+      float sx = sAspect / vAspect;
+      uv.x = (1.0 - sx) * 0.5 + vUv.x * sx;
+    }
+    vec3 sharp = sharpenCAS(uv, sampleBicubic(uv));
+    fragColor = vec4(polishTone(sharp), 1.0);
+    return;
+  }
+
+  // Portrait mobile or ultra-wide: crisp uncropped center over warm blurred extension
+  vec2 fgUv = vUv;
+  if (sAspect < vAspect) {
+    float hRatio = sAspect / vAspect;
+    float yMin = (1.0 - hRatio) * 0.5;
+    fgUv.y = (vUv.y - yMin) / hRatio;
+  } else {
+    float wRatio = vAspect / sAspect;
+    float xMin = (1.0 - wRatio) * 0.5;
+    fgUv.x = (vUv.x - xMin) / wRatio;
+  }
+
+  vec2 bgUv = vUv;
+  if (sAspect > vAspect) {
+    float sy = vAspect / sAspect;
+    bgUv.y = (1.0 - sy) * 0.5 + vUv.y * sy;
+  } else {
+    float sx = sAspect / vAspect;
+    bgUv.x = (1.0 - sx) * 0.5 + vUv.x * sx;
+  }
+  vec3 bg = sampleBlurredAmbient(bgUv);
+
+  float edgeX = smoothstep(0.0, 0.015, fgUv.x) * smoothstep(1.0, 0.985, fgUv.x);
+  float edgeY = smoothstep(0.0, 0.015, fgUv.y) * smoothstep(1.0, 0.985, fgUv.y);
+  float mask = edgeX * edgeY;
+
+  if (mask <= 0.001) {
+    fragColor = vec4(bg, 1.0);
+    return;
+  }
+  vec2 safeFg = clamp(fgUv, vec2(0.0), vec2(1.0));
+  vec3 fg = polishTone(sharpenCAS(safeFg, sampleBicubic(safeFg)));
+  fragColor = vec4(mix(bg, fg, mask), 1.0);
+}`;
+
+    function compile(type, source) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, source);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        gl.deleteShader(s);
+        return null;
+      }
+      return s;
+    }
+
+    const vs = compile(gl.VERTEX_SHADER, vsSrc);
+    const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return null;
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    introWebGLState = {
+      gl,
+      prog,
+      tex,
+      uTexSize: gl.getUniformLocation(prog, 'uTexSize'),
+      uViewSize: gl.getUniformLocation(prog, 'uViewSize'),
+      active: false,
+      disabled: false,
+      rafId: 0,
+      lastVideoTime: -1,
+    };
+    return introWebGLState;
+  }
+
+  function renderIntroWebGLFrame() {
+    if (!state.introActive || !introVideo) return;
+    const glState = initIntroWebGL();
+    if (!glState || glState.disabled) return;
+
+    const { gl, prog, tex, uTexSize, uViewSize } = glState;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.max(1, Math.round((introRenderCanvas.clientWidth || window.innerWidth) * dpr));
+    const targetH = Math.max(1, Math.round((introRenderCanvas.clientHeight || window.innerHeight) * dpr));
+    const resized = introRenderCanvas.width !== targetW || introRenderCanvas.height !== targetH;
+    if (resized) {
+      introRenderCanvas.width = targetW;
+      introRenderCanvas.height = targetH;
+      gl.viewport(0, 0, targetW, targetH);
+    }
+
+    if (introVideo.readyState >= 2 && introVideo.videoWidth > 0) {
+      if (resized || introVideo.currentTime !== glState.lastVideoTime || !glState.active) {
+        try {
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, introVideo);
+          glState.lastVideoTime = introVideo.currentTime;
+
+          gl.useProgram(prog);
+          gl.uniform2f(uTexSize, introVideo.videoWidth, introVideo.videoHeight);
+          gl.uniform2f(uViewSize, targetW, targetH);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          if (!glState.active) {
+            glState.active = true;
+            introRenderCanvas.classList.add('active');
+            if (introStage) introStage.classList.add('webgl-active');
+            if (introVideoAmbient && !introVideoAmbient.paused) introVideoAmbient.pause();
+          }
+        } catch {
+          disableIntroWebGL();
+          return;
+        }
+      }
+    }
+
+    glState.rafId = requestAnimationFrame(renderIntroWebGLFrame);
+  }
+
+  function startIntroWebGL() {
+    const glState = initIntroWebGL();
+    if (!glState || glState.disabled) return;
+    if (glState.rafId) cancelAnimationFrame(glState.rafId);
+    glState.lastVideoTime = -1;
+    glState.rafId = requestAnimationFrame(renderIntroWebGLFrame);
+  }
+
+  function stopIntroWebGL() {
+    if (!introWebGLState) return;
+    if (introWebGLState.rafId) {
+      cancelAnimationFrame(introWebGLState.rafId);
+      introWebGLState.rafId = 0;
+    }
+    introWebGLState.active = false;
+    if (introRenderCanvas) introRenderCanvas.classList.remove('active');
+    if (introStage) introStage.classList.remove('webgl-active');
+  }
+
+  function showIntroBufferDeferred() {
+    window.clearTimeout(introBufferTimer);
+    introBufferTimer = window.setTimeout(() => {
+      if (state.introActive && introBufferHint && introVideo && !introVideo.paused) {
+        introBufferHint.classList.remove('hidden');
+      } else if (state.introActive && introBufferHint && introPlayOverlay && introPlayOverlay.classList.contains('hidden')) {
+        introBufferHint.classList.remove('hidden');
+      }
+    }, 350);
+  }
+
+  function hideIntroBuffer() {
+    window.clearTimeout(introBufferTimer);
+    if (introBufferHint) introBufferHint.classList.add('hidden');
+  }
+
+  function setIntroSoundUi(hasSound, waitingForTap) {
+    audioToggleBtn.classList.toggle('muted', state.muted);
+    if (state.muted) {
+      audioLabel.textContent = 'Sound Off';
+    } else if (waitingForTap) {
+      audioLabel.textContent = 'Tap for Sound ♪';
+    } else {
+      audioLabel.textContent = hasSound ? 'Sound On' : 'Tap for Sound ♪';
+    }
+  }
+
+  function pauseBgMusicForIntro() {
+    audio.clearUnlockListeners();
+    if (audio.loopTimer) {
+      window.clearTimeout(audio.loopTimer);
+      audio.loopTimer = null;
+    }
+    audio.isPlaying = false;
+    if (bgMusicAudio && !bgMusicAudio.paused) {
+      bgMusicAudio.pause();
+      try {
+        bgMusicAudio.currentTime = 0;
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  function primeBgAudioOnGesture() {
+    if (!bgMusicAudio || bgMusicAudio._primed || state.muted || !state.introActive) return;
+    try {
+      bgMusicAudio.muted = true;
+      const p = bgMusicAudio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          bgMusicAudio._primed = true;
+          if (!state.introActive) {
+            bgMusicAudio.muted = state.muted;
+            return;
+          }
+          bgMusicAudio.pause();
+          try {
+            bgMusicAudio.currentTime = 0;
+          } catch {
+            // ignore
+          }
+          bgMusicAudio.muted = state.muted;
+        }).catch(() => {
+          bgMusicAudio.muted = state.muted;
+        });
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function completeIntroAndOpenGate({ instant = false } = {}) {
+    if (state.introCompleted && !state.introActive) return;
+    state.introActive = false;
+    state.introCompleted = true;
+    hideIntroBuffer();
+
+    if (introPlayOverlay) introPlayOverlay.classList.add('hidden');
+    if (introSoundPrompt) introSoundPrompt.classList.add('hidden');
+    if (introProgressFill) introProgressFill.style.width = '100%';
+
+    if (introVideo) {
+      introVideo.pause();
+    }
+    if (introVideoAmbient) {
+      introVideoAmbient.pause();
+    }
+    stopIntroWebGL();
+
+    document.body.classList.remove('intro-mode');
+    if (introStage) {
+      introStage.classList.remove('stage-active');
+      introStage.setAttribute('aria-hidden', 'true');
+    }
+
+    gateStage.classList.add('stage-active');
+    gateStage.setAttribute('aria-hidden', 'false');
+
+    if (!instant) {
+      spawnBurst(state.width * 0.5, state.height * 0.36, 54, 0.72);
+    }
+
+    if (state.muted) {
+      audioToggleBtn.classList.add('muted');
+      audioLabel.textContent = 'Sound Off';
+    } else {
+      audioToggleBtn.classList.remove('muted');
+      audioLabel.textContent = 'Sound On';
+      audio.startMusic();
+    }
+  }
+
+  async function startIntroSequence({ forceFromUserClick = false } = {}) {
+    const params = new URLSearchParams(window.location.search);
+    const shouldBypass =
+      !introStage ||
+      !introVideo ||
+      (!forceFromUserClick && (params.get('studio') === '1' || params.get('skipIntro') === '1'));
+
+    if (shouldBypass) {
+      completeIntroAndOpenGate({ instant: true });
+      return;
+    }
+
+    pauseBgMusicForIntro();
+    state.introActive = true;
+    state.introCompleted = false;
+
+    document.body.classList.remove('cinema-mode', 'finale-mode', 'cinema-zoom');
+    document.body.classList.add('intro-mode');
+    gateStage.classList.remove('stage-active');
+    gateStage.setAttribute('aria-hidden', 'true');
+    introStage.classList.add('stage-active');
+    introStage.setAttribute('aria-hidden', 'false');
+
+    if (introPlayOverlay) introPlayOverlay.classList.add('hidden');
+    if (introSoundPrompt) introSoundPrompt.classList.add('hidden');
+    if (introProgressFill) introProgressFill.style.width = '0%';
+
+    try {
+      introVideo.currentTime = 0;
+    } catch {
+      // ignore if metadata not ready yet
+    }
+    if (introVideoAmbient) {
+      try {
+        introVideoAmbient.currentTime = 0;
+      } catch {
+        // ignore
+      }
+    }
+    startIntroWebGL();
+
+    if (introVideo.readyState < 2) {
+      showIntroBufferDeferred();
+    }
+
+    if (state.muted) {
+      introVideo.muted = true;
+      setIntroSoundUi(false, false);
+      try {
+        await introVideo.play();
+        hideIntroBuffer();
+      } catch {
+        hideIntroBuffer();
+        if (introPlayOverlay) introPlayOverlay.classList.remove('hidden');
+      }
+      return;
+    }
+
+    // Attempt full-sound autoplay first
+    introVideo.muted = false;
+    introVideo.volume = 0.88;
+    try {
+      await introVideo.play();
+      hideIntroBuffer();
+      setIntroSoundUi(true, false);
+      if (introSoundPrompt) introSoundPrompt.classList.add('hidden');
+      return;
+    } catch {
+      // Browser blocked unmuted autoplay: fall back cleanly to muted autoplay + unmute prompt
+    }
+
+    introVideo.muted = true;
+    try {
+      await introVideo.play();
+      hideIntroBuffer();
+      setIntroSoundUi(false, true);
+      if (introSoundPrompt) introSoundPrompt.classList.remove('hidden');
+    } catch {
+      // Even muted autoplay blocked (e.g. strict battery saver): show tap-to-play overlay
+      hideIntroBuffer();
+      setIntroSoundUi(false, true);
+      if (introPlayOverlay) introPlayOverlay.classList.remove('hidden');
+    }
+  }
+
+  if (introVideo) {
+    introVideo.addEventListener('timeupdate', () => {
+      syncAmbientVideo(false);
+      if (!introProgressFill || !introVideo.duration) return;
+      const pct = Math.min(100, Math.max(0, (introVideo.currentTime / introVideo.duration) * 100));
+      introProgressFill.style.width = `${pct.toFixed(1)}%`;
+    });
+
+    introVideo.addEventListener('waiting', showIntroBufferDeferred);
+    introVideo.addEventListener('playing', () => {
+      hideIntroBuffer();
+      if (introPlayOverlay) introPlayOverlay.classList.add('hidden');
+      syncAmbientVideo(true);
+    });
+    introVideo.addEventListener('pause', () => syncAmbientVideo(false));
+    introVideo.addEventListener('seeked', () => syncAmbientVideo(true));
+    introVideo.addEventListener('canplay', hideIntroBuffer);
+
+    introVideo.addEventListener('ended', () => {
+      completeIntroAndOpenGate();
+    });
+
+    introVideo.addEventListener('error', () => {
+      completeIntroAndOpenGate({ instant: true });
+    });
+  }
+
+  function handleIntroUnmuteOrPlay() {
+    if (!state.introActive || !introVideo) return;
+    if (introPlayOverlay && !introPlayOverlay.classList.contains('hidden')) return;
+    primeBgAudioOnGesture();
+    if (introVideo.muted) {
+      state.muted = false;
+      introVideo.muted = false;
+      introVideo.volume = 0.88;
+      if (introSoundPrompt) introSoundPrompt.classList.add('hidden');
+      setIntroSoundUi(true, false);
+    }
+    if (introVideo.paused) {
+      introVideo.play().catch(() => {});
+    }
+  }
+
+  if (introVideoShell) {
+    introVideoShell.addEventListener('click', handleIntroUnmuteOrPlay);
+  }
+
+  if (introSoundPrompt) {
+    introSoundPrompt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleIntroUnmuteOrPlay();
+    });
+  }
+
+  if (introPlayOverlay) {
+    introPlayOverlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!introVideo) return;
+      introPlayOverlay.classList.add('hidden');
+      state.muted = false;
+      introVideo.muted = false;
+      introVideo.volume = 0.88;
+      primeBgAudioOnGesture();
+      introVideo
+        .play()
+        .then(() => {
+          hideIntroBuffer();
+          setIntroSoundUi(true, false);
+        })
+        .catch(() => {
+          introVideo.muted = true;
+          introVideo.play().catch(() => completeIntroAndOpenGate({ instant: true }));
+        });
+    });
+  }
+
+  if (skipIntroBtn) {
+    skipIntroBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      completeIntroAndOpenGate();
+    });
+  }
+
+  if (replayIntroBtn) {
+    replayIntroBtn.addEventListener('click', () => {
+      startIntroSequence({ forceFromUserClick: true });
+    });
+  }
+
+  // =========================================================================
+  // 9. INITIALIZE GATE MODE FROM HASH / QUERY / CONFIG
   // =========================================================================
   async function configureGateFromRoute() {
     const hash = window.location.hash || '';
@@ -4257,6 +4893,7 @@
   window.addEventListener('resize', () => {
     resizeCanvases();
     seedAtmosphere();
+    if (state.introActive) syncAmbientVideo(false);
   });
   window.addEventListener('hashchange', () => {
     if (cinemaStage.classList.contains('stage-active')) {
@@ -4287,7 +4924,8 @@
   async function bootstrapApp() {
     updateChristmasCountdown();
     window.setInterval(updateChristmasCountdown, 60000);
-    audio.startMusic();
+    requestAnimationFrame(renderLoop);
+    startIntroSequence();
     if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
       try {
         const res = await fetch('/api/public-config');
@@ -4307,7 +4945,6 @@
       state.studioUnlocked = !HOST_CONFIG.studioPin;
     }
     await configureGateFromRoute();
-    requestAnimationFrame(renderLoop);
   }
 
   resizeCanvases();
