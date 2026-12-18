@@ -40,9 +40,12 @@
     var store = new WeakMap(), seedN = 0;
     function getCards() {
       var out = [], els = document.querySelectorAll(opts.selector);
+      var modal = document.querySelector('.studio-modal:not(.hidden)');
       for (var k = 0; k < els.length; k++) {
-        var el = els[k], r = el.getBoundingClientRect();
-        if (r.width < 40 || r.bottom < -40 || r.top > H + 40) continue;
+        var el = els[k];
+        if (modal && !modal.contains(el)) continue;
+        var r = el.getBoundingClientRect();
+        if (r.width < 40 || r.height < 24 || r.bottom < -40 || r.top > H + 40) continue;
         var c = store.get(el);
         if (!c) { c = { h: null, seed: (seedN++) * 3.1 }; store.set(el, c); }
         c.R = Math.max(4, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8);
@@ -51,7 +54,7 @@
         if (!c.h) {
           c.h = new Float32Array(n);
           for (var i = 0; i < n; i++)
-            c.h[i] = Math.max(0.4, 1.4 + 0.9 * Math.sin(i * 0.07 + c.seed) + 0.5 * Math.sin(i * 0.21 + c.seed * 2));
+            c.h[i] = Math.max(1.2, 2.8 + 1.1 * Math.sin(i * 0.07 + c.seed) + 0.65 * Math.sin(i * 0.21 + c.seed * 2));
         } else if (c.h.length !== n) {
           var o = c.h, m = new Float32Array(n);
           for (var j = 0; j < n; j++) m[j] = o[Math.min(o.length - 1, Math.floor(j * o.length / n))];
@@ -85,14 +88,21 @@
     if (!reduce) for (var i = 0; i < N; i++) flakes.push(make(true));
 
     var mx = -999, my = -999, lx = null, ly = null, lt = 0, live = [];
-    if (!reduce) addEventListener('pointermove', function (e) {
-      var now = performance.now(); mx = e.clientX; my = e.clientY;
-      if (lx !== null) {
-        var k = 16.7 / Math.max(8, now - lt), pvx = (mx - lx) * k, pvy = (my - ly) * k;
-        if (Math.hypot(pvx, pvy) > 2) blow(pvx, pvy);
-      }
-      lx = mx; ly = my; lt = now;
-    });
+    if (!reduce) {
+      addEventListener('pointerdown', function (e) {
+        lx = e.clientX; ly = e.clientY; lt = performance.now();
+      }, { passive: true });
+      addEventListener('pointerup', function () { lx = null; ly = null; }, { passive: true });
+      addEventListener('pointercancel', function () { lx = null; ly = null; }, { passive: true });
+      addEventListener('pointermove', function (e) {
+        var now = performance.now(); mx = e.clientX; my = e.clientY;
+        if (lx !== null) {
+          var k = 16.7 / Math.max(8, now - lt), pvx = (mx - lx) * k, pvy = (my - ly) * k;
+          if (Math.hypot(pvx, pvy) > 2) blow(pvx, pvy);
+        }
+        lx = mx; ly = my; lt = now;
+      }, { passive: true });
+    }
 
     function blow(pvx, pvy) {
       for (var a = 0; a < live.length; a++) {
@@ -122,14 +132,23 @@
     }
 
     function drawCaps() {
-      cx.fillStyle = opts.capColor;
       for (var a = 0; a < live.length; a++) {
         var c = live[a], h = c.h, i = 0;
         while (i < h.length) {
           if (h[i] < 0.35) { i++; continue; }
-          var j = i; cx.beginPath(); cx.moveTo(c.l + c.R + i * STEP, c.t + 0.5);
+          var j = i;
+          // Cool slate underside lip so crisp white snow caps pop on BOTH Day and Night backgrounds
+          cx.fillStyle = 'rgba(30, 58, 92, 0.34)';
+          cx.beginPath(); cx.moveTo(c.l + c.R + i * STEP, c.t + 1.8);
+          for (var p = i; p < h.length && h[p] >= 0.35; p++) {
+            cx.lineTo(c.l + c.R + p * STEP, c.t - h[p] + 1.2);
+          }
+          cx.lineTo(c.l + c.R + (p - 1) * STEP, c.t + 1.8); cx.closePath(); cx.fill();
+
+          cx.fillStyle = opts.capColor;
+          cx.beginPath(); cx.moveTo(c.l + c.R + i * STEP, c.t + 0.6);
           while (j < h.length && h[j] >= 0.35) { cx.lineTo(c.l + c.R + j * STEP, c.t - h[j]); j++; }
-          cx.lineTo(c.l + c.R + (j - 1) * STEP, c.t + 0.5); cx.closePath(); cx.fill(); i = j;
+          cx.lineTo(c.l + c.R + (j - 1) * STEP, c.t + 0.6); cx.closePath(); cx.fill(); i = j;
         }
       }
     }
@@ -137,6 +156,11 @@
     var last = performance.now();
     function frame(now) {
       var dt = Math.min(2.5, (now - last) / 16.667); last = now;
+      if (document.body.classList.contains('intro-mode')) {
+        cx.clearRect(0, 0, W, H);
+        requestAnimationFrame(frame);
+        return;
+      }
       live = getCards(); cx.clearRect(0, 0, W, H);
       var wind = 0.04 + Math.sin(now * 0.0003) * 0.08;
       for (var i = flakes.length - 1; i >= 0; i--) {
@@ -151,8 +175,8 @@
         if (f.r < 2.5 && f.vy + f.uy > 0) {
           for (var a = 0; a < live.length; a++) {
             var c = live[a];
-            if (f.py < c.t && f.y >= c.t && f.x > c.l + c.R && f.x < c.r - c.R && Math.random() < 0.3) {
-              deposit(c, f.x, 0.5);
+            if (f.py < c.t && f.y >= c.t && f.x > c.l + c.R && f.x < c.r - c.R && Math.random() < 0.65) {
+              deposit(c, f.x, 0.85);
               if (f.puff) flakes.splice(i, 1); else Object.assign(f, make(false));
               break;
             }

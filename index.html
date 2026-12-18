@@ -1244,10 +1244,11 @@
   <script src="snow-effect.js"></script>
   <script>
     SnowEffect({
-      selector: '.stage-active .keepsake-card:not(.unsealing), .stage-active .scene-visible .finale-card',
-      flakeColor: '#f3f6fc',
-      capColor: '#dce5f2',
-      zIndex: 32,
+      selector: '.stage-active .keepsake-card:not(.unsealing), .stage-active .scene-visible .cinematic-caption, .stage-active .scene-visible .gift-whisper, .stage-active .scene-visible .finale-card, .studio-modal:not(.hidden) .studio-panel, .studio-modal:not(.hidden) .stat-card',
+      flakeColor: '#ffffff',
+      capColor: '#ffffff',
+      maxCap: 14,
+      zIndex: 85,
     });
   </script>
 </body>

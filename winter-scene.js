@@ -49,8 +49,8 @@
       { base: 0.63, amp: 0.15, freq: 3.4, seed: 11, rock: ['#0b192b', '#192d44'], haze: 0.36, line: 0.42 },
     ],
     mountainSnow: ['#5c7fa3', '#cde2f7'],
-    forest: { dark: '#051620', mid: '#0c293a', light: '#1d4d63', frost: '#6f9ab8' },
-    hero: { dark: '#031518', mid: '#083138', light: '#155f62', frost: '#6096a4' },
+    forest: { dark: '#061d29', mid: '#103447', light: '#245e75', frost: '#84b0cc' },
+    hero: { dark: '#06262c', mid: '#0e4c53', light: '#227c7b', frost: '#8ab8c8' },
     snow: '#d6e6f6',
     snowMid: '#86a5c6',
     snowShade: '#2e4c6b',
@@ -374,7 +374,8 @@
         if (p[1] > maxY) maxY = p[1];
         const u = i / (cnt - 1);
         const bell = Math.pow(Math.sin(u * Math.PI), 0.72);
-        heights[i] = Math.max(0.25, bell * (0.9 + 0.35 * Math.sin(u * 5 + seed)));
+        const baseDepth = Math.min(maxCap * 0.42, 1.8 + maxCap * 0.24);
+        heights[i] = Math.max(0.8, baseDepth * bell * (0.88 + 0.28 * Math.sin(u * 5 + seed)));
       }
       treeShelves.push({
         xs,
@@ -873,22 +874,22 @@
     }
 
     function hero(x, by, h) {
-      // At night, cast a warm golden radiance pool around the tree & snow floor before painting boughs
+      // At night, cast a whisper-soft warm rim around the tree so every branch & ornament stays sharp
       if (CFG.isNight) {
-        const aura = b.createRadialGradient(x, by - h * 0.44, h * 0.04, x, by - h * 0.44, h * 0.62);
-        aura.addColorStop(0, 'rgba(255,202,102,0.28)');
-        aura.addColorStop(0.45, 'rgba(255,176,78,0.12)');
+        const aura = b.createRadialGradient(x, by - h * 0.44, h * 0.04, x, by - h * 0.44, h * 0.54);
+        aura.addColorStop(0, 'rgba(255,204,112,0.1)');
+        aura.addColorStop(0.55, 'rgba(255,176,82,0.04)');
         aura.addColorStop(1, 'rgba(255,165,68,0)');
         b.fillStyle = aura;
-        b.fillRect(x - h * 0.64, by - h * 1.06, h * 1.28, h * 1.22);
+        b.fillRect(x - h * 0.56, by - h * 0.98, h * 1.12, h * 1.08);
 
-        const snowBounce = b.createRadialGradient(x, by + h * 0.02, h * 0.02, x, by + h * 0.02, h * 0.48);
-        snowBounce.addColorStop(0, 'rgba(255,198,108,0.34)');
-        snowBounce.addColorStop(0.55, 'rgba(255,176,82,0.12)');
+        const snowBounce = b.createRadialGradient(x, by + h * 0.02, h * 0.02, x, by + h * 0.02, h * 0.44);
+        snowBounce.addColorStop(0, 'rgba(255,202,116,0.18)');
+        snowBounce.addColorStop(0.55, 'rgba(255,176,82,0.06)');
         snowBounce.addColorStop(1, 'rgba(255,160,68,0)');
         b.fillStyle = snowBounce;
         b.beginPath();
-        b.ellipse(x, by + h * 0.02, h * 0.5, h * 0.14, 0, 0, TAU);
+        b.ellipse(x, by + h * 0.02, h * 0.46, h * 0.12, 0, 0, TAU);
         b.fill();
       }
 
@@ -901,19 +902,20 @@
         if (i % 9 === 0) star5(sx, sy, r * 1.12, '#c9301e', '#7d1a10');
         else bauble(sx, sy + r * 0.8, r, CFG.ornaments[Math.floor(R() * CFG.ornaments.length)]);
       });
-      const lightSpots = spots.length > 90 ? spots.slice(Math.max(0, spots.length - (CFG.isNight ? 90 : 75))) : spots;
-      lights = lightSpots.map(([sx, sy]) => ({ x: sx, y: sy, r: h * (CFG.isNight ? 0.0072 : 0.0058), p: R() * 7 }));
-      b.fillStyle = CFG.isNight ? '#fff8df' : '#fff5d2';
+      const lightCount = CFG.isNight ? 60 : 75;
+      const lightSpots = spots.length > lightCount ? spots.slice(Math.max(0, spots.length - lightCount)) : spots;
+      lights = lightSpots.map(([sx, sy]) => ({ x: sx, y: sy, r: h * (CFG.isNight ? 0.0044 : 0.0052), p: R() * 7 }));
+      b.fillStyle = CFG.isNight ? '#fff5d4' : '#fff5d2';
       for (const l of lights) {
         b.beginPath();
-        b.arc(l.x, l.y, Math.max(1.3, h * (CFG.isNight ? 0.0036 : 0.0028)), 0, TAU);
+        b.arc(l.x, l.y, Math.max(1.1, h * (CFG.isNight ? 0.0022 : 0.0026)), 0, TAU);
         b.fill();
       }
       const topY = by - h;
-      const topperR = h * (CFG.isNight ? 0.22 : 0.11);
+      const topperR = h * (CFG.isNight ? 0.13 : 0.11);
       let g = b.createRadialGradient(x, topY - h * 0.015, 0, x, topY - h * 0.015, topperR);
-      g.addColorStop(0, CFG.isNight ? 'rgba(255,244,196,1)' : 'rgba(255,248,215,.85)');
-      g.addColorStop(0.35, CFG.isNight ? 'rgba(255,212,118,0.45)' : 'rgba(255,248,215,.22)');
+      g.addColorStop(0, CFG.isNight ? 'rgba(255,244,196,0.72)' : 'rgba(255,248,215,.85)');
+      g.addColorStop(0.38, CFG.isNight ? 'rgba(255,212,118,0.2)' : 'rgba(255,248,215,.22)');
       g.addColorStop(1, 'rgba(255,248,215,0)');
       b.fillStyle = g;
       b.fillRect(x - topperR, topY - h * 0.015 - topperR, topperR * 2, topperR * 2);
@@ -1241,17 +1243,17 @@
     }
 
     function drawTreeSnow(dt) {
-      // Slow natural accumulation across all registered boughs
+      // Natural visible accumulation across all registered boughs
       if (!reduce && treeShelves.length) {
-        const landings = Math.max(1, Math.round(dt * 1.8));
+        const landings = Math.max(2, Math.round(dt * 4.6));
         for (let l = 0; l < landings; l++) {
           const sh = treeShelves[(Math.random() * treeShelves.length) | 0];
           const len = sh.h.length;
           const idx = (Math.random() * len) | 0;
-          const amt = 0.08 + Math.random() * 0.1;
-          for (let j = idx - 2; j <= idx + 2; j++) {
+          const amt = 0.22 + Math.random() * 0.22;
+          for (let j = idx - 3; j <= idx + 3; j++) {
             if (j < 0 || j >= len) continue;
-            const falloff = Math.exp(-((j - idx) * (j - idx)) / 2.2);
+            const falloff = Math.exp(-((j - idx) * (j - idx)) / 3.2);
             sh.h[j] = Math.min(sh.maxCap, sh.h[j] + amt * falloff);
           }
         }
@@ -1275,9 +1277,9 @@
             f.quadraticCurveTo(sh.xs[i - 1], sh.ys[i - 1] - sh.h[i - 1], mxP, myP);
           }
         }
-        f.lineTo(sh.xs[len - 1], sh.ys[len - 1] + 0.8);
+        f.lineTo(sh.xs[len - 1], sh.ys[len - 1] + 1.5);
         for (let i = len - 2; i >= 0; i--) {
-          f.lineTo(sh.xs[i], sh.ys[i] + 0.8);
+          f.lineTo(sh.xs[i], sh.ys[i] + 1.5);
         }
         f.closePath();
         f.fillStyle = sh.shade;
@@ -1347,23 +1349,23 @@
 
       drawTreeSnow(dt);
 
-      // Warm twinkling fairy lights on the decorated hero Christmas tree (additive bloom at night!)
+      // Crisp jewel-like twinkling fairy lights (soft restrained halo at night so tree stays razor-sharp)
       f.save();
       if (CFG.isNight) {
         f.globalCompositeOperation = 'lighter';
       }
-      const haloScale = CFG.isNight ? 5.2 : 3.4;
+      const haloScale = CFG.isNight ? 2.6 : 3.2;
       for (let i = 0; i < lights.length; i++) {
         const l = lights[i];
-        const pulse = 0.48 + 0.52 * (0.5 + 0.5 * Math.sin(ts * 0.0032 + l.p));
-        f.globalAlpha = CFG.isNight ? 0.55 + 0.45 * pulse : 0.4 + 0.6 * pulse;
+        const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(ts * 0.0032 + l.p));
+        f.globalAlpha = CFG.isNight ? 0.16 + 0.18 * pulse : 0.36 + 0.52 * pulse;
         const r = l.r * haloScale;
         f.drawImage(warmImg, l.x - r, l.y - r, r * 2, r * 2);
         if (CFG.isNight) {
-          f.globalAlpha = 0.7 + 0.3 * pulse;
-          f.fillStyle = '#fff9e6';
+          f.globalAlpha = 0.8 + 0.2 * pulse;
+          f.fillStyle = '#fff6d8';
           f.beginPath();
-          f.arc(l.x, l.y, Math.max(1.3, l.r * 0.46), 0, TAU);
+          f.arc(l.x, l.y, Math.max(1.1, l.r * 0.44), 0, TAU);
           f.fill();
         }
       }
