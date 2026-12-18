@@ -49,6 +49,10 @@
       <span class="hud-countdown" id="christmasCountdown" aria-label="Countdown to Christmas"></span>
     </div>
     <div class="hud-actions">
+      <button id="nightModeBtn" class="hud-btn hud-btn-night" type="button" aria-pressed="false" title="Switch between Winter Day and Moonlit Night">
+        <span class="night-icon" aria-hidden="true">🌙</span>
+        <span class="night-label">Night</span>
+      </button>
       <button id="openStudioBtn" class="hud-btn hud-btn-gold" type="button" title="Sender-only dashboard: wishes, replies & visitor counts">
         <span aria-hidden="true">🔒</span>
         <span>Sender Portal</span>
@@ -1201,7 +1205,39 @@
   <script src="config.js"></script>
   <script src="winter-scene.js"></script>
   <script>
-    if (window.WinterScene) window.WinterScene();
+    (function () {
+      var MODE_KEY = 'christmas_wish_mode';
+      var saved = 'day';
+      try {
+        saved = localStorage.getItem(MODE_KEY) === 'night' ? 'night' : 'day';
+      } catch (e) {}
+
+      var scene = window.WinterScene ? window.WinterScene({ initialMode: saved }) : null;
+      var btn = document.getElementById('nightModeBtn');
+
+      function applyMode(mode) {
+        var isNight = mode === 'night';
+        document.body.classList.toggle('night-mode', isNight);
+        if (scene) scene.setMode(mode);
+        if (btn) {
+          btn.setAttribute('aria-pressed', String(isNight));
+          var icon = btn.querySelector('.night-icon');
+          var label = btn.querySelector('.night-label');
+          if (icon) icon.textContent = isNight ? '☀' : '🌙';
+          if (label) label.textContent = isNight ? 'Day' : 'Night';
+        }
+        try {
+          localStorage.setItem(MODE_KEY, mode);
+        } catch (e) {}
+      }
+
+      applyMode(saved);
+      if (btn) {
+        btn.addEventListener('click', function () {
+          applyMode(document.body.classList.contains('night-mode') ? 'day' : 'night');
+        });
+      }
+    })();
   </script>
   <script src="firecracker-effect.js"></script>
   <script src="script.js"></script>

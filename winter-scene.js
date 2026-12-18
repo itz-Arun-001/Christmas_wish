@@ -4,23 +4,79 @@
  * Works cleanly behind cards, snow-effect.js, and firecracker-effect.js.
  */
 (function (global) {
-  /* ============ EDIT THESE TO CHANGE THE LOOK ============ */
-  const CFG = {
+  /* ============ DAY & NIGHT WINTER PALETTES ============ */
+  const DAY_CFG = {
+    isNight: false,
     sky: ['#a6c6e6', '#d5e6f6', '#f4f9fd'],
     haze: '#e2eef9',
+    mistPeak: '#ffffff',
     sun: { x: 0.68, y: 0.14 },
     mountains: [
       { base: 0.60, amp: 0.24, freq: 2.0, seed: 3, rock: ['#8aa4c2', '#b4cae0'], haze: 0.62, line: 0.28 },
       { base: 0.63, amp: 0.15, freq: 3.4, seed: 11, rock: ['#6f8fb0', '#9db8d2'], haze: 0.48, line: 0.42 },
     ],
+    mountainSnow: ['#b4c9e0', '#ffffff'],
     forest: { dark: '#1b4560', mid: '#2f6a86', light: '#5a9cb6', frost: '#b4d6e6' },
     hero: { dark: '#08343b', mid: '#126469', light: '#2c9690', frost: '#a4d8d0' },
+    snow: '#ffffff',
+    snowMid: '#e2edf8',
+    snowShade: '#94b3d1',
+    bark: '#2d2420',
+    barkLit: '#55443a',
+    ground1: ['#f0f6fc', '#dfebf6'],
+    ground2: ['#f6fafe', '#e3eef9'],
+    ground3: ['#ffffff', '#e8f2fb'],
+    ground4: ['#fbfdff', '#dceaf7'],
+    mound: ['#ffffff', '#d6e6f5'],
+    rippleLit: 'rgba(255,255,255,.55)',
+    rippleShade: 'rgba(150,185,220,.18)',
+    sparkleCol: '#ffffff',
+    treeShadow: 'rgba(85,125,168,.24)',
+    midShadow: 'rgba(110,145,180,.18)',
     ornaments: ['#c9301e', '#c9301e', '#d63a26', '#b32a1c', '#e8c9b8', '#d9b49c'],
     lights: '#ffd890',
+    starOutline: '#8a7f63',
+  };
+
+  const NIGHT_CFG = {
+    isNight: true,
+    sky: ['#020814', '#08182e', '#132d4a'],
+    haze: '#0f2339',
+    mistPeak: '#203c5a',
+    moon: { x: 0.74, y: 0.16 },
+    mountains: [
+      { base: 0.60, amp: 0.24, freq: 2.0, seed: 3, rock: ['#102035', '#213851'], haze: 0.50, line: 0.28 },
+      { base: 0.63, amp: 0.15, freq: 3.4, seed: 11, rock: ['#0b192b', '#192d44'], haze: 0.36, line: 0.42 },
+    ],
+    mountainSnow: ['#5c7fa3', '#cde2f7'],
+    forest: { dark: '#051620', mid: '#0c293a', light: '#1d4d63', frost: '#6f9ab8' },
+    hero: { dark: '#031518', mid: '#083138', light: '#155f62', frost: '#6096a4' },
+    snow: '#d6e6f6',
+    snowMid: '#86a5c6',
+    snowShade: '#2e4c6b',
+    bark: '#15100e',
+    barkLit: '#3a2c22',
+    ground1: ['#1d354f', '#102236'],
+    ground2: ['#274361', '#152b42'],
+    ground3: ['#385778', '#1b334c'],
+    ground4: ['#4a6b8e', '#193048'],
+    mound: ['#6b8eb2', '#26415e'],
+    rippleLit: 'rgba(205,230,255,.32)',
+    rippleShade: 'rgba(12,28,48,.34)',
+    sparkleCol: '#d9ecff',
+    treeShadow: 'rgba(6,16,28,.46)',
+    midShadow: 'rgba(8,20,34,.36)',
+    ornaments: ['#c9301e', '#c9301e', '#e0422b', '#ad2719', '#f0cfba', '#deb698'],
+    lights: '#ffcf72',
+    starOutline: '#c9a65e',
   };
   /* ======================================================= */
 
-  function WinterScene() {
+  function WinterScene(options) {
+    const opts = options || {};
+    let mode = opts.initialMode === 'night' ? 'night' : 'day';
+    let CFG = mode === 'night' ? NIGHT_CFG : DAY_CFG;
+
     const bgc = document.createElement('canvas');
     bgc.id = 'winterBgCanvas';
     bgc.setAttribute('aria-hidden', 'true');
@@ -52,6 +108,7 @@
     let R = null;
     let dpr = 1;
     let lights = [];
+    let nightStars = [];
     let treeShelves = [];
     let puffs = [];
     let rafId = 0;
@@ -109,11 +166,11 @@
         mid: mix(base.mid, CFG.haze, t),
         light: mix(base.light, CFG.haze, t),
         frost: mix(base.frost, CFG.haze, t * 0.5),
-        bark: mix('#2d2420', CFG.haze, t * 0.88),
-        barkLit: mix('#55443a', CFG.haze, t * 0.8),
-        snow: mix('#ffffff', CFG.haze, t * 0.22),
-        snowMid: mix('#e2edf8', CFG.haze, t * 0.48),
-        shade: mix('#94b3d1', CFG.haze, t * 0.68),
+        bark: mix(CFG.bark, CFG.haze, t * 0.88),
+        barkLit: mix(CFG.barkLit, CFG.haze, t * 0.8),
+        snow: mix(CFG.snow, CFG.haze, t * 0.22),
+        snowMid: mix(CFG.snowMid, CFG.haze, t * 0.48),
+        shade: mix(CFG.snowShade, CFG.haze, t * 0.68),
       };
     };
 
@@ -156,8 +213,8 @@
       poly();
       b.fill();
       const line = base - amp * o.line;
-      const c0 = hex('#b4c9e0');
-      const c1 = hex('#ffffff');
+      const c0 = hex(CFG.mountainSnow[0]);
+      const c1 = hex(CFG.mountainSnow[1]);
       const dr = c1[0] - c0[0];
       const dg = c1[1] - c0[1];
       const db = c1[2] - c0[2];
@@ -190,7 +247,7 @@
       const y1 = (yc + hh) * H;
       const g = b.createLinearGradient(0, y0, 0, y1);
       g.addColorStop(0, rgba(CFG.haze, 0));
-      g.addColorStop(0.5, rgba('#ffffff', a));
+      g.addColorStop(0.5, rgba(CFG.mistPeak, a));
       g.addColorStop(1, rgba(CFG.haze, 0));
       b.fillStyle = g;
       b.fillRect(0, y0, W, y1 - y0);
@@ -355,7 +412,7 @@
       const yFloor = by + h * (isHero ? 0.01 : 0.004);
 
       if (!isFar) {
-        ctx.fillStyle = isHero ? 'rgba(85,125,168,.24)' : 'rgba(110,145,180,.18)';
+        ctx.fillStyle = isHero ? CFG.treeShadow : CFG.midShadow;
         ctx.beginPath();
         ctx.ellipse(x - h * 0.035, by + h * 0.006, maxW * (isHero ? 0.92 : 0.72), h * 0.026, 0, 0, TAU);
         ctx.fill();
@@ -742,7 +799,7 @@
         b.closePath();
         b.fill();
       }
-      b.strokeStyle = '#8a7f63';
+      b.strokeStyle = CFG.starOutline;
       b.lineWidth = Math.max(0.8, r * 0.04);
       b.beginPath();
       pts.forEach(([px, py], i) => (i ? b.lineTo(px, py) : b.moveTo(px, py)));
@@ -816,6 +873,25 @@
     }
 
     function hero(x, by, h) {
+      // At night, cast a warm golden radiance pool around the tree & snow floor before painting boughs
+      if (CFG.isNight) {
+        const aura = b.createRadialGradient(x, by - h * 0.44, h * 0.04, x, by - h * 0.44, h * 0.62);
+        aura.addColorStop(0, 'rgba(255,202,102,0.28)');
+        aura.addColorStop(0.45, 'rgba(255,176,78,0.12)');
+        aura.addColorStop(1, 'rgba(255,165,68,0)');
+        b.fillStyle = aura;
+        b.fillRect(x - h * 0.64, by - h * 1.06, h * 1.28, h * 1.22);
+
+        const snowBounce = b.createRadialGradient(x, by + h * 0.02, h * 0.02, x, by + h * 0.02, h * 0.48);
+        snowBounce.addColorStop(0, 'rgba(255,198,108,0.34)');
+        snowBounce.addColorStop(0.55, 'rgba(255,176,82,0.12)');
+        snowBounce.addColorStop(1, 'rgba(255,160,68,0)');
+        b.fillStyle = snowBounce;
+        b.beginPath();
+        b.ellipse(x, by + h * 0.02, h * 0.5, h * 0.14, 0, 0, TAU);
+        b.fill();
+      }
+
       const spots = [];
       fir(x, by, h, pal(CFG.hero, 0), { wr: 0.33, snow: 0.28, dens: 1.45, detail: 'hero', spots, collectSnow: true });
       spots.sort(() => R() - 0.5);
@@ -825,21 +901,23 @@
         if (i % 9 === 0) star5(sx, sy, r * 1.12, '#c9301e', '#7d1a10');
         else bauble(sx, sy + r * 0.8, r, CFG.ornaments[Math.floor(R() * CFG.ornaments.length)]);
       });
-      const lightSpots = spots.length > 90 ? spots.slice(Math.max(0, spots.length - 75)) : spots;
-      lights = lightSpots.map(([sx, sy]) => ({ x: sx, y: sy, r: h * 0.0058, p: R() * 7 }));
-      b.fillStyle = '#fff5d2';
+      const lightSpots = spots.length > 90 ? spots.slice(Math.max(0, spots.length - (CFG.isNight ? 90 : 75))) : spots;
+      lights = lightSpots.map(([sx, sy]) => ({ x: sx, y: sy, r: h * (CFG.isNight ? 0.0072 : 0.0058), p: R() * 7 }));
+      b.fillStyle = CFG.isNight ? '#fff8df' : '#fff5d2';
       for (const l of lights) {
         b.beginPath();
-        b.arc(l.x, l.y, Math.max(1.2, h * 0.0028), 0, TAU);
+        b.arc(l.x, l.y, Math.max(1.3, h * (CFG.isNight ? 0.0036 : 0.0028)), 0, TAU);
         b.fill();
       }
       const topY = by - h;
-      let g = b.createRadialGradient(x, topY - h * 0.015, 0, x, topY - h * 0.015, h * 0.11);
-      g.addColorStop(0, 'rgba(255,248,215,.85)');
+      const topperR = h * (CFG.isNight ? 0.22 : 0.11);
+      let g = b.createRadialGradient(x, topY - h * 0.015, 0, x, topY - h * 0.015, topperR);
+      g.addColorStop(0, CFG.isNight ? 'rgba(255,244,196,1)' : 'rgba(255,248,215,.85)');
+      g.addColorStop(0.35, CFG.isNight ? 'rgba(255,212,118,0.45)' : 'rgba(255,248,215,.22)');
       g.addColorStop(1, 'rgba(255,248,215,0)');
       b.fillStyle = g;
-      b.fillRect(x - h * 0.11, topY - h * 0.125, h * 0.22, h * 0.22);
-      starTopper(x, topY - h * 0.018, h * 0.036);
+      b.fillRect(x - topperR, topY - h * 0.015 - topperR, topperR * 2, topperR * 2);
+      starTopper(x, topY - h * 0.018, h * 0.038);
       const u = h * 0.1;
       const gy = by + h * 0.015;
       gift(x - h * 0.3, gy + h * 0.005, u * 0.95, u * 0.9, u * 0.5, '#e9eeee', '#c62f2f', null);
@@ -848,10 +926,90 @@
       gift(x + h * 0.0, gy + h * 0.012, u * 1.3, u * 1.05, u * 0.55, '#c52b27', '#e8d9a8', null);
       gift(x + h * 0.15, gy - h * 0.01, u * 0.7, u * 0.8, u * 0.4, '#c02d29', '#dfe6e8', null);
       gift(x + h * 0.225, gy + h * 0.012, u * 0.8, u * 0.5, u * 0.4, '#a8642f', '#d9c58c', null);
-      b.fillStyle = 'rgba(255,255,255,.7)';
+      b.fillStyle = CFG.isNight ? 'rgba(255,222,158,.28)' : 'rgba(255,255,255,.7)';
       b.beginPath();
-      b.ellipse(x - h * 0.02, gy + h * 0.012, h * 0.34, h * 0.012, 0, 0, TAU);
+      b.ellipse(x - h * 0.02, gy + h * 0.012, h * 0.34, h * 0.014, 0, 0, TAU);
       b.fill();
+    }
+
+    function drawNightSkyDetails(narrow) {
+      // Soft polar aurora ribbons drifting high above the peaks
+      b.save();
+      const aurora1 = b.createRadialGradient(W * 0.32, H * 0.16, 10, W * 0.32, H * 0.18, W * 0.48);
+      aurora1.addColorStop(0, 'rgba(58, 214, 186, 0.14)');
+      aurora1.addColorStop(0.55, 'rgba(84, 165, 245, 0.07)');
+      aurora1.addColorStop(1, 'rgba(20, 48, 80, 0)');
+      b.fillStyle = aurora1;
+      b.fillRect(0, 0, W, H * 0.58);
+
+      const aurora2 = b.createRadialGradient(W * 0.62, H * 0.24, 10, W * 0.62, H * 0.24, W * 0.36);
+      aurora2.addColorStop(0, 'rgba(130, 175, 255, 0.1)');
+      aurora2.addColorStop(1, 'rgba(20, 48, 80, 0)');
+      b.fillStyle = aurora2;
+      b.fillRect(0, 0, W, H * 0.58);
+      b.restore();
+
+      // Static starry backdrop + live twinkling star subset
+      nightStars = [];
+      const starTotal = narrow ? 110 : 185;
+      for (let i = 0; i < starTotal; i++) {
+        const sx = R() * W;
+        const sy = R() * H * 0.56;
+        const sr = 0.55 + R() * R() * 1.6;
+        const warm = R() > 0.78;
+        const baseA = 0.28 + R() * 0.62;
+        if (i < 55) {
+          nightStars.push({ x: sx, y: sy, r: sr, warm, phase: R() * TAU, speed: 0.0018 + R() * 0.0024 });
+        } else {
+          b.globalAlpha = baseA;
+          b.fillStyle = warm ? '#ffe9b8' : '#e6f2ff';
+          b.beginPath();
+          b.arc(sx, sy, sr, 0, TAU);
+          b.fill();
+        }
+      }
+      b.globalAlpha = 1;
+
+      // Glowing realistic cratered full moon
+      const mx = W * (narrow ? 0.78 : CFG.moon.x);
+      const my = H * (narrow ? 0.13 : CFG.moon.y);
+      const mr = Math.max(28, Math.min(narrow ? 42 : 62, Math.min(W, H) * 0.068));
+
+      const halo = b.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 4.8);
+      halo.addColorStop(0, 'rgba(225, 240, 255, 0.42)');
+      halo.addColorStop(0.28, 'rgba(165, 204, 242, 0.18)');
+      halo.addColorStop(0.62, 'rgba(92, 138, 188, 0.06)');
+      halo.addColorStop(1, 'rgba(20, 48, 80, 0)');
+      b.fillStyle = halo;
+      b.fillRect(mx - mr * 4.8, my - mr * 4.8, mr * 9.6, mr * 9.6);
+
+      b.save();
+      b.beginPath();
+      b.arc(mx, my, mr, 0, TAU);
+      b.clip();
+      const disc = b.createRadialGradient(mx - mr * 0.28, my - mr * 0.28, mr * 0.08, mx, my, mr * 1.15);
+      disc.addColorStop(0, '#fffef8');
+      disc.addColorStop(0.58, '#edf3fc');
+      disc.addColorStop(1, '#bccde0');
+      b.fillStyle = disc;
+      b.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
+
+      // Subtle lunar craters / mare
+      const craters = [
+        [-0.28, -0.18, 0.26, 0.16],
+        [0.18, -0.26, 0.18, 0.12],
+        [0.32, 0.16, 0.22, 0.18],
+        [-0.12, 0.28, 0.24, 0.15],
+        [0.06, 0.04, 0.14, 0.10],
+        [-0.42, 0.12, 0.12, 0.10],
+      ];
+      for (const [ox, oy, rr, al] of craters) {
+        b.fillStyle = `rgba(118, 140, 168, ${al})`;
+        b.beginPath();
+        b.arc(mx + ox * mr, my + oy * mr, rr * mr, 0, TAU);
+        b.fill();
+      }
+      b.restore();
     }
 
     /* ---- scene ---- */
@@ -859,46 +1017,53 @@
       R = rng(7);
       treeShelves = [];
       puffs = [];
+      nightStars = [];
 
-      let g = b.createLinearGradient(0, 0, 0, H * 0.7);
+      const narrow = W < 700;
+      let g = b.createLinearGradient(0, 0, 0, H * 0.72);
       CFG.sky.forEach((c, i) => g.addColorStop(i / 2, c));
       b.fillStyle = g;
       b.fillRect(0, 0, W, H);
-      g = b.createRadialGradient(W * CFG.sun.x, H * CFG.sun.y, 0, W * CFG.sun.x, H * CFG.sun.y, W * 0.6);
-      g.addColorStop(0, 'rgba(255,255,255,1)');
-      g.addColorStop(0.4, 'rgba(255,255,255,.55)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      b.fillStyle = g;
-      b.fillRect(0, 0, W, H);
-      for (let i = 0; i < 8; i++) {
-        const cx = R() * W;
-        const cy = H * (0.12 + R() * 0.3);
-        const cw = W * (0.2 + R() * 0.25);
-        b.save();
-        b.translate(cx, cy);
-        b.scale(1, 0.2);
-        g = b.createRadialGradient(0, 0, 0, 0, 0, cw);
-        g.addColorStop(0, 'rgba(255,255,255,.6)');
+
+      if (CFG.isNight) {
+        drawNightSkyDetails(narrow);
+      } else {
+        g = b.createRadialGradient(W * CFG.sun.x, H * CFG.sun.y, 0, W * CFG.sun.x, H * CFG.sun.y, W * 0.6);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.4, 'rgba(255,255,255,.55)');
         g.addColorStop(1, 'rgba(255,255,255,0)');
         b.fillStyle = g;
-        b.beginPath();
-        b.arc(0, 0, cw, 0, 7);
-        b.fill();
-        b.restore();
+        b.fillRect(0, 0, W, H);
+        for (let i = 0; i < 8; i++) {
+          const cx = R() * W;
+          const cy = H * (0.12 + R() * 0.3);
+          const cw = W * (0.2 + R() * 0.25);
+          b.save();
+          b.translate(cx, cy);
+          b.scale(1, 0.2);
+          g = b.createRadialGradient(0, 0, 0, 0, 0, cw);
+          g.addColorStop(0, 'rgba(255,255,255,.6)');
+          g.addColorStop(1, 'rgba(255,255,255,0)');
+          b.fillStyle = g;
+          b.beginPath();
+          b.arc(0, 0, cw, 0, 7);
+          b.fill();
+          b.restore();
+        }
       }
-      CFG.mountains.forEach(mountain);
-      mist(0.55, 0.16, 0.7);
 
-      const narrow = W < 700;
+      CFG.mountains.forEach(mountain);
+      mist(0.55, 0.16, CFG.isNight ? 0.38 : 0.7);
+
       const g1 = G(0.62, 0.03, 4, 2);
       const g2 = G(0.69, 0.03, 9, 2);
       const g3 = G(0.84, 0.02, 15, 1.5);
-      ground(g1, ['#f0f6fc', '#dfebf6']);
+      ground(g1, CFG.ground1);
       drawBlurred(2.4, (ctx) => {
         forest(0, W * 0.3, g1, H * 0.03, H * 0.07, H * 0.14, 36, 0.72, ctx);
         forest(W * 0.55, W * 1.02, g1, H * 0.03, H * 0.07, H * 0.15, 44, 0.72, ctx);
       });
-      mist(0.6, 0.09, 0.55);
+      mist(0.6, 0.09, CFG.isNight ? 0.28 : 0.55);
       if (!narrow) {
         drawBlurred(1.6, (ctx) => {
           fir(W * 0.2, H * 0.56, H * 0.3, pal(CFG.forest, 0.42), { snow: 0.96, wr: 0.26, detail: 'mid', collectSnow: true }, ctx);
@@ -915,8 +1080,8 @@
         });
       }
       lc.width = lc.height = tc.width = tc.height = 0;
-      ground(g2, ['#f6fafe', '#e3eef9']);
-      mist(0.68, 0.07, 0.6);
+      ground(g2, CFG.ground2);
+      mist(0.68, 0.07, CFG.isNight ? 0.32 : 0.6);
       if (!narrow) {
         b.beginPath();
         b.moveTo(0, H * 0.72);
@@ -925,20 +1090,20 @@
         b.lineTo(0, H * 0.9);
         b.closePath();
         g = b.createLinearGradient(0, H * 0.5, W * 0.2, H * 0.8);
-        g.addColorStop(0, '#ffffff');
-        g.addColorStop(1, '#d6e6f5');
+        g.addColorStop(0, CFG.mound[0]);
+        g.addColorStop(1, CFG.mound[1]);
         b.fillStyle = g;
         b.fill();
       }
-      ground(g3, ['#ffffff', '#e8f2fb']);
+      ground(g3, CFG.ground3);
       hero(narrow ? W * 0.5 : W * 0.24, H * 0.86, narrow ? H * 0.58 : Math.min(H * 0.78, W * 0.45));
-      ground(G(0.955, 0.03, 33, 2), ['#fbfdff', '#dceaf7']);
+      ground(G(0.955, 0.03, 33, 2), CFG.ground4);
       g = b.createLinearGradient(0, H * 0.915, 0, H);
-      g.addColorStop(0, 'rgba(140,180,220,0)');
-      g.addColorStop(1, 'rgba(140,180,220,.3)');
+      g.addColorStop(0, CFG.isNight ? 'rgba(10,24,42,0)' : 'rgba(140,180,220,0)');
+      g.addColorStop(1, CFG.isNight ? 'rgba(8,20,36,.42)' : 'rgba(140,180,220,.3)');
       const gx = b.createLinearGradient(0, 0, W * 0.55, 0);
-      gx.addColorStop(0, 'rgba(140,180,220,.26)');
-      gx.addColorStop(1, 'rgba(140,180,220,0)');
+      gx.addColorStop(0, CFG.isNight ? 'rgba(8,20,36,.35)' : 'rgba(140,180,220,.26)');
+      gx.addColorStop(1, CFG.isNight ? 'rgba(8,20,36,0)' : 'rgba(140,180,220,0)');
       b.save();
       b.beginPath();
       b.moveTo(0, H);
@@ -956,21 +1121,21 @@
         const x = R() * W;
         const y = H * (0.74 + 0.26 * R());
         const l = 8 + R() * 40;
-        b.strokeStyle = 'rgba(255,255,255,.55)';
+        b.strokeStyle = CFG.rippleLit;
         b.lineWidth = 1.2;
         b.beginPath();
         b.moveTo(x, y);
         b.quadraticCurveTo(x + l / 2, y - 2, x + l, y);
         b.stroke();
-        b.strokeStyle = 'rgba(150,185,220,.18)';
+        b.strokeStyle = CFG.rippleShade;
         b.beginPath();
         b.moveTo(x, y + 2);
         b.quadraticCurveTo(x + l / 2, y, x + l, y + 2);
         b.stroke();
       }
-      b.fillStyle = '#fff';
+      b.fillStyle = CFG.sparkleCol;
       for (let i = 0; i < 160; i++) {
-        b.globalAlpha = 0.4 + 0.6 * R();
+        b.globalAlpha = 0.35 + 0.65 * R();
         b.fillRect(R() * W, H * (0.76 + 0.24 * R()), 1.5, 1.5);
       }
       b.globalAlpha = 1;
@@ -988,7 +1153,8 @@
       x.fillRect(0, 0, 64, 64);
       return s;
     };
-    const warmImg = sprite(rgba(CFG.lights, 1));
+    const warmImg = sprite(rgba('#ffd278', 1));
+    const puffCol = () => (CFG.isNight ? '#d8e8f8' : '#f6faff');
 
     // Gentle cursor & touch blow-off so sweeping across a tree puffs snow off and regrows naturally
     let mx = -999;
@@ -1139,7 +1305,7 @@
       f.globalAlpha = 1;
 
       // Drifting puffs blown off tree branches
-      f.fillStyle = '#f6faff';
+      f.fillStyle = puffCol();
       for (let i = puffs.length - 1; i >= 0; i--) {
         const p = puffs[i];
         p.life -= dt;
@@ -1165,15 +1331,43 @@
       lastTs = ts;
       f.clearRect(0, 0, W, H);
 
+      // Twinkling upper-sky stars in Night Mode
+      if (CFG.isNight && nightStars.length) {
+        for (let i = 0; i < nightStars.length; i++) {
+          const st = nightStars[i];
+          const tw = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(ts * st.speed + st.phase));
+          f.globalAlpha = tw;
+          f.fillStyle = st.warm ? '#ffeec4' : '#e8f4ff';
+          f.beginPath();
+          f.arc(st.x, st.y, st.r, 0, TAU);
+          f.fill();
+        }
+        f.globalAlpha = 1;
+      }
+
       drawTreeSnow(dt);
 
-      // Warm twinkling fairy lights on the decorated hero Christmas tree
+      // Warm twinkling fairy lights on the decorated hero Christmas tree (additive bloom at night!)
+      f.save();
+      if (CFG.isNight) {
+        f.globalCompositeOperation = 'lighter';
+      }
+      const haloScale = CFG.isNight ? 5.2 : 3.4;
       for (let i = 0; i < lights.length; i++) {
         const l = lights[i];
-        f.globalAlpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(ts * 0.003 + l.p));
-        const r = l.r * 3.4;
+        const pulse = 0.48 + 0.52 * (0.5 + 0.5 * Math.sin(ts * 0.0032 + l.p));
+        f.globalAlpha = CFG.isNight ? 0.55 + 0.45 * pulse : 0.4 + 0.6 * pulse;
+        const r = l.r * haloScale;
         f.drawImage(warmImg, l.x - r, l.y - r, r * 2, r * 2);
+        if (CFG.isNight) {
+          f.globalAlpha = 0.7 + 0.3 * pulse;
+          f.fillStyle = '#fff9e6';
+          f.beginPath();
+          f.arc(l.x, l.y, Math.max(1.3, l.r * 0.46), 0, TAU);
+          f.fill();
+        }
       }
+      f.restore();
       f.globalAlpha = 1;
 
       if (!reduce && !document.hidden) rafId = requestAnimationFrame(frame);
@@ -1225,8 +1419,20 @@
         startLoop();
       }
     });
+    function setMode(nextMode) {
+      const normalized = nextMode === 'night' ? 'night' : 'day';
+      if (normalized === mode) return;
+      mode = normalized;
+      CFG = mode === 'night' ? NIGHT_CFG : DAY_CFG;
+      setup(true);
+    }
+
     setup(true);
-    return { refresh: () => setup(true) };
+    return {
+      refresh: () => setup(true),
+      setMode,
+      getMode: () => mode,
+    };
   }
 
   global.WinterScene = WinterScene;

@@ -142,6 +142,31 @@ body.finale-mode {
   color: var(--gold-bright);
 }
 
+.hud-btn-night {
+  border-color: rgba(168, 206, 245, 0.36);
+  background: rgba(9, 22, 38, 0.7);
+  color: #e8f3ff;
+}
+
+body.night-mode {
+  background: #040c16;
+}
+
+body.night-mode .hud-btn-night {
+  border-color: rgba(255, 220, 138, 0.52);
+  background: rgba(24, 20, 14, 0.78);
+  color: var(--gold-bright);
+}
+
+body.night-mode .cinema-vignette {
+  background: radial-gradient(circle at center, transparent 52%, rgba(1, 4, 10, 0.46) 100%);
+}
+
+body.night-mode .cinema-bar {
+  background: rgba(2, 6, 12, 0.84);
+}
+
+body.intro-mode #nightModeBtn,
 body.intro-mode #openStudioBtn,
 body.cinema-mode #openStudioBtn,
 body.finale-mode #openStudioBtn {
@@ -2162,6 +2187,27 @@ body.finale-mode .skip-btn {
 @media (max-width: 560px) {
   .hud-countdown {
     display: none;
+  }
+  .hud-btn {
+    padding: 7px 10px;
+    font-size: 0.72rem;
+    gap: 5px;
+  }
+  .hud-brand {
+    padding: 7px 10px;
+  }
+  .hud-title {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (max-width: 440px) {
+  .hud-title {
+    display: none;
+  }
+  .hud-brand {
+    padding: 8px;
   }
 }
 
