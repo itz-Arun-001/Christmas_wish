@@ -173,11 +173,52 @@
     const lights = [];
     const puffs = [];
     const queue = [];
-    const MAXP = opts.maxParticles;
+    const MAXP = Math.max(opts.maxParticles, 10000);
+    const MAX_LIGHTS = 10;
+    const MAX_FOUNTAINS = 5;
+    const MAX_QUEUED = 20;
+    const MAX_ROCKETS = 12;
     let shake = 0;
     let rafId = 0;
     let last = performance.now();
     let blankFrames = 0;
+    let lastFinaleAt = 0;
+    let lastWhooshAt = 0;
+    let lastBoomAt = 0;
+    let lastCrackleAt = 0;
+    let finaleSeq = 0;
+
+    function pushLight(light) {
+      if (lights.length >= MAX_LIGHTS) {
+        lights.shift();
+      }
+      lights.push(light);
+    }
+
+    // Evict expiring/ambient sparks before a new shell bursts so EVERY shell renders a complete 360° burst
+    function reserveParticles(needed) {
+      let excess = parts.length + needed - MAXP;
+      if (excess <= 0) return;
+
+      for (let i = parts.length - 1; i >= 0 && excess > 0; i--) {
+        const p = parts[i];
+        if (p.ambient || p.age / p.life > 0.65) {
+          parts[i] = parts[parts.length - 1];
+          parts.pop();
+          excess -= 1;
+        }
+      }
+      for (let i = parts.length - 1; i >= 0 && excess > 0; i--) {
+        if (parts[i].age / parts[i].life > 0.35) {
+          parts[i] = parts[parts.length - 1];
+          parts.pop();
+          excess -= 1;
+        }
+      }
+      while (parts.length + needed > MAXP && parts.length > 0) {
+        parts.pop();
+      }
+    }
 
     function P(o) {
       if (parts.length < MAXP) {
@@ -298,6 +339,9 @@
 
     function boom(vol, delay) {
       if (!soundOn || !AC || AC.state !== 'running') return;
+      const nowMs = performance.now();
+      if (nowMs - lastBoomAt < 75) return;
+      lastBoomAt = nowMs;
       const t = AC.currentTime + delay;
 
       // Deep chest-thump sub boom
@@ -332,6 +376,9 @@
 
     function crackle(vol, delay) {
       if (!soundOn || !AC || AC.state !== 'running') return;
+      const nowMs = performance.now();
+      if (nowMs - lastCrackleAt < 140) return;
+      lastCrackleAt = nowMs;
       const t = AC.currentTime + delay;
       const s = src(crackBuf, rnd(0.92, 1.32));
       const hp = AC.createBiquadFilter();
@@ -348,6 +395,9 @@
 
     function whoosh(dur) {
       if (!soundOn || !AC || AC.state !== 'running') return;
+      const nowMs = performance.now();
+      if (nowMs - lastWhooshAt < 90) return;
+      lastWhooshAt = nowMs;
       const d = Math.max(0.5, Math.min(1.5, dur || 1.0));
       const t = AC.currentTime;
       const s = src(noiseBuf, 1);
@@ -369,7 +419,13 @@
     /* ---------- shell bursts, rockets & fountains ---------- */
     function explode(x, y, kind, R, soundScale = 1) {
       const c = SHELLS[kind] || SHELLS.rainbow;
-      for (let i = 0; i < c.n; i++) {
+      const density = parts.length > MAXP * 0.55 ? 0.72 : 1;
+      const mainN = Math.round(c.n * density);
+      const pistN = Math.round(64 * density);
+      const glitN = Math.round(110 * density);
+      reserveParticles(mainN + pistN + glitN);
+
+      for (let i = 0; i < mainN; i++) {
         const u = Math.random() * 2 - 1;
         const th = Math.random() * 6.283;
         const s = Math.sqrt(1 - u * u);
@@ -389,12 +445,13 @@
           glow: Math.random() < 0.52,
           strobe: Boolean(c.strobe),
           tail: c.tail || 0,
+          ambient: false,
         });
       }
 
       // Inner contrasting pistil ring
       const pst = c.pist || GOLD2;
-      for (let i = 0; i < 64; i++) {
+      for (let i = 0; i < pistN; i++) {
         const th = Math.random() * 6.283;
         const v0 = R * 0.44 * c.k * rnd(0.55, 1);
         P({
@@ -409,11 +466,12 @@
           stops: pst,
           fade: 0.55,
           glow: true,
+          ambient: false,
         });
       }
 
       // Hanging glitter crackle dust
-      for (let i = 0; i < 120; i++) {
+      for (let i = 0; i < glitN; i++) {
         const th = Math.random() * 6.283;
         const rr = R * Math.sqrt(Math.random());
         P({
@@ -428,12 +486,13 @@
           stops: i % 3 === 0 ? c.pal : GLIT,
           fade: 0.4,
           strobe: true,
+          ambient: true,
         });
       }
 
       const rgb = c.flash || '255,205,140';
-      lights.push({ x, y, i: 1.0, age: 0, dur: 0.9, r: R * 2.35, rgb });
-      lights.push({ x, y, i: 1.65, age: 0, dur: 0.22, r: R * 0.95, rgb: '255,245,220' });
+      pushLight({ x, y, i: 1.0, age: 0, dur: 0.9, r: R * 2.35, rgb });
+      pushLight({ x, y, i: 1.65, age: 0, dur: 0.22, r: R * 0.95, rgb: '255,245,220' });
 
       for (let i = 0; i < 2; i++) {
         puffs.push({
@@ -508,8 +567,8 @@
       const kind = o.kind || pickKind();
       const size = (o.sizeScale || 1) * shellSize();
 
-      if (ty > startY - 40 * DPR) {
-        explode(tx, ty, kind, size * 0.72, o.soundScale || 0.9);
+      if (ty > startY - 40 * DPR || rockets.length >= MAX_ROCKETS) {
+        explode(tx, ty, kind, size * (rockets.length >= MAX_ROCKETS ? 0.85 : 0.72), o.soundScale || 0.9);
         ensureLoop();
         return;
       }
@@ -534,7 +593,7 @@
         trailX: new Float32Array([startX, startX, startX, startX, startX, startX]),
         trailY: new Float32Array([startY, startY, startY, startY, startY, startY]),
       });
-      lights.push({ x: startX, y: startY, i: 0.42, age: 0, dur: 0.3, r: H * 0.16, rgb: '255,195,120' });
+      pushLight({ x: startX, y: startY, i: 0.42, age: 0, dur: 0.3, r: H * 0.16, rgb: '255,195,120' });
       whoosh(dur);
       ensureLoop();
     }
@@ -549,6 +608,15 @@
 
     function fountain(clientX, dur) {
       const x = typeof clientX === 'number' ? clientX * DPR : rnd(0.08, 0.92) * W;
+      if (fountains.length >= MAX_FOUNTAINS) {
+        // Refresh the oldest fountain instead of stacking duplicate fountains at once
+        const oldest = fountains.reduce((a, b) => (a.dur - a.age < b.dur - b.age ? a : b));
+        oldest.age = 0;
+        oldest.dur = dur || 2.8;
+        oldest.pal = FOUNTAIN_PALS[(Math.random() * FOUNTAIN_PALS.length) | 0];
+        ensureLoop();
+        return;
+      }
       fountains.push({
         x,
         age: 0,
@@ -581,18 +649,36 @@
 
     function finale() {
       unlockAudio();
-      const total = reduced ? 6 : 16;
+      const nowMs = performance.now();
+      if (nowMs - lastFinaleAt < 260) return;
+      lastFinaleAt = nowMs;
+
       const racks = [0.16, 0.34, 0.5, 0.66, 0.84];
+      const existingRockets = queue.filter((q) => q.isRocket).length;
+      const busy = existingRockets > 0 || rockets.length >= 6;
+      const desiredCount = reduced ? 6 : busy ? 6 : 14;
+      const room = Math.max(0, MAX_QUEUED - existingRockets);
+      const total = Math.min(desiredCount, room);
+
+      let tailTime = 0;
+      for (let i = 0; i < queue.length; i++) {
+        if (queue[i].isRocket && queue[i].t > tailTime) tailTime = queue[i].t;
+      }
+      const startOffset = busy ? Math.min(tailTime + 0.24, 2.2) : 0;
+      const step = busy ? 0.26 : 0.23;
+
       for (let i = 0; i < total; i++) {
-        const tier = HEIGHT_TIERS[(i + Math.floor(i / 3)) % HEIGHT_TIERS.length];
-        const rackFrac = racks[i % racks.length];
+        const seq = finaleSeq++;
+        const tier = HEIGHT_TIERS[(seq + Math.floor(seq / 3)) % HEIGHT_TIERS.length];
+        const rackFrac = racks[seq % racks.length];
         queue.push({
-          t: i * 0.2 + Math.random() * 0.09,
+          t: startOffset + i * step + Math.random() * 0.08,
+          isRocket: true,
           fn: () => {
             // Mix crossfire diagonals (left mortar -> right sky, right mortar -> left sky) and vertical fans
-            const fanDir = i % 3 === 0 ? 1 : i % 3 === 1 ? -1 : 0;
+            const fanDir = seq % 3 === 0 ? 1 : seq % 3 === 1 ? -1 : 0;
             const targetFrac = Math.max(0.07, Math.min(0.93, rackFrac + fanDir * rnd(0.12, 0.28) + rnd(-0.07, 0.07)));
-            const isHighWillow = tier === HEIGHT_TIERS[0] && i % 4 === 0;
+            const isHighWillow = tier === HEIGHT_TIERS[0] && seq % 4 === 0;
             launchAt(
               targetFrac * window.innerWidth,
               rnd(tier.min, tier.max) * window.innerHeight,
@@ -600,17 +686,27 @@
                 startX: rackFrac * window.innerWidth,
                 kind: isHighWillow ? 'willow' : undefined,
                 sizeScale: rnd(tier.scale[0], tier.scale[1]),
-                soundScale: 0.78,
+                soundScale: 0.76,
               }
             );
           },
         });
       }
+
+      // Only spawn ground fountains if not already at capacity (refresh if busy)
       const fountainCount = reduced ? 2 : 5;
-      for (let i = 0; i < fountainCount; i++) {
-        queue.push({
-          t: i * 0.34,
-          fn: () => fountain(window.innerWidth * (0.1 + (0.8 * i) / Math.max(1, fountainCount - 1)), 3.2),
+      const pendingFountains = queue.filter((q) => q.isFountain).length;
+      if (fountains.length === 0 && pendingFountains === 0) {
+        for (let i = 0; i < fountainCount; i++) {
+          queue.push({
+            t: i * 0.34,
+            isFountain: true,
+            fn: () => fountain(window.innerWidth * (0.1 + (0.8 * i) / Math.max(1, fountainCount - 1)), 3.2),
+          });
+        }
+      } else {
+        fountains.forEach((f) => {
+          f.age = Math.min(f.age, f.dur * 0.25);
         });
       }
       ensureLoop();
@@ -672,6 +768,7 @@
         const tyDir = r.y - r.py;
         const tLen = Math.max(0.001, Math.hypot(txDir, tyDir));
         for (let j = 0; j < 4; j++) {
+          if (parts.length > MAXP * 0.82) break;
           P({
             x: r.x - (txDir / tLen) * rnd(0, 6) * DPR + rnd(-1.5, 1.5) * DPR,
             y: r.y - (tyDir / tLen) * rnd(0, 6) * DPR + rnd(-1.5, 1.5) * DPR,
@@ -683,6 +780,7 @@
             w: 1.15 * DPR,
             stops: EMBER,
             fade: 0.25,
+            ambient: true,
           });
         }
 
@@ -712,6 +810,10 @@
         f.acc += 135 * dt;
         while (f.acc >= 1) {
           f.acc -= 1;
+          if (parts.length > MAXP * 0.72) {
+            f.acc = 0;
+            break;
+          }
           const a = -Math.PI / 2 + rnd(-0.28, 0.28);
           const sp = H * rnd(0.36, 0.58);
           P({
@@ -725,6 +827,7 @@
             w: 1.3 * DPR,
             stops: f.pal,
             fade: 0.5,
+            ambient: true,
           });
         }
       }
@@ -787,7 +890,7 @@
           fx.lineTo(p.x, p.y);
           fx.stroke();
         }
-        if (p.tail && k < 0.72 && Math.random() < p.tail * dt * 60) {
+        if (p.tail && k < 0.72 && parts.length < MAXP * 0.78 && Math.random() < p.tail * dt * 60) {
           P({
             x: p.x,
             y: p.y,
@@ -799,6 +902,7 @@
             w: 1 * DPR,
             stops: EMBER,
             fade: 0.35,
+            ambient: true,
           });
         }
       }
