@@ -718,66 +718,68 @@
     frameTick += 1;
     const { width: w, height: h } = state;
 
-    // 1. Sky + Stars + Snow
+    // 1. Sky + Stars (skipped when painted Winter Snow Scene background is active)
     skyCtx.clearRect(0, 0, w, h);
 
-    for (const s of stars) {
-      s.phase += s.speed;
-      const alpha = 0.35 + Math.sin(s.phase) * 0.45;
-      skyCtx.beginPath();
-      skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      skyCtx.fillStyle = s.warm
-        ? `rgba(255, 232, 168, ${Math.max(0.1, alpha)})`
-        : `rgba(232, 244, 255, ${Math.max(0.1, alpha)})`;
-      skyCtx.fill();
-    }
+    if (!document.getElementById('winterBgCanvas')) {
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.35 + Math.sin(s.phase) * 0.45;
+        skyCtx.beginPath();
+        skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        skyCtx.fillStyle = s.warm
+          ? `rgba(255, 232, 168, ${Math.max(0.1, alpha)})`
+          : `rgba(232, 244, 255, ${Math.max(0.1, alpha)})`;
+        skyCtx.fill();
+      }
 
-    // Subtle constellation lines connecting nearby warm stars
-    const warmStars = stars.filter((st) => st.warm).slice(0, 26);
-    skyCtx.strokeStyle = 'rgba(234, 185, 92, 0.11)';
-    skyCtx.lineWidth = 0.8;
-    for (let i = 0; i < warmStars.length; i++) {
-      for (let j = i + 1; j < warmStars.length; j++) {
-        const dx = warmStars[i].x - warmStars[j].x;
-        const dy = warmStars[i].y - warmStars[j].y;
-        if (dx * dx + dy * dy < 16500) {
-          skyCtx.beginPath();
-          skyCtx.moveTo(warmStars[i].x, warmStars[i].y);
-          skyCtx.lineTo(warmStars[j].x, warmStars[j].y);
-          skyCtx.stroke();
+      // Subtle constellation lines connecting nearby warm stars
+      const warmStars = stars.filter((st) => st.warm).slice(0, 26);
+      skyCtx.strokeStyle = 'rgba(234, 185, 92, 0.11)';
+      skyCtx.lineWidth = 0.8;
+      for (let i = 0; i < warmStars.length; i++) {
+        for (let j = i + 1; j < warmStars.length; j++) {
+          const dx = warmStars[i].x - warmStars[j].x;
+          const dy = warmStars[i].y - warmStars[j].y;
+          if (dx * dx + dy * dy < 16500) {
+            skyCtx.beginPath();
+            skyCtx.moveTo(warmStars[i].x, warmStars[i].y);
+            skyCtx.lineTo(warmStars[j].x, warmStars[j].y);
+            skyCtx.stroke();
+          }
         }
       }
-    }
 
-    // Occasional shooting star
-    if (Math.random() < 0.004 && shootingStars.length < 2) {
-      shootingStars.push({
-        x: Math.random() * w * 0.65,
-        y: Math.random() * h * 0.3,
-        vx: 7 + Math.random() * 4,
-        vy: 2.5 + Math.random() * 2,
-        life: 1,
-      });
-    }
-
-    for (let i = shootingStars.length - 1; i >= 0; i--) {
-      const st = shootingStars[i];
-      st.x += st.vx;
-      st.y += st.vy;
-      st.life -= 0.022;
-      if (st.life <= 0) {
-        shootingStars.splice(i, 1);
-        continue;
+      // Occasional shooting star
+      if (Math.random() < 0.004 && shootingStars.length < 2) {
+        shootingStars.push({
+          x: Math.random() * w * 0.65,
+          y: Math.random() * h * 0.3,
+          vx: 7 + Math.random() * 4,
+          vy: 2.5 + Math.random() * 2,
+          life: 1,
+        });
       }
-      const grad = skyCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
-      grad.addColorStop(0, `rgba(255, 243, 198, ${st.life})`);
-      grad.addColorStop(1, 'rgba(255, 243, 198, 0)');
-      skyCtx.strokeStyle = grad;
-      skyCtx.lineWidth = 1.8;
-      skyCtx.beginPath();
-      skyCtx.moveTo(st.x, st.y);
-      skyCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
-      skyCtx.stroke();
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= 0.022;
+        if (st.life <= 0) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+        const grad = skyCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
+        grad.addColorStop(0, `rgba(255, 243, 198, ${st.life})`);
+        grad.addColorStop(1, 'rgba(255, 243, 198, 0)');
+        skyCtx.strokeStyle = grad;
+        skyCtx.lineWidth = 1.8;
+        skyCtx.beginPath();
+        skyCtx.moveTo(st.x, st.y);
+        skyCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
+        skyCtx.stroke();
+      }
     }
 
     // Subtle Arctic / Snowy Horizon Mist Veil
