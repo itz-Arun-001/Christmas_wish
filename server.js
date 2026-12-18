@@ -175,6 +175,7 @@ const PUBLIC_FILES = new Map([
   ['/config.js', 'config.js'],
   ['/bg-music.mp3', 'bg-music.mp3'],
   ['/intro-video.mp4', 'intro-video.mp4'],
+  ['/snow-effect.js', 'snow-effect.js'],
 ]);
 
 for (const [route, filename] of PUBLIC_FILES.entries()) {

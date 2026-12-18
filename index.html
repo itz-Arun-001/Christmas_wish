@@ -1200,5 +1200,14 @@
 
   <script src="config.js"></script>
   <script src="script.js"></script>
+  <script src="snow-effect.js"></script>
+  <script>
+    SnowEffect({
+      selector: '.stage-active .keepsake-card:not(.unsealing), .stage-active .scene-visible .finale-card',
+      flakeColor: '#f3f6fc',
+      capColor: '#dce5f2',
+      zIndex: 32,
+    });
+  </script>
 </body>
 </html>

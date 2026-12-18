@@ -472,10 +472,9 @@
   const audio = new WinterAudioEngine();
 
   // =========================================================================
-  // 2. DUAL CANVAS SYSTEM (STARFIELD + SNOW + PARTICLE BURSTS + LANTERNS)
+  // 2. DUAL CANVAS SYSTEM (STARFIELD + PARTICLE BURSTS + LANTERNS)
   // =========================================================================
   const stars = [];
-  const snowflakes = [];
   const shootingStars = [];
   const particles = [];
   const lanterns = [];
@@ -516,7 +515,6 @@
 
   function seedAtmosphere() {
     stars.length = 0;
-    snowflakes.length = 0;
 
     const starCount = Math.min(130, Math.floor((state.width * state.height) / 11000));
     for (let i = 0; i < starCount; i++) {
@@ -527,31 +525,6 @@
         phase: Math.random() * Math.PI * 2,
         speed: Math.random() * 0.02 + 0.008,
         warm: Math.random() > 0.72,
-      });
-    }
-
-    const snowCount = Math.min(200, Math.floor((state.width * state.height) / 7600));
-    for (let i = 0; i < snowCount; i++) {
-      const depth = Math.random();
-      const isCrystal = depth > 0.87;
-      const isBokeh = !isCrystal && depth > 0.74;
-      snowflakes.push({
-        x: Math.random() * state.width,
-        y: Math.random() * state.height,
-        r: isCrystal ? 2.6 + Math.random() * 1.6 : 0.7 + depth * 2.5,
-        vy: isCrystal ? 0.85 + Math.random() * 0.55 : 0.34 + depth * 1.18,
-        vx: (Math.random() - 0.5) * 0.42,
-        windFactor: 0.35 + depth * 0.85,
-        swayAmp: 0.22 + Math.random() * 0.65,
-        swayFreq: 0.01 + Math.random() * 0.015,
-        swayPhase: Math.random() * Math.PI * 2,
-        rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.025,
-        alpha: isCrystal ? 0.42 + Math.random() * 0.36 : 0.22 + depth * 0.62,
-        isCrystal,
-        isBokeh,
-        frostTint: Math.random() > 0.42,
-        goldTint: Math.random() > 0.9,
       });
     }
   }
@@ -807,61 +780,6 @@
       skyCtx.moveTo(st.x, st.y);
       skyCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
       skyCtx.stroke();
-    }
-
-    const windStrength = state.activeTheme === 'snowy' ? 1.45 : state.activeTheme === 'antarctic' ? 1.25 : 0.85;
-    const polarWind =
-      (Math.sin(frameTick * 0.0042) * 0.52 + Math.sin(frameTick * 0.011) * 0.24) * windStrength;
-
-    for (const f of snowflakes) {
-      f.swayPhase += f.swayFreq || 0.015;
-      f.rot += f.rotSpeed || 0;
-      f.y += f.vy;
-      f.x += f.vx + polarWind * (f.windFactor || 0.6) + Math.sin(f.swayPhase) * f.swayAmp;
-
-      if (f.y > h + 12) {
-        f.y = -12;
-        f.x = Math.random() * w;
-      }
-      if (f.x > w + 12) f.x = -12;
-      if (f.x < -12) f.x = w + 12;
-
-      if (f.isCrystal) {
-        skyCtx.save();
-        skyCtx.translate(f.x, f.y);
-        skyCtx.rotate(f.rot);
-        skyCtx.strokeStyle = `rgba(226, 244, 255, ${f.alpha})`;
-        skyCtx.lineWidth = 0.9;
-        const arm = f.r;
-        for (let b = 0; b < 3; b++) {
-          const angle = (b * Math.PI) / 3;
-          const ca = Math.cos(angle) * arm;
-          const sa = Math.sin(angle) * arm;
-          skyCtx.beginPath();
-          skyCtx.moveTo(-ca, -sa);
-          skyCtx.lineTo(ca, sa);
-          skyCtx.stroke();
-        }
-        skyCtx.restore();
-      } else {
-        skyCtx.beginPath();
-        if (f.isBokeh) {
-          const bokeh = skyCtx.createRadialGradient(f.x, f.y, 0.3, f.x, f.y, f.r * 2.2);
-          const tint = f.goldTint ? '255, 226, 152' : f.frostTint ? '208, 236, 255' : '242, 248, 255';
-          bokeh.addColorStop(0, `rgba(${tint}, ${f.alpha * 0.68})`);
-          bokeh.addColorStop(1, `rgba(${tint}, 0)`);
-          skyCtx.fillStyle = bokeh;
-          skyCtx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
-        } else {
-          skyCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          skyCtx.fillStyle = f.goldTint
-            ? `rgba(255, 226, 152, ${f.alpha * 0.72})`
-            : f.frostTint
-              ? `rgba(210, 236, 255, ${f.alpha})`
-              : `rgba(246, 250, 255, ${f.alpha})`;
-        }
-        skyCtx.fill();
-      }
     }
 
     // Subtle Arctic / Snowy Horizon Mist Veil
