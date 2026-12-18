@@ -333,6 +333,9 @@
       if (bgMusicAudio) {
         bgMusicAudio.muted = muted;
       }
+      if (firecrackers) {
+        firecrackers.setSoundEnabled(!muted);
+      }
       if (!this.masterGain || !this.ctx) return;
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
@@ -470,6 +473,9 @@
   }
 
   const audio = new WinterAudioEngine();
+  const firecrackers = window.FirecrackerEffect
+    ? window.FirecrackerEffect({ zIndex: 8, soundEnabled: !state.muted })
+    : null;
 
   // =========================================================================
   // 2. DUAL CANVAS SYSTEM (STARFIELD + PARTICLE BURSTS + LANTERNS)
@@ -478,7 +484,6 @@
   const shootingStars = [];
   const particles = [];
   const lanterns = [];
-  const fireworkRockets = [];
   const fallingGifts = [];
   let santaFlight = null;
   const santaRoamer = {
@@ -548,16 +553,9 @@
   }
 
   function launchFirework(targetX, targetY) {
-    const x = typeof targetX === 'number' ? targetX : state.width * (0.2 + Math.random() * 0.6);
-    const y = typeof targetY === 'number' ? targetY : state.height * (0.16 + Math.random() * 0.28);
-    fireworkRockets.push({
-      x: x + (Math.random() - 0.5) * 40,
-      y: state.height + 10,
-      targetX: x,
-      targetY: y,
-      vy: -(7.5 + Math.random() * 2.5),
-      palette: Math.random() > 0.5 ? ['255, 224, 144', '235, 86, 102'] : ['125, 243, 214', '255, 232, 168'],
-    });
+    if (firecrackers) {
+      firecrackers.launchAt(targetX, targetY);
+    }
   }
 
   function spawnMultiColorBurst(x, y, count = 64, palette = ['255, 224, 144', '235, 86, 102']) {
@@ -1063,21 +1061,6 @@
       fxCtx.closePath();
       fxCtx.fill();
       fxCtx.restore();
-    }
-
-    for (let i = fireworkRockets.length - 1; i >= 0; i--) {
-      const r = fireworkRockets[i];
-      r.x += (r.targetX - r.x) * 0.06;
-      r.y += r.vy;
-      fxCtx.beginPath();
-      fxCtx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
-      fxCtx.fillStyle = 'rgba(255, 240, 188, 0.95)';
-      fxCtx.fill();
-      if (r.y <= r.targetY) {
-        spawnMultiColorBurst(r.x, r.y, 68, r.palette);
-        audio.playBell(660 + Math.random() * 340, 1.1, 0.14);
-        fireworkRockets.splice(i, 1);
-      }
     }
 
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -1663,8 +1646,14 @@
       for (let i = 0; i < 4; i++) {
         scheduleTimer(() => spawnLantern(), i * 320);
       }
-      scheduleTimer(() => launchFirework(state.width * 0.25, state.height * 0.24), 450);
-      scheduleTimer(() => launchFirework(state.width * 0.75, state.height * 0.22), 900);
+      scheduleTimer(() => {
+        if (firecrackers) {
+          firecrackers.salvo(3);
+        } else {
+          launchFirework(state.width * 0.25, state.height * 0.24);
+          launchFirework(state.width * 0.75, state.height * 0.22);
+        }
+      }, 450);
       scheduleTimer(() => enableSantaAutoRoam(), 350);
     }
   }
@@ -3070,6 +3059,7 @@
       }
       state.muted = !state.muted;
       introVideo.muted = state.muted;
+      if (firecrackers) firecrackers.setSoundEnabled(!state.muted);
       if (introSoundPrompt) introSoundPrompt.classList.add('hidden');
       setIntroSoundUi(!state.muted, false);
       if (!state.muted) {
@@ -3175,9 +3165,10 @@
     });
   }
 
-  // Catch falling parachute gifts or tap sky for fireworks + gift drop
+  // Catch falling parachute gifts or click sky anywhere to fire a colorful firecracker at that spot
   window.addEventListener('click', (e) => {
-    if (e.target.closest('button, a, input, textarea, .finale-card, .studio-panel, .hud-bar, .cinema-controls, .card-preview-dialog')) {
+    if (state.introActive) return;
+    if (e.target.closest('button, a, input, textarea, label, .keepsake-card, .finale-card, .studio-panel, .hud-bar, .cinema-controls, .card-preview-dialog, .intro-stage')) {
       return;
     }
 
@@ -3187,6 +3178,7 @@
       const dy = e.clientY - g.y;
       if (dx * dx + dy * dy < 1800) {
         g.caught = true;
+        if (firecrackers) firecrackers.burstAt(g.x, g.y, 0.42);
         audio.playBell(1046.5, 1.2, 0.2);
         const giftBlessing = drawRandomGiftBlessing();
         showToast(`🎁 Caught Santa's gift! "${giftBlessing}"`);
@@ -3199,16 +3191,19 @@
         santaRoamer.active ? santaRoamer.x : e.clientX,
         santaRoamer.active ? santaRoamer.y + 18 : Math.min(e.clientY, state.height * 0.35)
       );
-      launchFirework(e.clientX, Math.min(e.clientY, state.height * 0.55));
     }
+    launchFirework(e.clientX, e.clientY);
   });
 
   if (fireworksBtn) {
     fireworksBtn.addEventListener('click', () => {
-      for (let i = 0; i < 4; i++) {
-        scheduleTimer(() => launchFirework(), i * 240);
+      if (firecrackers) {
+        firecrackers.finale();
+      } else {
+        for (let i = 0; i < 4; i++) {
+          scheduleTimer(() => launchFirework(), i * 240);
+        }
       }
-      audio.playSparkleSweep();
       showToast(`Celebrating with ${state.receiver}!`);
     });
   }
