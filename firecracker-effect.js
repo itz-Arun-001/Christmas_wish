@@ -12,6 +12,7 @@
     }, opts || {});
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = () => window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
     const rnd = (a, b) => a + Math.random() * (b - a);
 
     // Main transparent display canvas
@@ -34,11 +35,13 @@
     let DPR = 1;
 
     function resize() {
-      DPR = Math.min(window.devicePixelRatio || 1, 1.75);
+      const mobile = isMobile();
+      DPR = Math.min(window.devicePixelRatio || 1, mobile ? 1.2 : 1.75);
       W = cv.width = fxc.width = Math.max(1, Math.floor(window.innerWidth * DPR));
       H = cv.height = fxc.height = Math.max(1, Math.floor(window.innerHeight * DPR));
-      bloomc.width = Math.max(1, Math.ceil(W / 5));
-      bloomc.height = Math.max(1, Math.ceil(H / 5));
+      const div = mobile ? 6 : 5;
+      bloomc.width = Math.max(1, Math.ceil(W / div));
+      bloomc.height = Math.max(1, Math.ceil(H / div));
     }
     resize();
     window.addEventListener('resize', resize);
@@ -173,11 +176,12 @@
     const lights = [];
     const puffs = [];
     const queue = [];
-    const MAXP = Math.max(opts.maxParticles, 10000);
-    const MAX_LIGHTS = 10;
-    const MAX_FOUNTAINS = 5;
-    const MAX_QUEUED = 20;
-    const MAX_ROCKETS = 12;
+    const mobileInit = isMobile();
+    const MAXP = mobileInit ? 2800 : Math.max(opts.maxParticles, 10000);
+    const MAX_LIGHTS = mobileInit ? 6 : 10;
+    const MAX_FOUNTAINS = mobileInit ? 3 : 5;
+    const MAX_QUEUED = mobileInit ? 12 : 20;
+    const MAX_ROCKETS = mobileInit ? 6 : 12;
     let shake = 0;
     let rafId = 0;
     let last = performance.now();
@@ -419,7 +423,8 @@
     /* ---------- shell bursts, rockets & fountains ---------- */
     function explode(x, y, kind, R, soundScale = 1) {
       const c = SHELLS[kind] || SHELLS.rainbow;
-      const density = parts.length > MAXP * 0.55 ? 0.72 : 1;
+      const mobScale = isMobile() ? 0.46 : 1;
+      const density = (parts.length > MAXP * 0.55 ? 0.72 : 1) * mobScale;
       const mainN = Math.round(c.n * density);
       const pistN = Math.round(64 * density);
       const glitN = Math.round(110 * density);
@@ -655,8 +660,8 @@
 
       const racks = [0.16, 0.34, 0.5, 0.66, 0.84];
       const existingRockets = queue.filter((q) => q.isRocket).length;
-      const busy = existingRockets > 0 || rockets.length >= 6;
-      const desiredCount = reduced ? 6 : busy ? 6 : 14;
+      const busy = existingRockets > 0 || rockets.length >= (isMobile() ? 4 : 6);
+      const desiredCount = reduced ? 6 : isMobile() ? (busy ? 4 : 9) : busy ? 6 : 14;
       const room = Math.max(0, MAX_QUEUED - existingRockets);
       const total = Math.min(desiredCount, room);
 
@@ -694,7 +699,7 @@
       }
 
       // Only spawn ground fountains if not already at capacity (refresh if busy)
-      const fountainCount = reduced ? 2 : 5;
+      const fountainCount = reduced ? 2 : isMobile() ? 3 : 5;
       const pendingFountains = queue.filter((q) => q.isFountain).length;
       if (fountains.length === 0 && pendingFountains === 0) {
         for (let i = 0; i < fountainCount; i++) {
@@ -882,7 +887,7 @@
         fx.lineTo(p.x, p.y);
         fx.stroke();
 
-        if (p.glow && k < 0.58) {
+        if (p.glow && k < 0.58 && !(isMobile() && parts.length > 900)) {
           fx.lineWidth = lw * 2.9;
           fx.strokeStyle = 'rgba(' + col + ',' + (((a * 14) | 0) / 100) + ')';
           fx.beginPath();

@@ -502,10 +502,13 @@
     nextDropAt: 0,
   };
 
+  const isMobilePerf = () =>
+    window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+
   function resizeCanvases() {
     state.width = window.innerWidth;
     state.height = window.innerHeight;
-    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.dpr = Math.min(window.devicePixelRatio || 1, isMobilePerf() ? 1.25 : 2);
 
     [skyCanvas, fxCanvas].forEach((canvas) => {
       canvas.width = Math.floor(state.width * state.dpr);
@@ -714,7 +717,28 @@
   }
 
   let frameTick = 0;
+  let mainLoopTimer = 0;
+  let mainLoopRafId = 0;
+  function scheduleMainLoop() {
+    if (state.introActive || document.hidden) {
+      mainLoopRafId = 0;
+      if (!mainLoopTimer) {
+        mainLoopTimer = window.setTimeout(() => {
+          mainLoopTimer = 0;
+          if (!mainLoopRafId) mainLoopRafId = requestAnimationFrame(renderLoop);
+        }, 200);
+      }
+      return;
+    }
+    mainLoopRafId = requestAnimationFrame(renderLoop);
+  }
+
   function renderLoop() {
+    mainLoopRafId = 0;
+    if (state.introActive || document.hidden) {
+      scheduleMainLoop();
+      return;
+    }
     frameTick += 1;
     const { width: w, height: h } = state;
 
@@ -1084,7 +1108,7 @@
       fxCtx.fill();
     }
 
-    requestAnimationFrame(renderLoop);
+    scheduleMainLoop();
   }
 
   // =========================================================================
@@ -4381,6 +4405,8 @@ void main() {
   }
 
   function startIntroWebGL() {
+    // Skip heavy 20-tap WebGL2 shader upscaler on mobile/touch GPUs; use native hardware video decode
+    if (isMobilePerf()) return;
     const glState = initIntroWebGL();
     if (!glState || glState.disabled) return;
     if (glState.rafId) cancelAnimationFrame(glState.rafId);
@@ -4839,8 +4865,13 @@ void main() {
   async function bootstrapApp() {
     updateChristmasCountdown();
     window.setInterval(updateChristmasCountdown, 60000);
-    requestAnimationFrame(renderLoop);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !mainLoopTimer && !mainLoopRafId) {
+        mainLoopRafId = requestAnimationFrame(renderLoop);
+      }
+    });
     startIntroSequence();
+    scheduleMainLoop();
     if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
       try {
         const res = await fetch('/api/public-config');

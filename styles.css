@@ -2920,6 +2920,43 @@ body.theme-aurora .sig-name {
   }
 }
 
+/* Mobile GPU & Compositor Optimizations — identical visual look without mobile hangs */
+@media (max-width: 768px), (pointer: coarse) {
+  .film-grain {
+    animation: none;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.018;
+  }
+
+  .keepsake-card,
+  .finale-card,
+  .studio-panel,
+  .cinematic-caption,
+  .gift-whisper,
+  .cinema-bar,
+  .hud-brand,
+  .hud-btn,
+  .skip-btn,
+  .intro-buffer-hint,
+  .intro-sound-prompt {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .intro-video {
+    filter: contrast(1.06) saturate(1.09) brightness(1.02);
+  }
+}
+
+body.intro-mode .aurora,
+body.intro-mode .keepsake-card::after,
+body.intro-mode .spark-dot,
+body.intro-mode .film-grain {
+  animation-play-state: paused;
+}
+
 @keyframes floatReactionUp {
   0% {
     transform: translate(-50%, 0) scale(0.7);

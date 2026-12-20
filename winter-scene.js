@@ -93,6 +93,7 @@
     const b = bgc.getContext('2d');
     const f = fxc.getContext('2d');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = () => window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 700;
     const TAU = Math.PI * 2;
     const hasFilter = typeof b.filter === 'string';
     const needleSegs = [[], [], [], [], []];
@@ -112,6 +113,7 @@
     let treeShelves = [];
     let puffs = [];
     let rafId = 0;
+    let idleTimer = 0;
     let lastTs = 0;
 
     /* ---- helpers ---- */
@@ -1180,8 +1182,9 @@
           if (d > BLOW) continue;
           const take = cur * (0.45 + 0.55 * (1 - d / BLOW));
           sh.h[i] -= take;
-          const count = Math.min(3, Math.ceil(take * 0.65));
-          for (let q = 0; q < count && puffs.length < 240; q++) {
+          const count = Math.min(isMobile() ? 2 : 3, Math.ceil(take * 0.65));
+          const maxPuffs = isMobile() ? 140 : 240;
+          for (let q = 0; q < count && puffs.length < maxPuffs; q++) {
             puffs.push({
               x: px + (Math.random() - 0.5) * 4,
               y: sh.ys[i] - cur * Math.random(),
@@ -1329,6 +1332,21 @@
 
     function frame(ts) {
       rafId = 0;
+      if (document.hidden) return;
+      if (document.body.classList.contains('intro-mode')) {
+        if (!idleTimer) {
+          idleTimer = window.setTimeout(() => {
+            idleTimer = 0;
+            startLoop();
+          }, 250);
+        }
+        return;
+      }
+      const mobile = isMobile();
+      if (mobile && lastTs && ts - lastTs < 32) {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
       const dt = lastTs ? Math.min(3, (ts - lastTs) / 16.667) : 1;
       lastTs = ts;
       f.clearRect(0, 0, W, H);
@@ -1393,8 +1411,10 @@
       H = nh;
       lastW = nw;
       lastH = nh;
-      dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(6e6 / (W * H))));
-      const fxDpr = Math.min(dpr, 1.5);
+      const mobile = isMobile();
+      const maxDpr = mobile ? 1.3 : 2;
+      dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, maxDpr, Math.sqrt(6e6 / (W * H))));
+      const fxDpr = Math.min(dpr, mobile ? 1.15 : 1.5);
       bgc.width = Math.round(W * dpr);
       bgc.height = Math.round(H * dpr);
       b.setTransform(dpr, 0, 0, dpr, 0, 0);

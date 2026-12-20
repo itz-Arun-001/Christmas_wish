@@ -23,6 +23,7 @@
 
     var STEP = 2, MAXH = opts.maxCap, BLOW = opts.blowRadius;
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var isMobile = matchMedia('(pointer: coarse)').matches || innerWidth < 768;
 
     var cv = document.createElement('canvas');
     cv.setAttribute('aria-hidden', 'true');
@@ -30,25 +31,43 @@
     document.body.appendChild(cv);
     var cx = cv.getContext('2d'), W, H, dpr;
 
+    // Cache element query & computed border-radius to avoid forcing layout reflow 60x/sec
+    var store = new WeakMap(), seedN = 0, cachedEls = [], cachedModal = null, lastQueryAt = 0;
     function size() {
-      dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+      isMobile = matchMedia('(pointer: coarse)').matches || innerWidth < 768;
+      dpr = Math.min(devicePixelRatio || 1, isMobile ? 1.25 : 2); W = innerWidth; H = innerHeight;
       cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lastQueryAt = 0;
+      cachedEls = [];
     }
     size(); addEventListener('resize', size);
 
-    // Elements are looked up every frame so cards added later also collect snow.
-    var store = new WeakMap(), seedN = 0;
-    function getCards() {
-      var out = [], els = document.querySelectorAll(opts.selector);
-      var modal = document.querySelector('.studio-modal:not(.hidden)');
+    // Elements are refreshed periodically so cards added/shown later also collect snow without per-frame reflow.
+    function getCards(now) {
+      if (!lastQueryAt || now - lastQueryAt > 180) {
+        cachedEls = document.querySelectorAll(opts.selector);
+        cachedModal = document.querySelector('.studio-modal:not(.hidden)');
+        lastQueryAt = now;
+      }
+      var out = [], els = cachedEls, modal = cachedModal;
       for (var k = 0; k < els.length; k++) {
         var el = els[k];
         if (modal && !modal.contains(el)) continue;
         var r = el.getBoundingClientRect();
         if (r.width < 40 || r.height < 24 || r.bottom < -40 || r.top > H + 40) continue;
         var c = store.get(el);
-        if (!c) { c = { h: null, seed: (seedN++) * 3.1 }; store.set(el, c); }
-        c.R = Math.max(4, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8);
+        if (!c) {
+          c = {
+            h: null,
+            seed: (seedN++) * 3.1,
+            R: Math.max(4, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8),
+            rW: r.width
+          };
+          store.set(el, c);
+        } else if (Math.abs(c.rW - r.width) > 4) {
+          c.R = Math.max(4, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8);
+          c.rW = r.width;
+        }
         c.l = r.left; c.t = r.top; c.r = r.right;
         var n = Math.max(1, Math.floor((r.width - 2 * c.R) / STEP));
         if (!c.h) {
@@ -84,7 +103,8 @@
       f.sw = 0.15 + Math.random() * 0.35; f.py = f.y;
       return f;
     }
-    var N = Math.max(60, Math.min(400, Math.round(W * H / 9000 * opts.density)));
+    var N = Math.max(60, Math.min(isMobile ? 110 : 400, Math.round(W * H / 9000 * opts.density)));
+    var MAX_PUFFS = isMobile ? 180 : 700;
     if (!reduce) for (var i = 0; i < N; i++) flakes.push(make(true));
 
     var mx = -999, my = -999, lx = null, ly = null, lt = 0, live = [];
@@ -115,7 +135,7 @@
           var take = h * (0.45 + 0.55 * (1 - d / BLOW));
           c.h[i] -= take;
           var n = Math.ceil(take * 1.1);
-          for (var q = 0; q < n && flakes.length < N + 700; q++) {
+          for (var q = 0; q < n && flakes.length < N + MAX_PUFFS; q++) {
             var f = make(false);
             f.puff = true; f.x = x; f.y = c.t - h * Math.random(); f.py = f.y;
             f.r = 0.5 + Math.random() * 0.8; f.a = 0.9; f.life = 140 + Math.random() * 120;
@@ -153,15 +173,25 @@
       }
     }
 
-    var last = performance.now();
+    var last = performance.now(), idleCheckTimer = 0;
     function frame(now) {
-      var dt = Math.min(2.5, (now - last) / 16.667); last = now;
-      if (document.body.classList.contains('intro-mode')) {
+      if (document.hidden || document.body.classList.contains('intro-mode')) {
         cx.clearRect(0, 0, W, H);
+        if (!idleCheckTimer) {
+          idleCheckTimer = setTimeout(function () {
+            idleCheckTimer = 0;
+            last = performance.now();
+            requestAnimationFrame(frame);
+          }, 220);
+        }
+        return;
+      }
+      if (isMobile && now - last < 30) {
         requestAnimationFrame(frame);
         return;
       }
-      live = getCards(); cx.clearRect(0, 0, W, H);
+      var dt = Math.min(2.5, (now - last) / 16.667); last = now;
+      live = getCards(now); cx.clearRect(0, 0, W, H);
       var wind = 0.04 + Math.sin(now * 0.0003) * 0.08;
       for (var i = flakes.length - 1; i >= 0; i--) {
         var f = flakes[i];
@@ -183,11 +213,25 @@
           }
         }
       }
+      // Batch falling flakes into 3 alpha buckets (3 fill calls instead of 100s)
       cx.fillStyle = opts.flakeColor;
+      var buckets = [[], [], []], alphas = [0.16, 0.42, 0.82];
       for (var k = 0; k < flakes.length; k++) {
         var s = flakes[k];
-        cx.globalAlpha = s.a * (s.puff ? Math.min(1, s.life / 60) : 1);
-        cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.283); cx.fill();
+        var al = s.a * (s.puff ? Math.min(1, s.life / 60) : 1);
+        buckets[al < 0.28 ? 0 : al < 0.6 ? 1 : 2].push(s);
+      }
+      for (var bi = 0; bi < 3; bi++) {
+        var list = buckets[bi];
+        if (!list.length) continue;
+        cx.globalAlpha = alphas[bi];
+        cx.beginPath();
+        for (var m = 0; m < list.length; m++) {
+          var fl = list[m];
+          cx.moveTo(fl.x + fl.r, fl.y);
+          cx.arc(fl.x, fl.y, fl.r, 0, 6.283);
+        }
+        cx.fill();
       }
       cx.globalAlpha = 1; drawCaps();
       requestAnimationFrame(frame);
