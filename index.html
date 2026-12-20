@@ -901,9 +901,6 @@
             <button type="button" id="fireworksBtn" class="action-btn action-secondary">
               <span>🎆</span> Fireworks
             </button>
-            <button type="button" id="openSantaPhotoBtn" class="action-btn action-secondary">
-              <span>📸</span> Photo with Santa
-            </button>
             <button type="button" id="shareLinkBtn" class="action-btn action-secondary">
               <span>🔗</span> Copy Link
             </button>
@@ -955,88 +952,6 @@
             <button type="button" id="resetNamesBtn" class="text-link-btn">✎ Enter Different Names</button>
           </div>
         </article>
-
-        <!-- AI "Take a Photo with Santa" Keepsake Section -->
-        <section class="santa-photo-card" id="santaPhotoSection" aria-labelledby="santaPhotoTitle">
-          <div class="corner corner-tl" aria-hidden="true"></div>
-          <div class="corner corner-tr" aria-hidden="true"></div>
-          <div class="corner corner-bl" aria-hidden="true"></div>
-          <div class="corner corner-br" aria-hidden="true"></div>
-
-          <div class="santa-photo-header">
-            <span class="wish-type-badge">🎅 AI Holiday Portrait Studio</span>
-            <h2 id="santaPhotoTitle" class="santa-photo-title">Take a Photo with Santa</h2>
-            <p class="santa-photo-subtitle">
-              Upload a clear selfie or group photo to create a realistic portrait with Santa Claus in a magical winter scene.
-            </p>
-            <p class="santa-privacy-note">
-              🔒 Privacy first: Your photo is never saved on our server — used only to generate your portrait.
-            </p>
-          </div>
-
-          <div id="santaSetupNotice" class="santa-status-banner hidden" role="status">
-            AI Photo Studio isn’t connected yet. To turn this on, add your <code>GEMINI_API_KEY</code> in Render &rarr; Environment Variables and redeploy.
-          </div>
-
-          <div class="santa-photo-grid">
-            <div class="santa-upload-col">
-              <label for="santaPhotoInput" class="santa-dropzone" id="santaDropzone">
-                <input type="file" id="santaPhotoInput" accept="image/jpeg,image/png,image/webp,image/*" hidden />
-                <div class="santa-dropzone-empty" id="santaDropzoneEmpty">
-                  <span class="santa-upload-icon" aria-hidden="true">📷</span>
-                  <strong>Tap to Upload or Take a Selfie</strong>
-                  <span>JPG, PNG, or WebP · Front-facing works best</span>
-                </div>
-                <img id="santaUploadPreview" class="santa-upload-preview hidden" alt="Uploaded selfie preview" />
-              </label>
-
-              <div class="santa-upload-meta">
-                <button type="button" id="santaChangePhotoBtn" class="mini-btn hidden">↻ Change Photo</button>
-                <span id="santaQuotaBadge" class="santa-quota-badge">Checking daily studio quota…</span>
-              </div>
-
-              <div class="santa-scene-picker" role="group" aria-label="Choose a Santa photo background">
-                <span class="card-style-label">Choose Scene:</span>
-                <div class="santa-scene-strip">
-                  <button type="button" class="santa-scene-pill active" data-santa-scene="cozy">🔥 Fireplace Cottage</button>
-                  <button type="button" class="santa-scene-pill" data-santa-scene="snowy">❄️ Snowy Forest</button>
-                  <button type="button" class="santa-scene-pill" data-santa-scene="northpole">🎁 Santa Workshop</button>
-                  <button type="button" class="santa-scene-pill" data-santa-scene="sleigh">🌙 Moonlit Sleigh</button>
-                </div>
-              </div>
-
-              <button type="button" id="generateSantaPhotoBtn" class="action-btn action-primary santa-generate-btn" disabled>
-                <span>✨</span> Generate Photo with Santa
-              </button>
-
-              <p id="santaPhotoError" class="form-error santa-photo-error" role="alert" aria-live="polite"></p>
-            </div>
-
-            <div class="santa-result-col">
-              <div class="santa-result-frame" id="santaResultFrame">
-                <div class="santa-result-placeholder" id="santaResultPlaceholder">
-                  <span aria-hidden="true">🎄🎅✨</span>
-                  <p>Your photorealistic portrait with Santa will appear right here.</p>
-                </div>
-                <div class="santa-result-loading hidden" id="santaResultLoading" aria-live="polite">
-                  <span class="intro-spinner santa-spinner" aria-hidden="true"></span>
-                  <strong>Posing with Santa&hellip;</strong>
-                  <span>Blending lighting &amp; snowflakes (usually 8–15s)</span>
-                </div>
-                <img id="santaResultImg" class="santa-result-img hidden" alt="Your generated photo with Santa Claus" />
-              </div>
-
-              <div class="santa-result-actions hidden" id="santaResultActions">
-                <button type="button" id="downloadSantaPhotoBtn" class="action-btn action-primary">
-                  <span>⬇</span> Download Photo
-                </button>
-                <button type="button" id="resetSantaPhotoBtn" class="action-btn action-secondary">
-                  <span>↻</span> Try Another Scene
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
       </section>
     </div>
 
@@ -1329,7 +1244,7 @@
   <script src="snow-effect.js"></script>
   <script>
     SnowEffect({
-      selector: '.stage-active .keepsake-card:not(.unsealing), .stage-active .scene-visible .cinematic-caption, .stage-active .scene-visible .gift-whisper, .stage-active .scene-visible .finale-card, .stage-active .scene-visible .santa-photo-card, .studio-modal:not(.hidden) .studio-panel, .studio-modal:not(.hidden) .stat-card',
+      selector: '.stage-active .keepsake-card:not(.unsealing), .stage-active .scene-visible .cinematic-caption, .stage-active .scene-visible .gift-whisper, .stage-active .scene-visible .finale-card, .studio-modal:not(.hidden) .studio-panel, .studio-modal:not(.hidden) .stat-card',
       flakeColor: '#ffffff',
       capColor: '#ffffff',
       maxCap: 14,
