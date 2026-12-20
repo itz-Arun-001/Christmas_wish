@@ -2920,6 +2920,274 @@ body.theme-aurora .sig-name {
   }
 }
 
+/* =========================================================================
+   AI "TAKE A PHOTO WITH SANTA" SECTION
+   ========================================================================= */
+.santa-photo-card {
+  position: relative;
+  width: min(760px, 100%);
+  margin: 26px auto 12px;
+  padding: clamp(20px, 3vw, 32px) clamp(18px, 3.8vw, 34px);
+  border-radius: 24px;
+  text-align: center;
+  background: linear-gradient(160deg, rgba(14, 28, 41, 0.92) 0%, rgba(7, 15, 24, 0.96) 100%);
+  border: 1px solid rgba(234, 185, 92, 0.4);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 241, 194, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.santa-photo-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.santa-photo-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 600;
+  color: var(--gold-bright);
+  text-wrap: balance;
+}
+
+.santa-photo-subtitle {
+  max-width: 540px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted-ivory);
+}
+
+.santa-privacy-note {
+  font-size: 0.76rem;
+  color: rgba(155, 247, 223, 0.88);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(25, 92, 72, 0.25);
+  border: 1px solid rgba(125, 243, 214, 0.28);
+}
+
+.santa-status-banner {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(234, 185, 92, 0.12);
+  border: 1px solid rgba(234, 185, 92, 0.35);
+  color: var(--gold-bright);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.santa-status-banner code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 0.78rem;
+}
+
+.santa-photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+  text-align: left;
+}
+
+@media (max-width: 680px) {
+  .santa-photo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.santa-upload-col,
+.santa-result-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.santa-dropzone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(234, 185, 92, 0.48);
+  background: rgba(4, 11, 19, 0.72);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.santa-dropzone:hover,
+.santa-dropzone.drag-over {
+  border-color: var(--gold-bright);
+  background: rgba(16, 36, 54, 0.78);
+}
+
+.santa-dropzone-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 20px;
+  color: var(--muted-ivory);
+  font-size: 0.82rem;
+}
+
+.santa-dropzone-empty strong {
+  color: var(--gold-bright);
+  font-size: 0.92rem;
+}
+
+.santa-upload-icon {
+  font-size: 1.9rem;
+}
+
+.santa-upload-preview {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  display: block;
+}
+
+.santa-upload-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.santa-quota-badge {
+  font-size: 0.74rem;
+  color: rgba(255, 241, 194, 0.78);
+  margin-left: auto;
+}
+
+.santa-scene-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.santa-scene-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.santa-scene-pill {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(234, 185, 92, 0.28);
+  background: rgba(7, 17, 27, 0.78);
+  color: var(--muted-ivory);
+  font-family: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.santa-scene-pill:hover {
+  border-color: var(--gold-main);
+  color: var(--gold-bright);
+}
+
+.santa-scene-pill.active {
+  border-color: var(--gold-bright);
+  background: rgba(234, 185, 92, 0.2);
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+
+.santa-generate-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 12px 18px;
+  font-size: 0.9rem;
+}
+
+.santa-generate-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.santa-photo-error {
+  min-height: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.santa-result-frame {
+  position: relative;
+  min-height: 280px;
+  border-radius: 16px;
+  border: 1px solid rgba(234, 185, 92, 0.3);
+  background: rgba(4, 10, 18, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.santa-result-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 24px;
+  color: rgba(250, 245, 235, 0.62);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.santa-result-placeholder span {
+  font-size: 1.8rem;
+}
+
+.santa-result-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 24px;
+  color: var(--gold-bright);
+  font-size: 0.86rem;
+}
+
+.santa-result-loading span:last-child {
+  font-size: 0.76rem;
+  color: var(--muted-ivory);
+}
+
+.santa-spinner {
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+}
+
+.santa-result-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 15px;
+}
+
+.santa-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
 /* Mobile GPU & Compositor Optimizations — identical visual look without mobile hangs */
 @media (max-width: 768px), (pointer: coarse) {
   .film-grain {
@@ -2932,6 +3200,7 @@ body.theme-aurora .sig-name {
 
   .keepsake-card,
   .finale-card,
+  .santa-photo-card,
   .studio-panel,
   .cinematic-caption,
   .gift-whisper,

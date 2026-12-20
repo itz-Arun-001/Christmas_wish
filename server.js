@@ -30,6 +30,67 @@ const ALLOW_UNLISTED_DEFAULTS =
     ? process.env.ALLOW_UNLISTED_DEFAULTS !== 'false'
     : FILE_CONFIG.allowUnlistedDefaults !== false;
 
+// AI "Photo with Santa" configuration (key stays strictly server-side)
+const GEMINI_API_KEY = String(process.env.GEMINI_API_KEY || '').trim();
+const GEMINI_IMAGE_MODEL = String(process.env.GEMINI_IMAGE_MODEL || 'gemini-nano-banana-2.1').trim();
+const GEMINI_FALLBACK_MODELS = ['gemini-3.1-flash-image', 'gemini-nano-banana-3', 'gemini-3-pro-image'];
+const SANTA_PHOTO_LIMIT_PER_IP = Math.max(1, Number(process.env.SANTA_PHOTO_LIMIT_PER_IP) || 3);
+const SANTA_PHOTO_DAILY_CAP = Math.max(1, Number(process.env.SANTA_PHOTO_DAILY_CAP) || 60);
+const SANTA_ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const SANTA_SCENES = new Map([
+  [
+    'cozy',
+    'in a warm, cozy snowy wooden Christmas cottage beside a glowing stone fireplace, a lush decorated evergreen Christmas tree with warm golden fairy lights and red baubles, stockings, and wrapped gifts on a wooden floor',
+  ],
+  [
+    'snowy',
+    'outdoors in a serene, magical starlit snowy alpine fir forest at night with gently falling snow, tall frosted pine trees glowing with warm string lights, soft moonlight, and distant snowy mountain peaks',
+  ],
+  [
+    'northpole',
+    'inside a cheerful, photorealistic North Pole Christmas workshop filled with warm amber fairy lights, classic handcrafted wooden toys on shelves, red velvet ribbons, evergreen garlands, and frosty windowpanes looking out on falling snow',
+  ],
+  [
+    'sleigh',
+    'seated comfortably together inside Santa Claus’s ornate crimson-and-gold velvet sleigh beneath a glowing full moon and faint emerald aurora over snowy pine treetops, wrapped in cozy winter blankets with warm lanterns',
+  ],
+]);
+
+// In-memory rate limits (uploaded photos are NEVER saved to disk or database)
+const santaIpUsage = new Map();
+const santaIpInFlight = new Set();
+let santaDailyState = { day: new Date().toISOString().slice(0, 10), count: 0 };
+
+function getClientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || req.socket?.remoteAddress || 'unknown';
+}
+
+function getSantaQuota(ip) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (santaDailyState.day !== today) {
+    santaDailyState = { day: today, count: 0 };
+    santaIpUsage.clear();
+  }
+  const used = santaIpUsage.get(ip) || 0;
+  return {
+    used,
+    remainingIp: Math.max(0, SANTA_PHOTO_LIMIT_PER_IP - used),
+    remainingDaily: Math.max(0, SANTA_PHOTO_DAILY_CAP - santaDailyState.count),
+    limitPerIp: SANTA_PHOTO_LIMIT_PER_IP,
+  };
+}
+
+function consumeSantaQuota(ip) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (santaDailyState.day !== today) {
+    santaDailyState = { day: today, count: 0 };
+    santaIpUsage.clear();
+  }
+  santaIpUsage.set(ip, (santaIpUsage.get(ip) || 0) + 1);
+  santaDailyState.count += 1;
+}
+
 const FALLBACK_DEFAULT_WISHES =
   Array.isArray(FILE_CONFIG.defaultWishes) && FILE_CONFIG.defaultWishes.length
     ? FILE_CONFIG.defaultWishes
@@ -164,6 +225,7 @@ function requireStudioPin(req, res, next) {
   return res.status(401).json({ ok: false, error: 'Unauthorized: Invalid Sender PIN.' });
 }
 
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '256kb' }));
 
 // Explicit static file serving (never expose .env, server.js, or package.json)
@@ -217,6 +279,8 @@ app.get('/api/public-config', async (req, res) => {
       allowUnlistedDefaults: ALLOW_UNLISTED_DEFAULTS,
       defaultWishes,
       hasPasscodeFriends,
+      santaPhotoEnabled: Boolean(GEMINI_API_KEY),
+      santaPhotoLimitPerIp: SANTA_PHOTO_LIMIT_PER_IP,
     });
   } catch (err) {
     console.error('public-config error:', err.message);
@@ -571,6 +635,181 @@ app.delete('/api/admin/replies', requireStudioPin, async (req, res) => {
     await pool.query('DELETE FROM wish_replies');
   }
   res.json({ ok: true });
+});
+
+// Check remaining AI Santa photo quota for current visitor IP (never reveals other IPs)
+app.get('/api/photo-with-santa/status', (req, res) => {
+  const ip = getClientIp(req);
+  const quota = getSantaQuota(ip);
+  res.json({
+    enabled: Boolean(GEMINI_API_KEY),
+    remaining: Math.min(quota.remainingIp, quota.remainingDaily),
+    limitPerIp: quota.limitPerIp,
+  });
+});
+
+// Generate a photorealistic "Photo with Santa" using Gemini image-editing REST API
+// Scoped 8mb JSON body limit; uploaded images are processed strictly in memory and never stored.
+app.post('/api/photo-with-santa', express.json({ limit: '8mb' }), async (req, res) => {
+  if (!GEMINI_API_KEY) {
+    return res.status(503).json({
+      ok: false,
+      code: 'NOT_CONFIGURED',
+      error: 'AI Photo with Santa is not enabled yet. The host needs to add GEMINI_API_KEY in Render Environment Variables.',
+    });
+  }
+
+  const ip = getClientIp(req);
+  if (santaIpInFlight.has(ip)) {
+    return res.status(429).json({
+      ok: false,
+      error: 'Your previous Santa photo is still being created. Please wait a few seconds.',
+    });
+  }
+
+  const quota = getSantaQuota(ip);
+  if (quota.remainingIp <= 0) {
+    return res.status(429).json({
+      ok: false,
+      remaining: 0,
+      error: `You have reached today's limit of ${quota.limitPerIp} AI Santa photos. Come back tomorrow!`,
+    });
+  }
+  if (quota.remainingDaily <= 0) {
+    return res.status(429).json({
+      ok: false,
+      remaining: 0,
+      error: 'Today’s Santa Photo Studio limit has been reached. Please try again tomorrow!',
+    });
+  }
+
+  const rawImage = String(req.body?.imageBase64 || '').trim();
+  const mimeType = String(req.body?.mimeType || 'image/jpeg').trim().toLowerCase();
+  const sceneKey = SANTA_SCENES.has(req.body?.scene) ? req.body.scene : 'cozy';
+  const sceneDesc = SANTA_SCENES.get(sceneKey);
+
+  if (!SANTA_ALLOWED_MIME.has(mimeType)) {
+    return res.status(400).json({ ok: false, error: 'Please upload a JPEG, PNG, or WebP photo.' });
+  }
+  const cleanBase64 = rawImage.replace(/^data:image\/[a-z0-9.+-]+;base64,/i, '').replace(/\s+/g, '');
+  if (!cleanBase64 || !/^[A-Za-z0-9+/=]+$/.test(cleanBase64)) {
+    return res.status(400).json({ ok: false, error: 'Invalid photo data. Please choose a valid image.' });
+  }
+  if (cleanBase64.length > 6_000_000) {
+    return res.status(413).json({ ok: false, error: 'Photo is too large. Please upload a smaller image.' });
+  }
+
+  const promptText = [
+    'Create a heartwarming, photorealistic holiday photograph featuring the exact person (or people) from the uploaded photo standing or sitting naturally right beside a joyful, realistic Santa Claus (classic red velvet suit with fluffy white fur trim, realistic white beard, warm twinkling eyes, gentle smile, rosy cheeks).',
+    'STRICTLY preserve the exact face, identity, facial features, skin tone, hairstyle, age, glasses (if worn), and natural likeness of every person from the uploaded photo. Do not replace or distort their faces.',
+    `Setting: ${sceneDesc}.`,
+    'Match lighting, shadows, skin tones, and depth of field naturally between the person(s), Santa Claus, and the background so it looks like a single authentic candid DSLR holiday portrait captured with a 50mm lens and soft festive bokeh.',
+    'Do not add text, watermarks, captions, borders, or extra distorted limbs.',
+  ].join(' ');
+
+  const candidateModels = [
+    GEMINI_IMAGE_MODEL,
+    ...GEMINI_FALLBACK_MODELS.filter((m) => m !== GEMINI_IMAGE_MODEL),
+  ];
+
+  santaIpInFlight.add(ip);
+  try {
+    let lastStatus = 500;
+    let lastMessage = 'Could not generate your Santa photo right now. Please try again.';
+
+    for (const model of candidateModels) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 55000);
+      let apiRes;
+      try {
+        apiRes = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': GEMINI_API_KEY,
+          },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { inline_data: { mime_type: mimeType, data: cleanBase64 } },
+                  { text: promptText },
+                ],
+              },
+            ],
+            generationConfig: {
+              responseModalities: ['IMAGE'],
+            },
+          }),
+          signal: controller.signal,
+        });
+      } catch (fetchErr) {
+        clearTimeout(timeoutId);
+        lastStatus = 504;
+        lastMessage =
+          fetchErr.name === 'AbortError'
+            ? 'Santa Photo Studio took too long to respond. Please try again.'
+            : 'Network error connecting to AI Photo Studio. Please try again.';
+        break;
+      }
+      clearTimeout(timeoutId);
+
+      const data = await apiRes.json().catch(() => ({}));
+      if (!apiRes.ok) {
+        const apiMsg = data?.error?.message || `AI service error (${apiRes.status})`;
+        if (apiRes.status === 404) {
+          lastStatus = 404;
+          lastMessage = apiMsg;
+          continue; // Try next fallback image model
+        }
+        lastStatus = apiRes.status >= 400 && apiRes.status < 600 ? apiRes.status : 502;
+        lastMessage =
+          apiRes.status === 429
+            ? 'The AI Photo Studio is temporarily busy. Please try again in a minute.'
+            : apiRes.status === 401 || apiRes.status === 403
+              ? 'AI API key error — please check GEMINI_API_KEY and billing in Google AI Studio.'
+              : apiMsg;
+        break;
+      }
+
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      let outMime = 'image/png';
+      let outData = '';
+      for (const part of parts) {
+        const inline = part?.inlineData || part?.inline_data;
+        if (inline?.data) {
+          outData = inline.data;
+          outMime = inline.mimeType || inline.mime_type || 'image/png';
+          break;
+        }
+      }
+
+      if (!outData) {
+        const reason = data?.candidates?.[0]?.finishReason || '';
+        lastStatus = 422;
+        lastMessage =
+          reason && reason !== 'STOP'
+            ? `Could not generate this photo (${reason}). Please try a clear front-facing portrait.`
+            : 'The AI did not return an image. Please try another clear photo.';
+        break;
+      }
+
+      consumeSantaQuota(ip);
+      const updated = getSantaQuota(ip);
+      return res.json({
+        ok: true,
+        imageDataUrl: `data:${outMime};base64,${outData}`,
+        mimeType: outMime,
+        modelUsed: model,
+        remaining: Math.min(updated.remainingIp, updated.remainingDaily),
+      });
+    }
+
+    return res.status(lastStatus).json({ ok: false, error: lastMessage });
+  } finally {
+    santaIpInFlight.delete(ip);
+  }
 });
 
 initDatabase()
