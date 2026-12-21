@@ -178,6 +178,9 @@ const PUBLIC_FILES = new Map([
   ['/snow-effect.js', 'snow-effect.js'],
   ['/firecracker-effect.js', 'firecracker-effect.js'],
   ['/winter-scene.js', 'winter-scene.js'],
+  ['/pine-santa-asset.js', 'pine-santa-asset.js'],
+  ['/parchment-art-asset.js', 'parchment-art-asset.js'],
+  ['/antarctic-art-asset.js', 'antarctic-art-asset.js'],
 ]);
 
 for (const [route, filename] of PUBLIC_FILES.entries()) {
