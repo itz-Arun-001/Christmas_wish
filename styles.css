@@ -2527,12 +2527,12 @@ body.theme-aurora .sig-name {
 }
 
 .card-style-pill[data-card-style='parchment'] {
-  font-family: 'Libre Baskerville', 'Cormorant Garamond', Georgia, serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-  background: rgba(246, 236, 218, 0.96);
-  color: #74370e;
-  border-color: rgba(186, 146, 78, 0.78);
+  font-family: 'Great Vibes', 'Cormorant Garamond', cursive;
+  font-size: 0.96rem;
+  font-weight: 400;
+  background: rgba(20, 15, 11, 0.94);
+  color: #f0dba0;
+  border-color: rgba(232, 206, 138, 0.68);
 }
 
 .card-style-pill:hover {

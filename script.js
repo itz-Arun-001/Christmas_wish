@@ -2478,7 +2478,7 @@
     if (cleanReceiver) {
       ctx.fillStyle = blueInk;
       ctx.font = '700 21px "Plus Jakarta Sans", "Outfit", sans-serif';
-      ctx.fillText(isSpecial ? `Dearest ${cleanReceiver},` : `Dear ${cleanReceiver},`, textX, curY, maxTextW);
+      ctx.fillText(`For ${cleanReceiver},`, textX, curY, maxTextW);
       curY += 30;
     }
 
@@ -2611,7 +2611,7 @@
     if (cleanReceiver) {
       ctx.fillStyle = forestInk;
       ctx.font = '700 25px "Caveat", "Lora", cursive';
-      ctx.fillText(isSpecial ? `Dearest ${cleanReceiver},` : `Dear ${cleanReceiver},`, leftX + 4, curY, maxW);
+      ctx.fillText(`For ${cleanReceiver},`, leftX + 4, curY, maxW);
       curY += 38;
     }
 
@@ -2934,7 +2934,7 @@
       ctx.fillStyle = slateMain;
       ctx.font = '400 66px "Alex Brush", "Pinyon Script", cursive';
       if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-      ctx.fillText(isSpecial ? `Dearest ${cleanReceiver}` : `Dear ${cleanReceiver}`, cx, curY, 640);
+      ctx.fillText(`For ${cleanReceiver}`, cx, curY, 640);
       curY += 52;
     }
 
@@ -3172,11 +3172,7 @@
     // Personal salutation line for the receiver (keeps card personalized & faithful)
     const cleanReceiver = (receiver || '').trim();
     const cleanSender = (sender || '').trim() || 'A Friend';
-    const salutationText = isSpecial && cleanReceiver
-      ? `Dearest ${cleanReceiver},`
-      : cleanReceiver
-        ? `For ${cleanReceiver},`
-        : '';
+    const salutationText = cleanReceiver ? `For ${cleanReceiver},` : '';
 
     const rawMsg = (message || DEFAULT_MESSAGE).replace(/\s+/g, ' ').trim();
     const useLongStyle = rawMsg.length > 185;
@@ -3586,9 +3582,7 @@
     const leftX = 116;
     const maxW = 472;
     const bodyText = (message || DEFAULT_MESSAGE).replace(/\s+/g, ' ').trim().toUpperCase();
-    const salutation = cleanReceiver
-      ? (isSpecial ? `DEAREST ${cleanReceiver.toUpperCase()},` : `FOR ${cleanReceiver.toUpperCase()},`)
-      : '';
+    const salutation = cleanReceiver ? `FOR ${cleanReceiver.toUpperCase()},` : '';
 
     ctx.save();
     ctx.textAlign = 'left';
@@ -3631,238 +3625,371 @@
     ctx.restore();
   }
 
-  // Layout 6: Gold Parchment — Tea-Stained Watercolor Parchment, Champagne Baubles, Santa Hat & Christmas Tree
+  // Layout 6: Gold Parchment — Cozy Candlelit Glowing Christmas Tree Photo + Champagne-Gold Line Art
   function renderParchmentCard(ctx, { sender, receiver, message, isSpecial }) {
     const W = 1200;
     const H = 800;
+    const goldLine = '#ebd59b';
+    const goldSoft = 'rgba(235, 213, 155, 0.78)';
+    const creamText = '#f5ebd6';
 
-    // Deterministic RNG so preview & PNG download match identically
-    let seed = 20261227;
-    const rand = () => {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
-
-    // --- 1. Warm Tea-Stained Watercolor Parchment Backdrop ---
-    const bg = ctx.createRadialGradient(580, 390, 90, 600, 400, 820);
-    bg.addColorStop(0, '#f8f1e4');
-    bg.addColorStop(0.58, '#efe1c9');
-    bg.addColorStop(0.88, '#e3ceb0');
-    bg.addColorStop(1, '#d3b690');
+    // --- 1. Deep Warm Candlelit Living-Room Dark Espresso Backdrop ---
+    const bg = ctx.createRadialGradient(420, 400, 60, 760, 420, 860);
+    bg.addColorStop(0, '#221811');
+    bg.addColorStop(0.5, '#140f0b');
+    bg.addColorStop(1, '#0b0806');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Soft sepia/tea watercolor blooms along corners & edges (matches reference warmth)
-    [
-      [1140, 90, 290, 'rgba(182, 134, 84, 0.24)'],
-      [1160, 290, 220, 'rgba(198, 156, 108, 0.16)'],
-      [1080, 740, 250, 'rgba(186, 146, 98, 0.22)'],
-      [620, 620, 260, 'rgba(202, 162, 118, 0.14)'],
-      [84, 70, 240, 'rgba(176, 138, 92, 0.16)'],
-      [96, 730, 260, 'rgba(184, 142, 92, 0.18)'],
-      [960, 195, 190, 'rgba(255, 252, 246, 0.42)'], // light paper bloom behind headline
-    ].forEach(([wx, wy, wr, wc]) => {
-      const g = ctx.createRadialGradient(wx, wy, 10, wx, wy, wr);
-      g.addColorStop(0, wc);
-      g.addColorStop(0.65, wc.replace(/[\d.]+\)$/, '0.06)'));
-      g.addColorStop(1, 'transparent');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(wx, wy, wr, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    // Subtle warm fireplace glow wash behind right edge
+    const hearthGlow = ctx.createRadialGradient(1120, 560, 30, 1080, 520, 360);
+    hearthGlow.addColorStop(0, 'rgba(138, 72, 28, 0.24)');
+    hearthGlow.addColorStop(1, 'transparent');
+    ctx.fillStyle = hearthGlow;
+    ctx.fillRect(0, 0, W, H);
 
-    // Subtle organic paper grain specks
-    for (let i = 0; i < 1200; i++) {
-      const px = rand() * W;
-      const py = rand() * H;
-      ctx.fillStyle =
-        rand() < 0.6
-          ? `rgba(148, 108, 66, ${(0.04 + rand() * 0.08).toFixed(2)})`
-          : `rgba(255, 252, 244, ${(0.12 + rand() * 0.18).toFixed(2)})`;
-      ctx.fillRect(px, py, 1.3, 1.3);
-    }
-
-    // --- 2. Double Antique-Gold Hairline Border Frame ---
-    ctx.strokeStyle = '#be9a58';
-    ctx.lineWidth = 2.1;
-    ctx.strokeRect(58, 42, 1084, 716);
-    ctx.strokeStyle = 'rgba(190, 154, 88, 0.64)';
-    ctx.lineWidth = 1.25;
-    ctx.strokeRect(69, 53, 1062, 694);
-
-    // --- 3. Watercolor Holiday Illustrations (Bauble Clusters + Decorated Tree) ---
+    // --- 2. Cozy Glowing Christmas Tree & Gifts Photo on Left (Seamless Espresso Blend) ---
     const art = window.PARCHMENT_ART_ASSETS;
-    if (art) {
-      if (art.topLeft && art.topLeft.complete && art.topLeft.naturalWidth > 0) {
-        const w = 415;
-        const h = Math.round((w * art.topLeft.naturalHeight) / art.topLeft.naturalWidth);
-        ctx.drawImage(art.topLeft, 0, 0, w, h);
-      }
-      if (art.bottomLeft && art.bottomLeft.complete && art.bottomLeft.naturalWidth > 0) {
-        const w = 326;
-        const h = Math.round((w * art.bottomLeft.naturalHeight) / art.bottomLeft.naturalWidth);
-        ctx.drawImage(art.bottomLeft, 0, H - h + 6, w, h);
-      }
-      if (art.tree && art.tree.complete && art.tree.naturalWidth > 0) {
-        const w = 324;
-        const h = Math.round((w * art.tree.naturalHeight) / art.tree.naturalWidth);
-        ctx.drawImage(art.tree, W - w - 34, H - h - 18, w, h);
-      }
+    const photo = art && (art.photo || null);
+    if (photo && photo.complete && photo.naturalWidth > 0) {
+      const drawH = H;
+      const drawW = Math.round((drawH * photo.naturalWidth) / photo.naturalHeight); // ~341px
+      ctx.drawImage(photo, 0, 0, drawW, drawH);
+
+      // Seamless feathered fade blending photo right edge cleanly into dark espresso backdrop
+      const fade = ctx.createLinearGradient(drawW - 120, 0, drawW + 2, 0);
+      fade.addColorStop(0, 'rgba(18, 13, 10, 0)');
+      fade.addColorStop(0.55, 'rgba(18, 13, 10, 0.70)');
+      fade.addColorStop(1, 'rgba(18, 13, 10, 1)');
+      ctx.fillStyle = fade;
+      ctx.fillRect(drawW - 120, 0, 124, H);
+
+      // Clean solid seamless bridge from photo edge to right espresso canvas
+      const bridge = ctx.createLinearGradient(drawW, 0, drawW + 180, 0);
+      bridge.addColorStop(0, 'rgba(18, 13, 10, 1)');
+      bridge.addColorStop(1, 'rgba(18, 13, 10, 0)');
+      ctx.fillStyle = bridge;
+      ctx.fillRect(drawW, 0, 180, H);
     }
 
-    // Delicate scattered metallic gold flecks along left border area
-    [
-      [148, 344, 2.5], [166, 376, 3.2], [116, 404, 2.2], [194, 412, 2.6],
-      [252, 316, 3.0], [292, 358, 2.1], [312, 416, 3.4], [134, 466, 2.2],
-      [218, 488, 2.8], [344, 528, 2.4], [386, 616, 3.2], [358, 668, 2.6],
-      [982, 162, 2.6], [1048, 210, 3.0], [1018, 294, 2.2],
-    ].forEach(([dx, dy, dr]) => {
-      const gg = ctx.createRadialGradient(dx - dr * 0.3, dy - dr * 0.3, 0.3, dx, dy, dr);
-      gg.addColorStop(0, '#fff4cf');
-      gg.addColorStop(0.55, '#c99b49');
-      gg.addColorStop(1, '#7a541d');
-      ctx.fillStyle = gg;
+    // Soft dark vignette over entire card so golden calligraphy glows brightly
+    const vig = ctx.createRadialGradient(740, 390, 260, 620, 400, 820);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(6, 4, 3, 0.42)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    // --- 3. Diagonal Draping Warm String Fairy Lights (Top-Left & Top-Right) ---
+    const drawFairyStrand = (x0, y0, cx, cy, x1, y1, bulbs) => {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232, 206, 148, 0.46)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(cx, cy, x1, y1);
+      ctx.stroke();
+      for (let i = 1; i <= bulbs; i++) {
+        const t = i / (bulbs + 1);
+        const omt = 1 - t;
+        const bx = omt * omt * x0 + 2 * omt * t * cx + t * t * x1;
+        const by = omt * omt * y0 + 2 * omt * t * cy + t * t * y1;
+        const halo = ctx.createRadialGradient(bx, by, 1, bx, by, 16);
+        halo.addColorStop(0, 'rgba(255, 245, 204, 0.96)');
+        halo.addColorStop(0.32, 'rgba(246, 204, 118, 0.42)');
+        halo.addColorStop(1, 'rgba(246, 204, 118, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(bx, by, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff9df';
+        ctx.beginPath();
+        ctx.arc(bx, by, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+    drawFairyStrand(195, -6, 360, 88, 520, -6, 6);
+    drawFairyStrand(935, -6, 1080, 118, 1210, 210, 6);
+    drawFairyStrand(1010, -6, 1120, 66, 1210, 112, 4);
+
+    // --- 4. Helper: Delicate Champagne-Gold Star-Snowflake Line Art ---
+    const drawGoldLineSnowflake = (cx, cy, r, rot, alpha = 0.92) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = goldLine;
+      ctx.fillStyle = goldLine;
+      ctx.lineWidth = Math.max(1.1, r * 0.032);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(r * 0.9, 0);
+        ctx.stroke();
+        // Diagonal chevron barbs
+        [0.42, 0.66].forEach((pos, idx) => {
+          const sp = idx === 0 ? r * 0.22 : r * 0.14;
+          ctx.beginPath();
+          ctx.moveTo(r * pos, 0);
+          ctx.lineTo(r * (pos + 0.14), -sp);
+          ctx.moveTo(r * pos, 0);
+          ctx.lineTo(r * (pos + 0.14), sp);
+          ctx.stroke();
+        });
+        ctx.beginPath();
+        ctx.arc(r * 0.95, 0, Math.max(1.6, r * 0.055), 0, Math.PI * 2);
+        ctx.fill();
+        // Minor intermediate spoke
+        ctx.rotate(Math.PI / 6);
+        ctx.beginPath();
+        ctx.moveTo(r * 0.18, 0);
+        ctx.lineTo(r * 0.62, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(r * 0.67, 0, Math.max(1.2, r * 0.036), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.12, 0, Math.PI * 2);
+      ctx.fillStyle = '#140f0b';
       ctx.fill();
-    });
+      ctx.stroke();
+      ctx.restore();
+    };
 
-    // --- 4. Warm Chestnut-Brown Serif Headline ("Merry Christmas", correctly spelled!) ---
-    const brownInk = '#74360c';
-    const hx = 636;
+    // Place crisp golden snowflakes around margins matching reference
+    drawGoldLineSnowflake(428, 286, 30, 0.15, 0.88);
+    drawGoldLineSnowflake(394, 178, 17, 0.4, 0.72);
+    drawGoldLineSnowflake(1088, 668, 56, 0.08, 0.92);
+    drawGoldLineSnowflake(1108, 492, 34, 0.25, 0.88);
+    drawGoldLineSnowflake(1168, 578, 22, 0.12, 0.72);
+    drawGoldLineSnowflake(436, 706, 20, 0.22, 0.82);
+    drawGoldLineSnowflake(928, 766, 30, 0.0, 0.85);
+    drawGoldLineSnowflake(1088, 74, 18, 0.3, 0.72);
 
+    // --- 5. Three Delicate Outlined Gold Poinsettia / Winter Lily Blossoms ---
+    const drawGoldBlossom = (fx, fy, fr, rot) => {
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(rot);
+      ctx.strokeStyle = goldLine;
+      ctx.lineWidth = 1.45;
+      ctx.fillStyle = 'rgba(18, 13, 9, 0.55)';
+      const petals = 6;
+      for (let i = 0; i < petals; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI * 2) / petals);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(fr * 0.34, -fr * 0.28, fr * 0.72, -fr * 0.22, fr, 0);
+        ctx.bezierCurveTo(fr * 0.72, fr * 0.22, fr * 0.34, fr * 0.28, 0, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Delicate central vein & side lines
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(fr * 0.18, 0);
+        ctx.lineTo(fr * 0.78, 0);
+        ctx.moveTo(fr * 0.28, -fr * 0.04);
+        ctx.lineTo(fr * 0.56, -fr * 0.10);
+        ctx.moveTo(fr * 0.28, fr * 0.04);
+        ctx.lineTo(fr * 0.56, fr * 0.10);
+        ctx.stroke();
+        ctx.lineWidth = 1.45;
+        ctx.restore();
+      }
+      // Center dotted stamen cluster
+      ctx.fillStyle = '#140f0b';
+      ctx.beginPath();
+      ctx.arc(0, 0, fr * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      for (let d = 0; d < 6; d++) {
+        const a = (d * Math.PI) / 3;
+        ctx.fillStyle = goldLine;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * fr * 0.09, Math.sin(a) * fr * 0.09, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+    drawGoldBlossom(752, 108, 42, -0.2);
+    drawGoldBlossom(698, 166, 36, 0.35);
+    drawGoldBlossom(818, 160, 32, 0.12);
+
+    // --- 6. Geometric Gold Line-Art Christmas Tree & Gift Boxes (Right Edge) ---
     ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = brownInk;
-    ctx.font = '700 80px "Libre Baskerville", "Merriweather", Georgia, serif';
-    ctx.fillText('Merry', hx, 184);
-    ctx.font = '700 78px "Libre Baskerville", "Merriweather", Georgia, serif';
-    ctx.fillText('Christmas', hx, 274);
-
-    // Measure exact M and s anchor positions for the Santa hat & mini red ornament
-    const merryW = ctx.measureText('Merry').width;
-    const xmasW = ctx.measureText('Christmas').width;
-    ctx.restore();
-
-    // Playful Red-and-White Santa Hat perched atop the "M" of "Merry"
-    const hatX = hx - merryW * 0.44;
-    const hatY = 128;
-    ctx.save();
-    ctx.translate(hatX, hatY);
-    ctx.rotate(-0.24);
-    ctx.lineJoin = 'round';
+    ctx.translate(1098, 250);
+    ctx.strokeStyle = goldLine;
+    ctx.lineWidth = 1.55;
     ctx.lineCap = 'round';
-    // Red velvet cap
-    ctx.fillStyle = '#cf1e24';
-    ctx.strokeStyle = '#33120b';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(-26, 2);
-    ctx.bezierCurveTo(-18, -32, 10, -40, 28, -22);
-    ctx.bezierCurveTo(38, -12, 40, -6, 36, 4);
-    ctx.quadraticCurveTo(6, -4, -26, 2);
-    ctx.closePath();
-    ctx.fill();
+    ctx.lineJoin = 'round';
+    // Star topper
+    drawStarShape(ctx, 0, -98, 12, 4.5, 5);
     ctx.stroke();
-    // Soft highlight fold inside hat
-    ctx.fillStyle = 'rgba(255, 190, 170, 0.25)';
+    // Stylized zigzag gold garland tree outline
     ctx.beginPath();
-    ctx.ellipse(2, -18, 12, 6, -0.35, 0, Math.PI * 2);
-    ctx.fill();
-    // Fluffy curved white brim
-    ctx.fillStyle = '#fffdf8';
-    ctx.beginPath();
-    ctx.moveTo(-30, 0);
-    ctx.bezierCurveTo(-10, -10, 14, -10, 32, 0);
-    ctx.bezierCurveTo(36, 10, 28, 18, 14, 15);
-    ctx.bezierCurveTo(0, 19, -16, 16, -28, 13);
-    ctx.bezierCurveTo(-36, 11, -35, 4, -30, 0);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(0, -82);
+    ctx.lineTo(-24, -40);
+    ctx.lineTo(24, -40);
+    ctx.moveTo(-14, -40);
+    ctx.lineTo(-42, 10);
+    ctx.lineTo(42, 10);
+    ctx.moveTo(-26, 10);
+    ctx.lineTo(-56, 66);
+    ctx.lineTo(56, 66);
+    ctx.moveTo(0, -82);
+    ctx.lineTo(24, -40);
+    ctx.moveTo(14, -40);
+    ctx.lineTo(42, 10);
+    ctx.moveTo(26, 10);
+    ctx.lineTo(56, 66);
     ctx.stroke();
-    // Left drooping tip & pom-pom
-    ctx.fillStyle = '#cf1e24';
+    // Diagonal garland strokes + bauble circles
     ctx.beginPath();
-    ctx.moveTo(-22, -16);
-    ctx.quadraticCurveTo(-40, -24, -44, -4);
-    ctx.quadraticCurveTo(-36, 2, -26, -6);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(-18, -56);
+    ctx.lineTo(18, -32);
+    ctx.moveTo(-34, -8);
+    ctx.lineTo(34, 18);
+    ctx.moveTo(-46, 38);
+    ctx.lineTo(46, 64);
     ctx.stroke();
-    ctx.fillStyle = '#fffdf8';
+    [[-12, -48], [16, -24], [-22, -4], [24, 18], [-28, 42], [20, 48]].forEach(([ox, oy]) => {
+      ctx.fillStyle = '#140f0b';
+      ctx.beginPath();
+      ctx.arc(ox, oy, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+    // Outlined geometric gifts below tree
+    ctx.strokeRect(-72, 34, 34, 42);
     ctx.beginPath();
-    ctx.arc(-44, 0, 8.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(-55, 34);
+    ctx.lineTo(-55, 76);
+    ctx.moveTo(-72, 55);
+    ctx.lineTo(-38, 55);
+    ctx.stroke();
+    ctx.strokeRect(24, 46, 36, 30);
+    ctx.beginPath();
+    ctx.moveTo(42, 46);
+    ctx.lineTo(42, 76);
+    ctx.moveTo(24, 61);
+    ctx.lineTo(60, 61);
+    ctx.stroke();
+    // Delicate line-art base horizon
+    ctx.beginPath();
+    ctx.moveTo(-82, 76);
+    ctx.lineTo(82, 76);
     ctx.stroke();
     ctx.restore();
 
-    // Tiny glossy hanging red bauble dangling from bottom of the "s" in "Christmas"
-    const orbX = hx + xmasW * 0.455;
-    const orbY = 304;
-    ctx.save();
-    ctx.strokeStyle = '#9e7030';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(orbX, 276);
-    ctx.lineTo(orbX, orbY - 12);
-    ctx.stroke();
-    ctx.fillStyle = '#c89b44';
-    ctx.fillRect(orbX - 4, orbY - 14, 8, 5);
-    const og = ctx.createRadialGradient(orbX - 4, orbY - 4, 1.5, orbX, orbY, 13);
-    og.addColorStop(0, '#ff686d');
-    og.addColorStop(0.45, '#cb161f');
-    og.addColorStop(1, '#6e080d');
-    ctx.fillStyle = og;
-    ctx.beginPath();
-    ctx.arc(orbX, orbY, 12.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 240, 240, 0.72)';
-    ctx.beginPath();
-    ctx.ellipse(orbX - 4.5, orbY - 4.5, 3.4, 2.2, -0.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // --- 5. Warm Centered Wish Copy Block & Signature (Clear of Baubles & Tree!) ---
+    // --- 7. Warm Ivory & Champagne-Gold Invitation Typography (Center x = 762) ---
+    const cx = 762;
     const cleanReceiver = (receiver || '').trim();
     const cleanSender = (sender || '').trim() || 'A Friend';
-    const textCX = 602;
-    const maxW = 474;
 
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
 
-    let curY = 352;
+    // Top soft ivory intro line
+    ctx.fillStyle = creamText;
+    ctx.font = '400 22px "Lora", "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(isSpecial ? 'A special holiday wish for you' : 'Wishing you a joyful', cx, 234);
+
+    // Sweeping Champagne-Gold Calligraphic "Christmas" + Signature Underline Swoosh
+    ctx.fillStyle = '#f2dfa6';
+    ctx.font = '400 124px "Great Vibes", "Alex Brush", cursive';
+    ctx.shadowColor = 'rgba(242, 214, 134, 0.25)';
+    ctx.shadowBlur = 14;
+    ctx.fillText('Christmas', cx - 6, 348);
+    ctx.shadowBlur = 0;
+
+    // Graceful curved flourish swoosh looping beneath "Christmas"
+    ctx.strokeStyle = '#f0daa0';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 216, 358);
+    ctx.bezierCurveTo(cx - 196, 396, cx + 18, 356, cx + 216, 366);
+    ctx.stroke();
+
+    // Sub-headline beneath swoosh right-offset like "Celebration" in reference
+    ctx.fillStyle = creamText;
+    ctx.font = '400 28px "Lora", Georgia, serif';
+    ctx.fillText('& Happy New Year', cx + 106, 404);
+
+    // Personalized salutation
+    let curY = 454;
     if (cleanReceiver) {
-      ctx.fillStyle = brownInk;
-      ctx.font = 'italic 600 28px "Cormorant Garamond", Georgia, serif';
-      ctx.fillText(isSpecial ? `Dearest ${cleanReceiver},` : `Dear ${cleanReceiver},`, textCX, curY, maxW);
-      curY += 38;
+      ctx.fillStyle = goldLine;
+      ctx.font = 'italic 600 30px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(`For ${cleanReceiver},`, cx, curY, 540);
+      curY += 36;
     }
 
+    // Wish body in warm cream serif
     const rawMsg = (message || DEFAULT_MESSAGE).replace(/\s+/g, ' ').trim();
-    let fontSize = rawMsg.length > 210 ? 19.5 : rawMsg.length > 140 ? 21.5 : 24;
-    ctx.fillStyle = '#4e2912';
-    ctx.font = `400 ${fontSize}px "Outfit", "Crimson Pro", sans-serif`;
-    let lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, maxW, 7);
-    if (lines.length > 6 && fontSize > 18) {
-      fontSize = 18;
-      ctx.font = `400 ${fontSize}px "Outfit", "Crimson Pro", sans-serif`;
-      lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, maxW, 7);
+    let fontSize = rawMsg.length > 210 ? 18 : rawMsg.length > 130 ? 20 : 22;
+    ctx.fillStyle = 'rgba(245, 236, 218, 0.94)';
+    ctx.font = `400 ${fontSize}px "Lora", "Crimson Pro", Georgia, serif`;
+    let lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, 575, 6);
+    if (lines.length > 5 && fontSize > 17) {
+      fontSize = 17;
+      ctx.font = `400 ${fontSize}px "Lora", "Crimson Pro", Georgia, serif`;
+      lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, 590, 6);
     }
-    const lineStep = Math.round(fontSize * 1.44);
-    lines.forEach((line, i) => ctx.fillText(line, textCX, curY + i * lineStep, maxW));
+    const lineStep = Math.round(fontSize * 1.42);
+    lines.forEach((line, i) => ctx.fillText(line, cx, curY + i * lineStep, 600));
 
-    const sigY = Math.min(682, Math.max(598, curY + lines.length * lineStep + 42));
-    ctx.fillStyle = brownInk;
-    ctx.font = '400 52px "Parisienne", "Alex Brush", cursive';
-    ctx.fillText(cleanSender, textCX, sigY, 410);
-    ctx.font = '600 13px "Outfit", sans-serif';
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '2.4px';
-    ctx.fillStyle = 'rgba(116, 54, 12, 0.72)';
-    ctx.fillText('CHRISTMAS  ·  2026', textCX, sigY + 26, 360);
+    // Ornate Gold Filigree Divider Bar with Central Medallion Star
+    const divY = Math.min(646, Math.max(596, curY + lines.length * lineStep + 22));
+    ctx.strokeStyle = goldSoft;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 210, divY);
+    ctx.lineTo(cx - 26, divY);
+    ctx.moveTo(cx + 26, divY);
+    ctx.lineTo(cx + 210, divY);
+    ctx.stroke();
+
+    // Flanking diamond tips
+    ctx.fillStyle = goldLine;
+    [-210, 210].forEach((off) => {
+      ctx.beginPath();
+      ctx.moveTo(cx + off, divY - 5);
+      ctx.lineTo(cx + off + 5, divY);
+      ctx.lineTo(cx + off, divY + 5);
+      ctx.lineTo(cx + off - 5, divY);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Central star circle medallion
+    ctx.fillStyle = '#140f0b';
+    ctx.beginPath();
+    ctx.arc(cx, divY, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = goldLine;
+    drawStarShape(ctx, cx, divY, 8.5, 3, 6);
+    ctx.fill();
+
+    // Bottom Sender Attribution & Date
+    ctx.fillStyle = creamText;
+    ctx.font = '500 17px "Cinzel", "Outfit", serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '3.2px';
+    ctx.fillText(`FROM  ${cleanSender.toUpperCase()}`, cx, divY + 42, 480);
+
+    ctx.fillStyle = goldLine;
+    ctx.font = '400 18px "Lora", Georgia, serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '1.2px';
+    ctx.fillText('December 25  ·  2026', cx, divY + 72, 360);
     ctx.restore();
   }
 
