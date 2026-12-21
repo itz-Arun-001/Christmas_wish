@@ -1854,698 +1854,2016 @@
     ctx.restore();
   }
 
-  // Layout 1: Midnight Gold — Symmetrical Starlit Constellation Keepsake (Cinzel + Cormorant + Great Vibes)
+  // Layout 1: Midnight Gold — Frosty Silver-White & Royal Sapphire Tree, Ribbon, Baubles & Reindeer Crest
   function renderGoldCard(ctx, { sender, receiver, message, isSpecial }) {
-    const bg = ctx.createRadialGradient(600, 240, 70, 600, 420, 780);
-    bg.addColorStop(0, '#142c40');
-    bg.addColorStop(0.58, '#091522');
-    bg.addColorStop(1, '#040910');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 1200, 800);
+    const W = 1200;
+    const H = 800;
 
-    // Constellation network lines & warm stars
-    const constPts = [
-      [140, 155], [220, 118], [305, 168], [245, 225],
-      [965, 140], [1045, 192], [935, 228], [1070, 122],
-    ];
-    ctx.strokeStyle = 'rgba(234, 185, 92, 0.24)';
-    ctx.lineWidth = 1.2;
-    [[0, 1], [1, 2], [2, 3], [0, 3], [4, 5], [5, 6], [4, 7]].forEach(([a, b]) => {
-      ctx.beginPath();
-      ctx.moveTo(constPts[a][0], constPts[a][1]);
-      ctx.lineTo(constPts[b][0], constPts[b][1]);
-      ctx.stroke();
-    });
-    constPts.forEach(([x, y]) => {
-      ctx.fillStyle = '#ffe59c';
-      drawStarShape(ctx, x, y, 7, 2.2, 4);
-      ctx.fill();
-    });
+    // Deterministic RNG so preview & PNG download are identical
+    let seed = 20261224;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
 
-    for (let i = 0; i < 120; i++) {
-      ctx.beginPath();
-      ctx.arc((i * 197) % 1200, (i * 131) % 720, (i % 3) * 0.7 + 0.7, 0, Math.PI * 2);
-      ctx.fillStyle = i % 4 === 0 ? 'rgba(255, 226, 152, 0.62)' : 'rgba(255, 255, 255, 0.34)';
-      ctx.fill();
-    }
+    // --- 1. Luminous Frosty White & Ice-Blue Bokeh Backdrop ---
+    const sky = ctx.createRadialGradient(640, 290, 90, 600, 380, 820);
+    sky.addColorStop(0, '#fcfdff');
+    sky.addColorStop(0.5, '#f0f5fa');
+    sky.addColorStop(0.84, '#dfeaf4');
+    sky.addColorStop(1, '#d2e1ef');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
 
-    // Moonlit rolling horizon silhouette
-    ctx.fillStyle = '#06111c';
-    ctx.beginPath();
-    ctx.moveTo(42, 758);
-    ctx.lineTo(42, 668);
-    ctx.quadraticCurveTo(320, 610, 600, 662);
-    ctx.quadraticCurveTo(910, 710, 1158, 646);
-    ctx.lineTo(1158, 758);
-    ctx.closePath();
-    ctx.fill();
-    drawCardPineTree(ctx, 118, 745, 140, '#091b2b', 'rgba(220,238,252,0.28)');
-    drawCardPineTree(ctx, 1082, 745, 138, '#091b2b', 'rgba(220,238,252,0.28)');
-
-    // Double filigree gold frame + corner arcs
-    ctx.strokeStyle = '#eab95c';
-    ctx.globalAlpha = 0.72;
-    ctx.lineWidth = 2.2;
-    ctx.strokeRect(42, 42, 1116, 716);
-    ctx.globalAlpha = 0.34;
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(54, 54, 1092, 692);
-    ctx.globalAlpha = 1;
-
-    ctx.fillStyle = '#eab95c';
-    drawStarShape(ctx, 600, 106, 28, 8.5, 4);
-    ctx.fill();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#eab95c';
-    ctx.font = '600 20px "Cinzel", Georgia, serif';
-    ctx.fillText(isSpecial ? '✦  SPECIAL CHRISTMAS WISH  ✦' : '✦  MERRY CHRISTMAS 2026  ✦', 600, 168);
-
-    ctx.fillStyle = '#fff3d1';
-    ctx.font = '700 54px "Cinzel", Georgia, serif';
-    ctx.fillText(`Dear ${receiver},`, 600, 248, 960);
-
-    ctx.fillStyle = 'rgba(250, 245, 235, 0.92)';
-    ctx.font = 'italic 500 29px "EB Garamond", Georgia, serif';
-    const lines = wrapCanvasText(ctx, message, 900, 8);
-    const step = lines.length > 6 ? 37 : 44;
-    if (lines.length > 6) ctx.font = 'italic 500 25px "EB Garamond", Georgia, serif';
-    const startY = Math.max(304, 426 - (lines.length * step) / 2);
-    lines.forEach((line, i) => ctx.fillText(line, 600, startY + i * step));
-
-    ctx.fillStyle = 'rgba(250, 245, 235, 0.62)';
-    ctx.font = '500 15px "Cinzel", Georgia, serif';
-    ctx.fillText('WITH WARMEST CHRISTMAS WISHES FROM', 600, 622);
-
-    ctx.fillStyle = '#f5cb73';
-    ctx.font = '400 68px "Great Vibes", Georgia, cursive';
-    ctx.fillText(sender, 600, 692, 580);
-
-    drawCardWaxSeal(ctx, 945, 668, '#961727', '#d9384a');
-  }
-
-  // Layout 2: Antarctic Polar — Asymmetric Frosted Glass Panel + Glacier Peaks + Aurora (Space Grotesk + Sacramento)
-  function renderAntarcticCard(ctx, { sender, receiver, message, isSpecial }) {
-    const bg = ctx.createLinearGradient(0, 0, 1200, 800);
-    bg.addColorStop(0, '#041322');
-    bg.addColorStop(0.45, '#0b324e');
-    bg.addColorStop(1, '#020b15');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 1200, 800);
-
-    // Sweeping Aurora Borealis Curtain Ribbons
-    const aur1 = ctx.createLinearGradient(250, 40, 1100, 380);
-    aur1.addColorStop(0, 'rgba(72, 245, 212, 0.34)');
-    aur1.addColorStop(0.5, 'rgba(92, 198, 255, 0.28)');
-    aur1.addColorStop(1, 'rgba(130, 145, 255, 0.05)');
-    ctx.fillStyle = aur1;
-    ctx.beginPath();
-    ctx.moveTo(0, 220);
-    ctx.bezierCurveTo(320, 40, 640, 280, 1200, 90);
-    ctx.lineTo(1200, 320);
-    ctx.bezierCurveTo(680, 410, 360, 170, 0, 380);
-    ctx.closePath();
-    ctx.fill();
-
-    // Polar Cratered Full Moon Top-Right
-    const moonHalo = ctx.createRadialGradient(990, 155, 20, 990, 155, 160);
-    moonHalo.addColorStop(0, 'rgba(214, 248, 255, 0.38)');
-    moonHalo.addColorStop(1, 'transparent');
-    ctx.fillStyle = moonHalo;
-    ctx.beginPath();
-    ctx.arc(990, 155, 160, 0, Math.PI * 2);
-    ctx.fill();
-    const moonDisc = ctx.createRadialGradient(972, 140, 8, 990, 155, 56);
-    moonDisc.addColorStop(0, '#ffffff');
-    moonDisc.addColorStop(0.65, '#d8f1ff');
-    moonDisc.addColorStop(1, '#7ea8c7');
-    ctx.fillStyle = moonDisc;
-    ctx.beginPath();
-    ctx.arc(990, 155, 54, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Dramatic Antarctic Icebergs & Shimmering Glacial Shelf Bottom-Right
-    ctx.fillStyle = '#072238';
-    ctx.beginPath();
-    ctx.moveTo(0, 800);
-    ctx.lineTo(0, 675);
-    ctx.lineTo(520, 615);
-    ctx.lineTo(740, 520);
-    ctx.lineTo(895, 588);
-    ctx.lineTo(1045, 458);
-    ctx.lineTo(1200, 562);
-    ctx.lineTo(1200, 800);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(218, 245, 255, 0.56)';
+    // Subtle cool blue corner glow washes
     [
-      [1045, 458, 1140, 526, 1052, 548],
-      [740, 520, 825, 565, 748, 586],
-    ].forEach(([x0, y0, x1, y1, x2, y2]) => {
-      ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      ctx.lineTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.closePath();
-      ctx.fill();
-    });
-
-    // Large Crystalline Snowflake Emblem on Open Right Side
-    drawCardSnowflake(ctx, 995, 365, 84, 0.25, 'rgba(195, 240, 255, 0.42)');
-    for (let i = 0; i < 24; i++) {
-      drawCardSnowflake(
-        ctx,
-        820 + (i * 83) % 350,
-        (i * 119) % 740,
-        6 + (i % 4) * 2.5,
-        i * 0.4,
-        'rgba(220, 246, 255, 0.32)'
-      );
-    }
-
-    // Left Frosted Glass Card Slab (Modern Asymmetric Layout)
-    ctx.save();
-    drawRoundedRectPath(ctx, 64, 68, 740, 664, 28);
-    ctx.fillStyle = 'rgba(6, 24, 42, 0.78)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(158, 226, 255, 0.65)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Inner cyan frost stripe on left edge of slab
-    drawRoundedRectPath(ctx, 88, 112, 4, 576, 2);
-    ctx.fillStyle = '#7de8ff';
-    ctx.fill();
-    ctx.restore();
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#8ee6ff';
-    ctx.font = '700 15px "Space Grotesk", sans-serif';
-    ctx.fillText(
-      isSpecial ? "66°33'S  ·  SPECIAL ANTARCTIC KEEPSAKE" : "66°33'S  ·  POLAR WINTER WISH  ·  DEC 25",
-      124,
-      138
-    );
-
-    ctx.fillStyle = '#f2fbff';
-    ctx.font = '700 48px "Space Grotesk", sans-serif';
-    ctx.fillText(`Merry Christmas, ${receiver}`, 124, 212, 640);
-
-    ctx.fillStyle = 'rgba(158, 226, 255, 0.45)';
-    ctx.fillRect(124, 238, 140, 3);
-
-    ctx.fillStyle = 'rgba(236, 248, 255, 0.94)';
-    ctx.font = '400 24px "Outfit", sans-serif';
-    const lines = wrapCanvasText(ctx, message, 625, 8);
-    const step = lines.length > 6 ? 36 : 42;
-    if (lines.length > 6) ctx.font = '400 22px "Outfit", sans-serif';
-    lines.forEach((line, i) => ctx.fillText(line, 124, 305 + i * step));
-
-    ctx.fillStyle = 'rgba(182, 224, 248, 0.74)';
-    ctx.font = '500 15px "Outfit", sans-serif';
-    ctx.fillText('WARMLY SENT ACROSS THE SNOW FROM', 124, 626);
-
-    ctx.fillStyle = '#a9ecff';
-    ctx.font = '700 64px "Caveat", cursive';
-    ctx.fillText(sender, 124, 692, 640);
-  }
-
-  // Layout 3: Snowy Alpine — 3D Glass Snowglobe Postcard Split (Lora + Great Vibes)
-  function renderSnowyCard(ctx, { sender, receiver, message, isSpecial }) {
-    const bg = ctx.createRadialGradient(340, 380, 80, 620, 420, 820);
-    bg.addColorStop(0, '#20415e');
-    bg.addColorStop(0.55, '#0f2336');
-    bg.addColorStop(1, '#050d16');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 1200, 800);
-
-    // Outer frosty postcard border
-    ctx.strokeStyle = 'rgba(226, 244, 255, 0.46)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(38, 38, 1124, 724);
-
-    // Subtle snow flurries in card background
-    for (let i = 0; i < 60; i++) {
-      const sx = (i * 211) % 1200;
-      const sy = (i * 157) % 800;
-      if (i % 4 === 0) drawCardSnowflake(ctx, sx, sy, 8 + (i % 5) * 2, i, 'rgba(232,246,255,0.34)');
-      else {
-        ctx.beginPath();
-        ctx.arc(sx, sy, 1.5 + (i % 3), 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.38)';
-        ctx.fill();
-      }
-    }
-
-    // LEFT: Illustrated 3D Glass Snowglobe on Carved Pedestal
-    const gx = 305;
-    const gy = 370;
-    const gr = 205;
-
-    // Pedestal base
-    const pedGrad = ctx.createLinearGradient(gx - 150, 555, gx + 150, 640);
-    pedGrad.addColorStop(0, '#783b20');
-    pedGrad.addColorStop(0.5, '#4b2210');
-    pedGrad.addColorStop(1, '#261007');
-    ctx.fillStyle = pedGrad;
-    drawRoundedRectPath(ctx, gx - 146, 560, 292, 68, 16);
-    ctx.fill();
-    ctx.strokeStyle = '#eac26b';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Brass plaque on pedestal
-    ctx.fillStyle = '#e7bd61';
-    drawRoundedRectPath(ctx, gx - 68, 578, 136, 30, 6);
-    ctx.fill();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#3b1909';
-    ctx.font = '400 14px "Merriweather", Georgia, serif';
-    ctx.fillText('WINTER · 2026', gx, 598);
-
-    // Clipped Snowglobe Interior Scene
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
-    ctx.clip();
-
-    const globeSky = ctx.createRadialGradient(gx, gy - 40, 20, gx, gy, gr);
-    globeSky.addColorStop(0, '#1e4a70');
-    globeSky.addColorStop(0.68, '#0b2238');
-    globeSky.addColorStop(1, '#04101c');
-    ctx.fillStyle = globeSky;
-    ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
-
-    // Crescent Moon inside globe
-    ctx.fillStyle = '#fff4c8';
-    ctx.beginPath();
-    ctx.arc(gx + 85, gy - 82, 26, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Snowdrifts & Cozy Glowing Chalet + Frosted Pines inside globe
-    ctx.fillStyle = '#dceefa';
-    ctx.beginPath();
-    ctx.arc(gx, gy + 150, 175, Math.PI, 0, false);
-    ctx.fill();
-    drawCardPineTree(ctx, gx - 88, gy + 108, 128, '#113a2f', '#eff8ff');
-    drawCardPineTree(ctx, gx + 92, gy + 114, 118, '#0d3128', '#eff8ff');
-    // Cozy cabin in center of globe
-    ctx.fillStyle = '#3a2216';
-    ctx.fillRect(gx - 38, gy + 58, 76, 56);
-    ctx.fillStyle = '#eef8ff';
-    ctx.beginPath();
-    ctx.moveTo(gx - 48, gy + 60);
-    ctx.lineTo(gx, gy + 24);
-    ctx.lineTo(gx + 48, gy + 60);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#ffd573';
-    ctx.fillRect(gx - 22, gy + 74, 16, 18);
-    ctx.fillRect(gx + 6, gy + 74, 16, 18);
-
-    for (let s = 0; s < 35; s++) {
-      ctx.beginPath();
-      ctx.arc(gx - 180 + (s * 43) % 360, gy - 170 + (s * 67) % 300, 1.8 + (s % 2), 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // Outer Glass Rim & Specular Highlight Arc
-    ctx.save();
-    ctx.strokeStyle = 'rgba(220, 244, 255, 0.72)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.lineWidth = 7;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(gx, gy, gr - 14, -2.5, -1.75);
-    ctx.stroke();
-    ctx.restore();
-
-    // RIGHT COLUMN: Warm Postcard Letter Layout (center x = 845)
-    // Circular North Pole Express Postmark top-right
-    ctx.save();
-    ctx.strokeStyle = 'rgba(226, 242, 255, 0.45)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(1055, 118, 46, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(1055, 118, 38, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(226, 242, 255, 0.65)';
-    ctx.font = '400 9px "Merriweather", Georgia, serif';
-    ctx.fillText('NORTH POLE', 1055, 108);
-    ctx.fillText('DEC 25', 1055, 126);
-    drawCardSnowflake(ctx, 1055, 140, 8, 0, 'rgba(226,242,255,0.65)');
-    ctx.restore();
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#a9dcf9';
-    ctx.font = 'italic 400 18px "Merriweather", Georgia, serif';
-    ctx.fillText(isSpecial ? '✦ Special Alpine Wish' : '✦ Winter Greetings', 575, 152);
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '400 50px "Berkshire Swash", Georgia, serif';
-    ctx.fillText(`Dearest ${receiver},`, 575, 224, 540);
-
-    ctx.fillStyle = 'rgba(240, 249, 255, 0.93)';
-    ctx.font = '400 22px "Merriweather", Georgia, serif';
-    const lines = wrapCanvasText(ctx, message, 540, 8);
-    const step = lines.length > 6 ? 35 : 41;
-    if (lines.length > 6) ctx.font = '400 20px "Merriweather", Georgia, serif';
-    lines.forEach((line, i) => ctx.fillText(line, 575, 286 + i * step));
-
-    ctx.strokeStyle = 'rgba(255, 226, 152, 0.45)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(575, 618);
-    ctx.lineTo(860, 618);
-    ctx.stroke();
-
-    ctx.fillStyle = 'rgba(210, 232, 248, 0.72)';
-    ctx.font = '400 14px "Merriweather", Georgia, serif';
-    ctx.fillText('WARMLY YOURS,', 575, 650);
-
-    ctx.fillStyle = '#ffe59c';
-    ctx.font = '700 58px "Dancing Script", cursive';
-    ctx.fillText(sender, 575, 708, 540);
-  }
-
-  // Layout 4: Royal Velvet — Satin Ribbon Book Cover + Holly Wreath (Playfair Display + Parisienne)
-  function renderCrimsonCard(ctx, { sender, receiver, message, isSpecial }) {
-    const bg = ctx.createRadialGradient(720, 380, 60, 640, 400, 780);
-    bg.addColorStop(0, '#541527');
-    bg.addColorStop(0.58, '#280914');
-    bg.addColorStop(1, '#0d0206');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 1200, 800);
-
-    // Subtle damask diagonal shimmer ribs
-    ctx.strokeStyle = 'rgba(255, 212, 168, 0.04)';
-    ctx.lineWidth = 22;
-    for (let x = -400; x < 1400; x += 64) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x + 420, 800);
-      ctx.stroke();
-    }
-
-    // LEFT VERTICAL CRIMSON VELVET RIBBON BANNER + SWALLOWTAIL END
-    const ribGrad = ctx.createLinearGradient(84, 0, 264, 0);
-    ribGrad.addColorStop(0, '#6e0d1a');
-    ribGrad.addColorStop(0.5, '#b81d30');
-    ribGrad.addColorStop(1, '#580914');
-    ctx.fillStyle = ribGrad;
-    ctx.beginPath();
-    ctx.moveTo(84, 0);
-    ctx.lineTo(264, 0);
-    ctx.lineTo(264, 710);
-    ctx.lineTo(174, 652);
-    ctx.lineTo(84, 710);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#f5ca74';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(94, -4, 160, 690);
-
-    // Botanical Evergreen & Holly Berry Wreath Emblem over Ribbon
-    const wx = 174;
-    const wy = 235;
-    for (let i = 0; i < 18; i++) {
-      const a = (i / 18) * Math.PI * 2;
-      const lx = wx + Math.cos(a) * 66;
-      const ly = wy + Math.sin(a) * 66;
-      ctx.save();
-      ctx.translate(lx, ly);
-      ctx.rotate(a + 0.5);
-      ctx.fillStyle = i % 2 === 0 ? '#18543e' : '#267859';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 18, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      if (i % 3 === 0) {
-        ctx.fillStyle = '#ff384d';
-        ctx.beginPath();
-        ctx.arc(lx + Math.cos(a) * 6, ly + Math.sin(a) * 6, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.fillStyle = '#ffe59c';
-    drawStarShape(ctx, wx, wy, 24, 9, 4);
-    ctx.fill();
-
-    // Right Editorial Frame & Playfair Display Typography (center x = 735)
-    ctx.strokeStyle = 'rgba(245, 202, 116, 0.52)';
-    ctx.lineWidth = 1.8;
-    ctx.strokeRect(320, 48, 832, 704);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#f5ca74';
-    ctx.font = '700 15px "Libre Baskerville", Georgia, serif';
-    ctx.fillText(isSpecial ? 'A PRIVATE HOLIDAY KEEPSAKE' : 'SEASONAL EDITION · CHRISTMAS 2026', 736, 130);
-
-    ctx.fillStyle = '#fff2df';
-    ctx.font = '700 54px "Playfair Display", Georgia, serif';
-    ctx.fillText(`Merry Christmas,`, 736, 202);
-    ctx.font = 'italic 700 54px "Playfair Display", Georgia, serif';
-    ctx.fillStyle = '#ffcf86';
-    ctx.fillText(`${receiver}`, 736, 266, 720);
-
-    ctx.fillStyle = 'rgba(255, 244, 236, 0.92)';
-    ctx.font = 'italic 400 23px "Libre Baskerville", Georgia, serif';
-    const lines = wrapCanvasText(ctx, message, 700, 7);
-    const step = lines.length > 5 ? 38 : 44;
-    if (lines.length > 5) ctx.font = 'italic 400 21px "Libre Baskerville", Georgia, serif';
-    const startY = Math.max(330, 438 - (lines.length * step) / 2);
-    lines.forEach((line, i) => ctx.fillText(line, 736, startY + i * step));
-
-    ctx.fillStyle = 'rgba(248, 214, 196, 0.72)';
-    ctx.font = '400 14px "Libre Baskerville", Georgia, serif';
-    ctx.fillText('WITH LOVE & WARMEST WISHES FROM', 736, 622);
-
-    ctx.fillStyle = '#f8cc7c';
-    ctx.font = '400 66px "Alex Brush", cursive';
-    ctx.fillText(sender, 736, 692, 500);
-
-    drawCardWaxSeal(ctx, 1055, 675, '#7e0f1d', '#dc3449');
-  }
-
-  // Layout 5: Pine Wreath / Forest — Botanical Archway Window + Dangling Fairy Lights (Lora + Sacramento)
-  function renderEmeraldCard(ctx, { sender, receiver, message, isSpecial }) {
-    const bg = ctx.createRadialGradient(600, 320, 70, 600, 420, 780);
-    bg.addColorStop(0, '#124a40');
-    bg.addColorStop(0.55, '#072222');
-    bg.addColorStop(1, '#020b0e');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 1200, 800);
-
-    // Warm forest bokeh fairy orbs outside window
-    [
-      [110, 180, 44, 'rgba(255, 224, 144, 0.16)'],
-      [1095, 210, 52, 'rgba(130, 243, 214, 0.14)'],
-      [130, 580, 62, 'rgba(130, 243, 214, 0.12)'],
-      [1070, 610, 48, 'rgba(255, 224, 144, 0.15)'],
-    ].forEach(([bx, by, br, bc]) => {
-      const g = ctx.createRadialGradient(bx, by, 4, bx, by, br);
-      g.addColorStop(0, bc);
+      [110, 80, 340, 'rgba(165, 206, 240, 0.24)'],
+      [1080, 120, 360, 'rgba(175, 210, 242, 0.20)'],
+      [540, 40, 280, 'rgba(205, 228, 248, 0.18)'],
+    ].forEach(([gx, gy, gr, gc]) => {
+      const g = ctx.createRadialGradient(gx, gy, 10, gx, gy, gr);
+      g.addColorStop(0, gc);
       g.addColorStop(1, 'transparent');
       ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    });
+
+    // Dreamy large soft white bokeh lights
+    [
+      [140, 240, 120, 0.58],
+      [96, 460, 86, 0.65],
+      [480, 110, 140, 0.52],
+      [560, 230, 95, 0.62],
+      [760, 145, 110, 0.52],
+      [1035, 205, 130, 0.48],
+      [995, 480, 118, 0.72],
+      [1135, 365, 92, 0.54],
+      [285, 145, 68, 0.55],
+      [410, 320, 74, 0.5],
+      [660, 505, 62, 0.62],
+      [885, 520, 78, 0.55],
+      [205, 540, 52, 0.5],
+    ].forEach(([bx, by, br, ba]) => {
+      const bg = ctx.createRadialGradient(bx, by, br * 0.1, bx, by, br);
+      bg.addColorStop(0, `rgba(255, 255, 255, ${ba})`);
+      bg.addColorStop(0.75, `rgba(255, 255, 255, ${(ba * 0.42).toFixed(2)})`);
+      bg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = bg;
       ctx.beginPath();
       ctx.arc(bx, by, br, 0, Math.PI * 2);
       ctx.fill();
     });
 
-    // Cathedral Arch Window Silhouette
-    ctx.save();
+    // Frosted reflective studio tabletop
+    const floorY = 696;
+    const floorGrad = ctx.createLinearGradient(0, floorY - 8, 0, H);
+    floorGrad.addColorStop(0, '#dfe9f3');
+    floorGrad.addColorStop(0.18, '#f6f9fc');
+    floorGrad.addColorStop(0.55, '#eaf1f7');
+    floorGrad.addColorStop(1, '#d3dfec');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, floorY, W, H - floorY);
+
+    ctx.strokeStyle = 'rgba(130, 165, 204, 0.30)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(180, 745);
-    ctx.lineTo(180, 330);
-    ctx.arc(600, 330, 420, Math.PI, 0, false);
-    ctx.lineTo(1020, 745);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(5, 22, 20, 0.78)';
-    ctx.fill();
-    ctx.strokeStyle = '#9cf5da';
-    ctx.lineWidth = 2.4;
+    ctx.moveTo(0, floorY);
+    ctx.lineTo(W, floorY);
     ctx.stroke();
 
-    // Inner gold arch border
-    ctx.beginPath();
-    ctx.moveTo(196, 730);
-    ctx.lineTo(196, 330);
-    ctx.arc(600, 330, 404, Math.PI, 0, false);
-    ctx.lineTo(1004, 730);
-    ctx.closePath();
-    ctx.strokeStyle = 'rgba(234, 185, 92, 0.58)';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-
-    // Evergreen Pine Garland + Glowing Fairy Bulbs Tracing Upper Arch
-    for (let deg = 195; deg <= 345; deg += 11) {
-      const rad = (deg * Math.PI) / 180;
-      const px = 600 + Math.cos(rad) * 412;
-      const py = 330 + Math.sin(rad) * 412;
-      ctx.fillStyle = deg % 2 === 0 ? '#185942' : '#26785a';
+    // Soft blurred tabletop reflections under ornaments & tree
+    const addReflection = (rx, ry, rw, rh, alpha) => {
+      const rg = ctx.createRadialGradient(rx, ry, 4, rx, ry, rw);
+      rg.addColorStop(0, `rgba(18, 62, 148, ${alpha})`);
+      rg.addColorStop(0.55, `rgba(60, 108, 190, ${(alpha * 0.42).toFixed(3)})`);
+      rg.addColorStop(1, 'rgba(18, 62, 148, 0)');
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.scale(1, rh / rw);
+      ctx.fillStyle = rg;
       ctx.beginPath();
-      ctx.arc(px, py, 16, 0, Math.PI * 2);
+      ctx.arc(0, 0, rw, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    };
+    addReflection(344, 720, 178, 34, 0.16);
+    addReflection(118, 728, 56, 28, 0.18);
+    addReflection(602, 726, 60, 26, 0.14);
+    addReflection(856, 730, 56, 30, 0.18);
+    addReflection(1110, 726, 56, 28, 0.14);
 
-      // Dangling golden / ruby twinkle bulbs every second tuft
-      if (deg % 22 === 0) {
-        const bulbY = py + 24;
-        ctx.strokeStyle = 'rgba(234, 185, 92, 0.55)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(px, py + 8);
-        ctx.lineTo(px, bulbY);
-        ctx.stroke();
-        ctx.fillStyle = deg % 44 === 0 ? '#ff697a' : '#ffe696';
-        ctx.beginPath();
-        ctx.arc(px, bulbY + 5, 6.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+    // --- 2. Royal-Blue Bottle-Brush / Tinsel Hero Christmas Tree (left focal point) ---
+    const tx = 342;
+    const tTop = 212;
+    const tBase = 696;
+    const tH = tBase - tTop;
+    const maxHalfW = 196;
+
+    // Ground contact shadow
+    const treeSh = ctx.createRadialGradient(tx, tBase + 2, 16, tx, tBase + 2, maxHalfW * 0.96);
+    treeSh.addColorStop(0, 'rgba(6, 20, 58, 0.34)');
+    treeSh.addColorStop(0.6, 'rgba(10, 38, 102, 0.16)');
+    treeSh.addColorStop(1, 'rgba(10, 38, 102, 0)');
+    ctx.save();
+    ctx.translate(tx, tBase + 2);
+    ctx.scale(1, 0.14);
+    ctx.fillStyle = treeSh;
+    ctx.beginPath();
+    ctx.arc(0, 0, maxHalfW * 0.96, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
 
+    // Deep midnight sapphire core cone behind needles
+    const coreGrad = ctx.createLinearGradient(tx - maxHalfW, tTop, tx + maxHalfW, tBase);
+    coreGrad.addColorStop(0, '#072263');
+    coreGrad.addColorStop(0.45, '#0b3599');
+    coreGrad.addColorStop(0.75, '#041747');
+    coreGrad.addColorStop(1, '#020b28');
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.moveTo(tx, tTop);
+    for (let i = 1; i <= 24; i++) {
+      const f = i / 24;
+      const w = maxHalfW * Math.pow(f, 0.92) * (0.8 + 0.14 * Math.sin(i * 2.1));
+      ctx.lineTo(tx + w, tTop + f * tH);
+    }
+    ctx.lineTo(tx, tBase);
+    for (let i = 24; i >= 1; i--) {
+      const f = i / 24;
+      const w = maxHalfW * Math.pow(f, 0.92) * (0.8 + 0.14 * Math.cos(i * 2.3));
+      ctx.lineTo(tx - w, tTop + f * tH);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Dense sparkling royal-blue bottle-brush bristle needles
+    const tiers = 46;
+    const needlePalette = ['#031133', '#062266', '#0c3da8', '#1554d6', '#3276f2', '#9ac5ff', '#eef6ff'];
+    ctx.lineCap = 'round';
+    for (let row = 0; row < tiers; row++) {
+      const f = row / (tiers - 1);
+      const y = tTop + f * (tH - 4);
+      const rowW = 6 + maxHalfW * Math.pow(f, 0.92) * (0.94 + 0.1 * Math.sin(row * 1.9));
+      const count = Math.max(18, Math.round(rowW * 0.72));
+      for (let i = 0; i < count; i++) {
+        const u = (rand() * 2 - 1) * 0.98;
+        const bx = tx + u * rowW * 0.88;
+        const by = y + (rand() - 0.5) * 14;
+        const ang = (u >= 0 ? 0.15 : Math.PI - 0.15) + (u * 0.35) + (rand() - 0.5) * 0.95;
+        const len = 10 + rand() * (14 + f * 18);
+        const edgeBoost = Math.abs(u) > 0.66 ? 1 : 0;
+        const pick = rand();
+        let colIdx = 1;
+        if (pick < 0.22) colIdx = 0;
+        else if (pick < 0.48) colIdx = 1;
+        else if (pick < 0.72) colIdx = 2;
+        else if (pick < 0.88) colIdx = 3 + edgeBoost;
+        else if (pick < 0.96) colIdx = 4 + edgeBoost;
+        else colIdx = 6;
+        ctx.strokeStyle = needlePalette[Math.min(6, colIdx)];
+        ctx.lineWidth = colIdx >= 5 ? 1.15 : 1.7 + rand() * 0.9;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(ang) * len, by + Math.sin(ang) * len * 0.58 + 3);
+        ctx.stroke();
+      }
+    }
+
+    // Thick glittering silver-white spiral garland ribbon wrapping upward around tree
+    const wraps = [
+      { yL: 288, yR: 320, f: 0.19, w: 13 },
+      { yL: 356, yR: 398, f: 0.35, w: 16 },
+      { yL: 432, yR: 484, f: 0.52, w: 19 },
+      { yL: 512, yR: 572, f: 0.69, w: 22 },
+      { yL: 594, yR: 656, f: 0.86, w: 24 },
+    ];
+    wraps.forEach((seg) => {
+      const halfSpan = maxHalfW * Math.pow(seg.f, 0.92) * 0.92;
+      const xL = tx - halfSpan;
+      const xR = tx + halfSpan;
+      const ctrlY = (seg.yL + seg.yR) / 2 + 24 * seg.f;
+
+      // Soft shadow beneath garland band
+      ctx.save();
+      ctx.strokeStyle = 'rgba(2, 10, 32, 0.58)';
+      ctx.lineWidth = seg.w + 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(xL, seg.yL + 5);
+      ctx.quadraticCurveTo(tx, ctrlY + 6, xR, seg.yR + 5);
+      ctx.stroke();
+
+      // Main silver-ice glitter ribbon body
+      const gg = ctx.createLinearGradient(xL, seg.yL, xR, seg.yR);
+      gg.addColorStop(0, '#7290b6');
+      gg.addColorStop(0.24, '#e6eef8');
+      gg.addColorStop(0.54, '#c7d6e9');
+      gg.addColorStop(0.78, '#f5f9ff');
+      gg.addColorStop(1, '#58759b');
+      ctx.strokeStyle = gg;
+      ctx.lineWidth = seg.w;
+      ctx.beginPath();
+      ctx.moveTo(xL, seg.yL);
+      ctx.quadraticCurveTo(tx, ctrlY, xR, seg.yR);
+      ctx.stroke();
+
+      // Subtle sparkle micro-glitter along garland curve
+      const dots = Math.round(halfSpan * 1.1);
+      for (let i = 0; i < dots; i++) {
+        const t = rand();
+        const omt = 1 - t;
+        const px = omt * omt * xL + 2 * omt * t * tx + t * t * xR;
+        const py = omt * omt * seg.yL + 2 * omt * t * ctrlY + t * t * seg.yR + (rand() - 0.5) * (seg.w - 2);
+        const bright = rand();
+        ctx.fillStyle = bright > 0.65 ? '#ffffff' : bright > 0.35 ? '#bcd6f5' : '#2a569e';
+        ctx.fillRect(px, py, 1.5 + rand() * 1.8, 1.5 + rand() * 1.4);
+      }
+      ctx.restore();
+    });
+
+    // Crisp pinpoint specular glints on royal-blue tree tips
+    for (let i = 0; i < 65; i++) {
+      const f = 0.08 + rand() * 0.88;
+      const rw = maxHalfW * Math.pow(f, 0.92) * 0.92;
+      const gx = tx + (rand() * 2 - 1) * rw;
+      const gy = tTop + f * tH;
+      const gr = 1 + rand() * 2.1;
+      ctx.fillStyle = `rgba(235, 245, 255, ${(0.5 + rand() * 0.45).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3D Faceted Metallic Royal-Blue & Silver Star Topper
+    const stX = tx;
+    const stY = tTop - 22;
+    const stOuter = 38;
+    const stInner = 15;
+    const stPts = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const r = i % 2 === 0 ? stOuter : stInner;
+      stPts.push([stX + Math.cos(a) * r, stY + Math.sin(a) * r]);
+    }
+    ctx.save();
+    ctx.shadowColor = 'rgba(8, 36, 108, 0.35)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 4;
+    for (let i = 0; i < 10; i++) {
+      const p1 = stPts[i];
+      const p2 = stPts[(i + 1) % 10];
+      const lightFacets = [0, 9, 2, 7];
+      const darkFacets = [4, 5, 6, 3];
+      ctx.fillStyle = lightFacets.includes(i)
+        ? i % 2 === 0 ? '#dcecff' : '#7eaef7'
+        : darkFacets.includes(i)
+          ? i % 2 === 0 ? '#051f66' : '#0a3aa8'
+          : i % 2 === 0 ? '#1c5ed8' : '#072a82';
+      ctx.beginPath();
+      ctx.moveTo(stX, stY);
+      ctx.lineTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.strokeStyle = '#041a52';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    stPts.forEach(([px, py], idx) => (idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.closePath();
+    ctx.stroke();
+
+    // --- 3. Helper: Glossy Metallic Royal-Blue Glass Bauble ---
+    const drawRoyalBauble = (cx, cy, r, style) => {
+      // Contact shadow
+      ctx.save();
+      ctx.translate(cx, cy + r + 2);
+      ctx.scale(1, 0.16);
+      const sg = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 0.9);
+      sg.addColorStop(0, 'rgba(6, 20, 62, 0.36)');
+      sg.addColorStop(1, 'transparent');
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Silver hanging ring + fluted metallic cap
+      ctx.strokeStyle = '#9aaec2';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy - r - 12, 6, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const capW = r * 0.36;
+      const capH = r * 0.22;
+      const capG = ctx.createLinearGradient(cx - capW / 2, 0, cx + capW / 2, 0);
+      capG.addColorStop(0, '#5a6a7d');
+      capG.addColorStop(0.32, '#eaf2fa');
+      capG.addColorStop(0.68, '#8fa2b8');
+      capG.addColorStop(1, '#3d4c5e');
+      ctx.fillStyle = capG;
+      drawRoundedRectPath(ctx, cx - capW / 2, cy - r - capH * 0.65, capW, capH, 3);
+      ctx.fill();
+
+      // Sphere shading
+      const og = ctx.createRadialGradient(cx - r * 0.34, cy - r * 0.36, r * 0.08, cx, cy, r * 1.04);
+      if (style === 'matte') {
+        og.addColorStop(0, '#4f8bf7');
+        og.addColorStop(0.45, '#0d44bf');
+        og.addColorStop(0.84, '#05226d');
+        og.addColorStop(1, '#02103b');
+      } else {
+        og.addColorStop(0, '#72adff');
+        og.addColorStop(0.34, '#1454de');
+        og.addColorStop(0.76, '#072a82');
+        og.addColorStop(1, '#02123d');
+      }
+      ctx.fillStyle = og;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Curved soft studio window reflection highlight
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = 'rgba(235, 245, 255, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(cx - r * 0.34, cy - r * 0.32, r * 0.24, r * 0.34, 0.52, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(cx - r * 0.38, cy - r * 0.40, r * 0.12, r * 0.16, 0.52, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Soft icy rim bounce at bottom right
+      ctx.fillStyle = 'rgba(130, 185, 255, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(cx + r * 0.28, cy + r * 0.42, r * 0.34, r * 0.16, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (style === 'snowflake') {
+        drawCardSnowflake(ctx, cx + r * 0.06, cy - r * 0.54, r * 0.32, 0.18, 'rgba(240, 248, 255, 0.78)');
+        drawCardSnowflake(ctx, cx + r * 0.56, cy - r * 0.18, r * 0.24, 0.42, 'rgba(240, 248, 255, 0.58)');
+      } else if (style === 'glitter') {
+        for (let i = 0; i < 160; i++) {
+          const a = rand() * Math.PI * 2;
+          const d = Math.sqrt(rand()) * r * 0.96;
+          ctx.fillStyle = rand() < 0.65 ? 'rgba(225, 240, 255, 0.75)' : 'rgba(92, 160, 255, 0.7)';
+          ctx.fillRect(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 1.8, 1.8);
+        }
+      }
+      ctx.restore();
+    };
+
+    // --- 4. Flowing Sinuous Royal-Blue Glitter Ribbon (Weaved Around Baubles!) ---
+    const drawRibbonSegment = (p0, cp1, cp2, p1, halfW, shadeDark) => {
+      const steps = 68;
+      const topPts = [];
+      const botPts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const omt = 1 - t;
+        const x = omt ** 3 * p0[0] + 3 * omt ** 2 * t * cp1[0] + 3 * omt * t ** 2 * cp2[0] + t ** 3 * p1[0];
+        const y = omt ** 3 * p0[1] + 3 * omt ** 2 * t * cp1[1] + 3 * omt * t ** 2 * cp2[1] + t ** 3 * p1[1];
+        // Vertical ribbon twist perspective factor
+        const tilt = 0.72 + 0.34 * Math.sin(t * Math.PI);
+        topPts.push([x, y - halfW * tilt]);
+        botPts.push([x, y + halfW * tilt]);
+      }
+
+      const traceRibbon = () => {
+        ctx.beginPath();
+        ctx.moveTo(topPts[0][0], topPts[0][1]);
+        for (let i = 1; i < topPts.length; i++) ctx.lineTo(topPts[i][0], topPts[i][1]);
+        for (let i = botPts.length - 1; i >= 0; i--) ctx.lineTo(botPts[i][0], botPts[i][1]);
+        ctx.closePath();
+      };
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(4, 18, 56, 0.30)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 6;
+      traceRibbon();
+      const rg = ctx.createLinearGradient(p0[0], p0[1] - halfW, p1[0], p1[1] + halfW);
+      if (shadeDark) {
+        rg.addColorStop(0, '#041647');
+        rg.addColorStop(0.5, '#093496');
+        rg.addColorStop(1, '#041a52');
+      } else {
+        rg.addColorStop(0, '#0b38a6');
+        rg.addColorStop(0.32, '#2466ea');
+        rg.addColorStop(0.65, '#0f44be');
+        rg.addColorStop(1, '#1e5de0');
+      }
+      ctx.fillStyle = rg;
+      ctx.fill();
+      ctx.restore();
+
+      // Sparkly mesh glitter texture inside ribbon
+      ctx.save();
+      traceRibbon();
+      ctx.clip();
+      const count = shadeDark ? 180 : 340;
+      for (let i = 0; i < count; i++) {
+        const t = rand();
+        const omt = 1 - t;
+        const rx = omt ** 3 * p0[0] + 3 * omt ** 2 * t * cp1[0] + 3 * omt * t ** 2 * cp2[0] + t ** 3 * p1[0];
+        const ry = omt ** 3 * p0[1] + 3 * omt ** 2 * t * cp1[1] + 3 * omt * t ** 2 * cp2[1] + t ** 3 * p1[1];
+        const wy = (rand() * 2 - 1) * halfW * 1.05;
+        ctx.fillStyle =
+          rand() < 0.58 ? 'rgba(245, 250, 255, 0.85)' : 'rgba(138, 194, 255, 0.72)';
+        const sz = rand() < 0.8 ? 1.8 : 2.9;
+        ctx.fillRect(rx, ry + wy, sz, sz);
+      }
+      ctx.restore();
+
+      // Crisp glittering silver-white stitched ribbon borders
+      ctx.save();
+      ctx.strokeStyle = shadeDark ? 'rgba(165, 200, 238, 0.72)' : 'rgba(235, 245, 255, 0.94)';
+      ctx.lineWidth = shadeDark ? 2.6 : 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      topPts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      ctx.stroke();
+      ctx.beginPath();
+      botPts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // One continuous smooth S-wave ribbon weaving cleanly behind/in-front of baubles
+    // Back segments (tucked behind Bauble 2 @ x=602 and Bauble 4 @ x=1112)
+    drawRibbonSegment([522, 650], [568, 594], [642, 596], [690, 650], 24, true);
+    drawRibbonSegment([1022, 636], [1072, 588], [1142, 590], [1206, 646], 24, true);
+
+    // Draw all 4 glossy royal-blue ornaments along the frosted tabletop
+    drawRoyalBauble(116, 644, 52, 'snowflake');
+    drawRoyalBauble(602, 626, 56, 'glitter');
+    drawRoyalBauble(858, 638, 54, 'matte');
+    drawRoyalBauble(1112, 632, 54, 'glitter');
+
+    // Front segments (seamless continuous joins across crests & valleys!)
+    drawRibbonSegment([250, 686], [336, 566], [426, 578], [526, 652], 25, false);
+    drawRibbonSegment([522, 650], [562, 696], [648, 696], [694, 646], 23, false);
+    drawRibbonSegment([690, 650], [748, 568], [806, 568], [872, 652], 25, false);
+    drawRibbonSegment([868, 648], [924, 704], [978, 702], [1026, 634], 23, false);
+    drawRibbonSegment([1022, 636], [1074, 696], [1144, 696], [1208, 642], 24, false);
+
+    // --- 5. Ornate Royal-Sapphire "MERRY CHRISTMAS" Crest + Leaping Reindeer ---
+    const blueInk = '#04308f';
+    const blueDeep = '#02226e';
+    const hx = 842;
+
+    // Helper: sleek silhouetted leaping reindeer (facing right when dir=1, left when dir=-1)
+    const drawLeapingReindeer = (rx, ry, scale, dir) => {
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.scale(dir * scale, scale);
+      ctx.fillStyle = blueInk;
+
+      // Body, arched neck & head
+      ctx.beginPath();
+      ctx.moveTo(-26, 2);
+      ctx.bezierCurveTo(-18, -10, -2, -10, 12, -8);
+      ctx.bezierCurveTo(18, -16, 21, -24, 24, -27);
+      // Muzzle & ears
+      ctx.lineTo(31, -25);
+      ctx.lineTo(29, -21);
+      ctx.lineTo(23, -20);
+      ctx.bezierCurveTo(22, -12, 20, -4, 16, 3);
+      ctx.bezierCurveTo(8, 10, -10, 10, -20, 7);
+      // Tail flick
+      ctx.lineTo(-29, 3);
+      ctx.closePath();
+      ctx.fill();
+
+      // Raised front forelegs
+      ctx.strokeStyle = blueInk;
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(12, 2);
+      ctx.lineTo(24, 10);
+      ctx.lineTo(18, 22);
+      ctx.moveTo(15, 2);
+      ctx.lineTo(28, 3);
+      ctx.lineTo(32, 13);
+      // Trailing hind legs sweeping gracefully down to flourish
+      ctx.moveTo(-18, 4);
+      ctx.lineTo(-30, 18);
+      ctx.lineTo(-38, 30);
+      ctx.moveTo(-14, 5);
+      ctx.lineTo(-23, 21);
+      ctx.lineTo(-28, 32);
+      ctx.stroke();
+
+      // Branching antlers
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(22, -26);
+      ctx.quadraticCurveTo(14, -36, 4, -39);
+      ctx.moveTo(14, -34);
+      ctx.lineTo(15, -42);
+      ctx.moveTo(9, -37);
+      ctx.lineTo(7, -43);
+      ctx.moveTo(20, -25);
+      ctx.quadraticCurveTo(18, -33, 12, -37);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // Decorative calligraphic crest flourish arcs framing MERRY CHRISTMAS (shifted up 34px for generous body clearance)
+    ctx.save();
+    ctx.translate(0, -34);
+    ctx.strokeStyle = blueInk;
+    ctx.lineCap = 'round';
+    ctx.fillStyle = blueInk;
+
+    // Upper sweeping arch loop above MERRY
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(762, 162);
+    ctx.bezierCurveTo(816, 108, 916, 114, 962, 166);
+    ctx.stroke();
+
+    // Flowing side flourish tendrils curling into the reindeer paths
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(646, 266);
+    ctx.bezierCurveTo(604, 240, 622, 198, 678, 224);
+    ctx.moveTo(1038, 266);
+    ctx.bezierCurveTo(1080, 240, 1062, 198, 1006, 224);
+    ctx.stroke();
+
+    // Bottom sweeping cradle flourish below CHRISTMAS
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    ctx.moveTo(640, 314);
+    ctx.bezierCurveTo(626, 370, 706, 396, 796, 376);
+    ctx.bezierCurveTo(876, 358, 964, 390, 1044, 364);
+    ctx.bezierCurveTo(1078, 352, 1084, 316, 1054, 304);
+    ctx.stroke();
+
+    // Delicate inner decorative scroll curl left & right
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(710, 358);
+    ctx.bezierCurveTo(682, 368, 672, 346, 688, 340);
+    ctx.moveTo(966, 358);
+    ctx.bezierCurveTo(996, 368, 1008, 344, 990, 338);
+    ctx.stroke();
+
+    // Tiny hanging miniature bauble tucked cleanly inside bottom crest loop (below I)
+    ctx.strokeStyle = blueInk;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.arc(hx - 24, 346, 26, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = blueInk;
+    ctx.beginPath();
+    ctx.arc(hx - 24, 350, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(hx - 29, 329, 10, 6);
+    ctx.strokeStyle = '#edf4fc';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(hx - 27, 346, 6, Math.PI * 0.9, Math.PI * 1.45);
+    ctx.stroke();
+
+    // Two leaping reindeer prancing atop the left and right flanks
+    drawLeapingReindeer(658, 224, 0.92, 1);
+    drawLeapingReindeer(1024, 224, 0.92, -1);
+
+    // Bold high-contrast Royal Sapphire "MERRY" & "CHRISTMAS"
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#9cf5da';
-    ctx.font = '700 17px "Philosopher", Georgia, serif';
-    ctx.fillText(isSpecial ? '✦  ENCHANTED FOREST WISH  ✦' : '✦  EVERGREEN BLESSINGS  ✦', 600, 215);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = blueInk;
 
-    ctx.fillStyle = '#f2fff9';
-    ctx.font = 'italic 700 52px "Philosopher", Georgia, serif';
-    ctx.fillText(`Dear ${receiver},`, 600, 286, 740);
+    ctx.save();
+    ctx.translate(hx, 232);
+    ctx.scale(0.84, 1.16);
+    ctx.font = '700 84px "Playfair Display", "Bodoni Moda", "Cinzel", Georgia, serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
+    ctx.fillText('MERRY', 0, 0);
+    ctx.restore();
 
-    ctx.fillStyle = 'rgba(236, 252, 246, 0.92)';
-    ctx.font = 'italic 400 26px "Lora", Georgia, serif';
-    const lines = wrapCanvasText(ctx, message, 720, 7);
-    const step = lines.length > 5 ? 38 : 44;
-    if (lines.length > 5) ctx.font = 'italic 400 23px "Lora", Georgia, serif';
-    const startY = Math.max(345, 445 - (lines.length * step) / 2);
-    lines.forEach((line, i) => ctx.fillText(line, 600, startY + i * step));
+    ctx.save();
+    ctx.translate(hx, 312);
+    ctx.scale(0.74, 1.18);
+    ctx.fillStyle = blueDeep;
+    ctx.font = '700 82px "Playfair Display", "Bodoni Moda", "Cinzel", Georgia, serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
+    ctx.fillText('CHRISTMAS', 0, 0);
+    ctx.restore();
+    ctx.restore();
 
-    ctx.fillStyle = 'rgba(182, 234, 216, 0.74)';
-    ctx.font = '700 15px "Philosopher", Georgia, serif';
-    ctx.fillText('WITH EVERGREEN WARMTH FROM', 600, 622);
+    // --- 6. Clean Modern Wish Copy Block (Right Column, matching reference with no overlap!) ---
+    const textX = 626;
+    const maxTextW = 496;
+    const cleanReceiver = (receiver || '').trim();
+    const cleanSender = (sender || '').trim() || 'A Friend';
+    const rawMsg = (message || DEFAULT_MESSAGE).replace(/\s+/g, ' ').trim();
 
-    ctx.fillStyle = '#f5d27a';
-    ctx.font = '400 68px "Sacramento", cursive';
-    ctx.fillText(sender, 600, 692, 740);
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+
+    let curY = 392;
+    if (cleanReceiver) {
+      ctx.fillStyle = blueInk;
+      ctx.font = '700 21px "Plus Jakarta Sans", "Outfit", sans-serif';
+      ctx.fillText(isSpecial ? `Dearest ${cleanReceiver},` : `Dear ${cleanReceiver},`, textX, curY, maxTextW);
+      curY += 30;
+    }
+
+    ctx.fillStyle = '#0d1929';
+    let fontSize = rawMsg.length > 190 ? 16.5 : rawMsg.length > 130 ? 18 : 20;
+    ctx.font = `500 ${fontSize}px "Plus Jakarta Sans", "Outfit", sans-serif`;
+    let lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, maxTextW, 6);
+    if (lines.length > 5 && fontSize > 15.5) {
+      fontSize = 15.5;
+      ctx.font = `500 ${fontSize}px "Plus Jakarta Sans", "Outfit", sans-serif`;
+      lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, maxTextW, 6);
+    }
+    const lineStep = Math.round(fontSize * 1.38);
+    lines.forEach((line, i) => ctx.fillText(line, textX, curY + i * lineStep, maxTextW));
+
+    const sigY = curY + (lines.length - 1) * lineStep + 26;
+    ctx.fillStyle = blueInk;
+    ctx.font = '600 17px "Plus Jakarta Sans", "Outfit", sans-serif';
+    ctx.fillText(`— ${cleanSender}  ·  2026`, textX, sigY, maxTextW);
+    ctx.restore();
   }
 
-  // Layout 6: Gold Parchment — Handmade Cream Paper Letter + Drop Cap + Stationery Fold (Cormorant + Parisienne)
-  function renderParchmentCard(ctx, { sender, receiver, message, isSpecial }) {
-    const bg = ctx.createRadialGradient(600, 380, 90, 600, 400, 790);
-    bg.addColorStop(0, '#fdf8ec');
-    bg.addColorStop(0.65, '#f2e4ca');
-    bg.addColorStop(1, '#dcc299');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 1200, 800);
+  // Layout 2: Antarctic Polar — Crisp White Watercolor Village, Snowman, Gifts, Sage Snowflake & Holly
+  function renderAntarcticCard(ctx, { sender, receiver, message, isSpecial }) {
+    const W = 1200;
+    const H = 800;
 
-    // Subtle cotton-paper horizontal fibers
-    ctx.strokeStyle = 'rgba(138, 96, 46, 0.045)';
-    ctx.lineWidth = 1;
-    for (let y = 18; y < 800; y += 11) {
+    // --- 1. Crisp Pure White Watercolor Paper Backdrop ---
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // Soft pale sage-green watercolor clouds blooming across top-right corner
+    [
+      [1120, 70, 280, 'rgba(196, 212, 198, 0.46)'],
+      [980, 155, 220, 'rgba(208, 222, 210, 0.36)'],
+      [1160, 280, 210, 'rgba(202, 216, 204, 0.32)'],
+      [880, 70, 180, 'rgba(218, 230, 218, 0.28)'],
+    ].forEach(([gx, gy, gr, gc]) => {
+      const g = ctx.createRadialGradient(gx, gy, 10, gx, gy, gr);
+      g.addColorStop(0, gc);
+      g.addColorStop(0.6, gc.replace(/[\d.]+\)$/, '0.12)'));
+      g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(1200, y);
+      ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Oversized delicate sage-green geometric snowflake peeking top-right (drawn cleanly over tree wash)
+    const drawCornerSnowflake = () => {
+      drawCardSnowflake(ctx, 1126, 78, 128, 0.22, 'rgba(94, 126, 94, 0.72)');
+      drawCardSnowflake(ctx, 1126, 78, 128, 0.22 + Math.PI / 6, 'rgba(94, 126, 94, 0.45)');
+      [
+        [956, 48, 7],
+        [924, 106, 5.5],
+        [968, 134, 4],
+        [1018, 196, 6],
+        [1092, 224, 5],
+        [890, 184, 3.8],
+      ].forEach(([dx, dy, dr]) => {
+        ctx.fillStyle = 'rgba(94, 126, 94, 0.85)';
+        ctx.beginPath();
+        ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+
+    // --- 2. Unified Storybook Watercolor Village, Snowman, Gifts & Tree ---
+    const art = window.ANTARCTIC_ART_ASSETS;
+    if (art && art.scene && art.scene.complete && art.scene.naturalWidth > 0) {
+      const drawW = 736;
+      const drawH = 680;
+      const sx = W - drawW; // 464
+      const sy = H - drawH; // 120
+      ctx.drawImage(art.scene, sx, sy, drawW, drawH);
+
+      // Smooth pure-white fade strictly on far-left outer edge of the green gift box
+      const fadeG = ctx.createLinearGradient(sx, 0, sx + 54, 0);
+      fadeG.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+      fadeG.addColorStop(0.35, 'rgba(255, 255, 255, 0.45)');
+      fadeG.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = fadeG;
+      ctx.fillRect(sx, 480, 56, 320);
+    }
+
+    // Draw corner snowflake & dots cleanly above soft sage sky wash (zero seam!)
+    drawCornerSnowflake();
+
+    // Watercolor Holly Leaf & Red Berry Sprig beside "Merry"
+    if (art && art.holly && art.holly.complete && art.holly.naturalWidth > 0) {
+      ctx.drawImage(art.holly, 424, 72, 134, 132);
+    }
+
+    // --- 3. Cheerful Vintage Crimson "Merry Christmas" Typography ---
+    const redInk = '#c33432';
+    const forestInk = '#305636';
+    const oliveInk = '#4e6334';
+    const leftX = 82;
+
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+
+    ctx.fillStyle = redInk;
+    ctx.font = 'italic 700 118px "Lobster Two", "Berkshire Swash", cursive';
+    ctx.fillText('Merry', leftX, 182);
+    ctx.font = 'italic 700 114px "Lobster Two", "Berkshire Swash", cursive';
+    ctx.fillText('Christmas', leftX, 294);
+
+    // Bold tracked forest-green subhead + rule bar
+    ctx.fillStyle = forestInk;
+    ctx.font = '700 28px "Plus Jakarta Sans", "Outfit", sans-serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '1.8px';
+    ctx.fillText('AND HAPPY NEW YEAR', leftX + 4, 348);
+
+    ctx.fillStyle = forestInk;
+    ctx.fillRect(leftX + 4, 368, 434, 3.2);
+    ctx.restore();
+
+    // --- 4. Warm Personalized Olive-Green Wish Block (Clean Clearance from Gifts!) ---
+    const cleanReceiver = (receiver || '').trim();
+    const cleanSender = (sender || '').trim() || 'A Friend';
+    const maxW = 398;
+
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+
+    let curY = 418;
+    if (cleanReceiver) {
+      ctx.fillStyle = forestInk;
+      ctx.font = '700 25px "Caveat", "Lora", cursive';
+      ctx.fillText(isSpecial ? `Dearest ${cleanReceiver},` : `Dear ${cleanReceiver},`, leftX + 4, curY, maxW);
+      curY += 38;
+    }
+
+    const rawMsg = (message || DEFAULT_MESSAGE).replace(/\s+/g, ' ').trim();
+    let fontSize = rawMsg.length > 200 ? 23 : rawMsg.length > 130 ? 26 : 31;
+    ctx.fillStyle = oliveInk;
+    ctx.font = `500 ${fontSize}px "Caveat", "Lora", cursive`;
+    let lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, maxW, 8);
+    if (lines.length > 6 && fontSize > 22) {
+      fontSize = 22;
+      ctx.font = `500 ${fontSize}px "Caveat", "Lora", cursive`;
+      lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, maxW, 8);
+    }
+    const lineStep = Math.round(fontSize * 1.24);
+    lines.forEach((line, i) => ctx.fillText(line, leftX + 4, curY + i * lineStep, maxW));
+
+    const sigY = Math.min(726, Math.max(612, curY + lines.length * lineStep + 34));
+    ctx.fillStyle = redInk;
+    ctx.font = 'italic 700 38px "Lobster Two", "Caveat", cursive';
+    ctx.fillText(`— ${cleanSender}`, leftX + 4, sigY, 340);
+    ctx.fillStyle = forestInk;
+    ctx.font = '700 13px "Plus Jakarta Sans", "Outfit", sans-serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '2.4px';
+    ctx.fillText('WINTER 2026', leftX + 6, sigY + 26, 260);
+    ctx.restore();
+  }
+
+  // Layout 3: Snowy Alpine — Winter Wonderland Silver-Slate Foil Snowflakes, Glitter & Calligraphy
+  function renderSnowyCard(ctx, { sender, receiver, message, isSpecial }) {
+    const W = 1200;
+    const H = 800;
+
+    // Deterministic RNG so preview and PNG download look identical
+    let seed = 20261223;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    // --- 1. Crisp Pure Snow-White Paper Backdrop ---
+    const bg = ctx.createRadialGradient(W / 2, H / 2, 180, W / 2, H / 2, 820);
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(0.74, '#fdfeff');
+    bg.addColorStop(1, '#f3f6fb');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Helper: Metallic Silver-Slate / Periwinkle Foil Hex-Tipped Snowflake
+    const drawFoilHexSnowflake = (cx, cy, r, rot, alpha = 1) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+
+      const foil = ctx.createLinearGradient(-r, -r, r, r);
+      foil.addColorStop(0, '#5a6684');
+      foil.addColorStop(0.24, '#cbd4e6');
+      foil.addColorStop(0.46, '#7b89a8');
+      foil.addColorStop(0.68, '#e3e8f4');
+      foil.addColorStop(0.86, '#697798');
+      foil.addColorStop(1, '#4f5b78');
+
+      const drawHex = (hx, hy, hr, lw) => {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const px = hx + Math.cos(a) * hr;
+          const py = hy + Math.sin(a) * hr;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.lineWidth = lw;
+        ctx.strokeStyle = foil;
+        ctx.stroke();
+      };
+
+      // Subtle crystalline bevel shadow
+      ctx.shadowColor = 'rgba(72, 86, 120, 0.20)';
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetY = 2;
+
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 3);
+
+        // Tapered faceted main crystal arm
+        ctx.fillStyle = foil;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.055);
+        ctx.lineTo(r * 0.82, -r * 0.038);
+        ctx.lineTo(r * 0.86, 0);
+        ctx.lineTo(r * 0.82, r * 0.038);
+        ctx.lineTo(0, r * 0.055);
+        ctx.closePath();
+        ctx.fill();
+
+        // Diagonal side crystal chevron branches
+        [0.34, 0.60].forEach((pos, idx) => {
+          const len = idx === 0 ? r * 0.28 : r * 0.20;
+          const w = idx === 0 ? r * 0.032 : r * 0.024;
+          [-1, 1].forEach((s) => {
+            ctx.beginPath();
+            ctx.moveTo(r * pos, 0);
+            ctx.lineTo(r * pos + len * 0.68, s * len * 0.72);
+            ctx.lineTo(r * pos + len * 0.56, s * (len * 0.72 + w));
+            ctx.lineTo(r * pos - w * 1.4, s * w * 1.1);
+            ctx.closePath();
+            ctx.fill();
+          });
+        });
+
+        // Iconic hollow crystalline hexagon ring at tip
+        drawHex(r * 0.92, 0, r * 0.105, Math.max(2, r * 0.044));
+
+        // Inner small diamond facet shimmer
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.beginPath();
+        ctx.moveTo(r * 0.20, 0);
+        ctx.lineTo(r * 0.42, -r * 0.02);
+        ctx.lineTo(r * 0.66, 0);
+        ctx.lineTo(r * 0.42, r * 0.02);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Faceted inner hexagonal collar
+      drawHex(0, 0, r * 0.22, Math.max(1.8, r * 0.038));
+      ctx.fillStyle = foil;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.085, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    // Helper: Intricate Victorian Filigree Lace Snowflake (thin etched silver-lavender)
+    const drawFiligreeLaceSnowflake = (cx, cy, r, rot, alpha = 0.85) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#8b96b4';
+      ctx.fillStyle = 'rgba(196, 206, 228, 0.24)';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const lw = Math.max(0.9, r * 0.011);
+
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 3);
+
+        // Twin delicate spine rays
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(r * 0.84, 0);
+        ctx.stroke();
+
+        // Delicate filigree chevron feather ribs along arm
+        [0.24, 0.36, 0.48, 0.60, 0.72].forEach((pos, idx) => {
+          const span = r * (0.20 - idx * 0.022);
+          ctx.lineWidth = lw * 0.9;
+          ctx.beginPath();
+          ctx.moveTo(r * pos, 0);
+          ctx.quadraticCurveTo(r * (pos + 0.05), -span * 0.6, r * (pos + 0.09), -span);
+          ctx.moveTo(r * pos, 0);
+          ctx.quadraticCurveTo(r * (pos + 0.05), span * 0.6, r * (pos + 0.09), span);
+          ctx.stroke();
+        });
+
+        // Ornate teardrop / petal finial at tip
+        ctx.lineWidth = lw * 1.1;
+        ctx.beginPath();
+        ctx.moveTo(r * 0.80, 0);
+        ctx.bezierCurveTo(r * 0.88, -r * 0.09, r * 1.02, -r * 0.05, r * 1.05, 0);
+        ctx.bezierCurveTo(r * 1.02, r * 0.05, r * 0.88, r * 0.09, r * 0.80, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner finial vein
+        ctx.lineWidth = lw * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(r * 0.84, 0);
+        ctx.lineTo(r * 0.99, 0);
+        ctx.stroke();
+
+        // Intermediate short filigree ray between main arms
+        ctx.save();
+        ctx.rotate(Math.PI / 6);
+        ctx.lineWidth = lw * 0.85;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(r * 0.56, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(r * 0.58, 0, r * 0.022, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // Concentric filigree lace spiderweb rings
+      [0.16, 0.30, 0.44].forEach((rr, idx) => {
+        ctx.lineWidth = lw * (idx === 1 ? 1.1 : 0.85);
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const x = Math.cos(a) * r * rr;
+          const y = Math.sin(a) * r * rr;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      });
+      ctx.restore();
+    };
+
+    // --- 2. Outer Frame of Foil & Filigree Snowflakes (Matches Reference Composition) ---
+    // Large lacy filigree snowflakes framing left, bottom-center & right
+    drawFiligreeLaceSnowflake(74, 214, 146, 0.14, 0.86);
+    drawFiligreeLaceSnowflake(1134, 386, 144, 0.32, 0.84);
+    drawFiligreeLaceSnowflake(760, 768, 152, 0.04, 0.82);
+    drawFiligreeLaceSnowflake(308, 108, 92, 0.52, 0.72);
+    drawFiligreeLaceSnowflake(126, 686, 74, 0.25, 0.70);
+    drawFiligreeLaceSnowflake(1002, 712, 46, 0.18, 0.62);
+
+    // Metallic faceted hex-tipped foil snowflakes
+    drawFoilHexSnowflake(816, 12, 108, 0.14, 0.94);
+    drawFoilHexSnowflake(36, 488, 78, 0.28, 0.90);
+    drawFoilHexSnowflake(312, 728, 86, 0.36, 0.90);
+    drawFoilHexSnowflake(1096, 150, 62, 0.42, 0.88);
+    drawFoilHexSnowflake(1042, 608, 68, 0.14, 0.86);
+    drawFoilHexSnowflake(166, 98, 34, 0.6, 0.78);
+    drawFoilHexSnowflake(218, 746, 26, 0.3, 0.76);
+    drawFoilHexSnowflake(944, 96, 28, 0.2, 0.68);
+    drawFoilHexSnowflake(1136, 696, 30, 0.45, 0.78);
+
+    // --- 3. Scattered Sparkling Silver-Slate Glitter Confetti Along Outer Margins ---
+    const glitterColors = ['#4d5975', '#6f7fa0', '#97a6c4', '#bcc8dc', '#dde5f0', '#eef3fa'];
+    for (let i = 0; i < 420; i++) {
+      // Cluster heavily along left (0..260) and right (940..1200) margins, light top/bottom wisps
+      const zone = rand();
+      let gx;
+      let gy;
+      if (zone < 0.42) {
+        gx = rand() * 255 * Math.pow(rand(), 0.72);
+        gy = rand() * H;
+      } else if (zone < 0.84) {
+        gx = W - rand() * 255 * Math.pow(rand(), 0.72);
+        gy = rand() * H;
+      } else if (zone < 0.92) {
+        gx = 200 + rand() * 800;
+        gy = rand() * 96;
+      } else {
+        gx = 200 + rand() * 800;
+        gy = H - rand() * 92;
+      }
+      const gr = 1.1 + rand() * 3.2;
+      ctx.fillStyle = glitterColors[Math.floor(rand() * glitterColors.length)];
+      ctx.globalAlpha = 0.28 + rand() * 0.68;
+      ctx.beginPath();
+      const sides = rand() < 0.5 ? 6 : 4;
+      const rot = rand() * Math.PI * 2;
+      for (let s = 0; s < sides; s++) {
+        const a = rot + (s * Math.PI * 2) / sides;
+        const px = gx + Math.cos(a) * gr;
+        const py = gy + Math.sin(a) * gr;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // --- 4. Airy Slate-Navy Editorial Calligraphy & Tracked Serif Typography ---
+    const slateMain = '#37455c';
+    const slateMid = '#4c596e';
+    const cx = W / 2;
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+
+    // Quiet tracked serif eyebrow (echoes "please join us for a")
+    ctx.fillStyle = slateMid;
+    ctx.font = '500 18px "Cinzel", "Cormorant Garamond", Georgia, serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '3.6px';
+    ctx.fillText('WISHING YOU A MAGICAL', cx, 134);
+
+    // Oversized graceful sweeping calligraphy ("Winter Wonderland")
+    ctx.fillStyle = slateMain;
+    ctx.font = '400 108px "Alex Brush", "Pinyon Script", cursive';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    ctx.fillText('Winter', cx - 6, 224);
+    ctx.font = '400 112px "Alex Brush", "Pinyon Script", cursive';
+    ctx.fillText('Wonderland', cx + 4, 314);
+
+    // Crisp classic serif divider subtitle
+    ctx.fillStyle = slateMid;
+    ctx.font = '500 20px "Cinzel", "Cormorant Garamond", Georgia, serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '4.4px';
+    ctx.fillText(
+      isSpecial ? 'A SPECIAL CHRISTMAS WISH' : 'MERRY CHRISTMAS  ·  2026',
+      cx,
+      366
+    );
+
+    // Personalized calligraphic receiver name
+    const cleanReceiver = (receiver || '').trim();
+    const cleanSender = (sender || '').trim() || 'A Friend';
+    let curY = 428;
+    if (cleanReceiver) {
+      ctx.fillStyle = slateMain;
+      ctx.font = '400 66px "Alex Brush", "Pinyon Script", cursive';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+      ctx.fillText(isSpecial ? `Dearest ${cleanReceiver}` : `Dear ${cleanReceiver}`, cx, curY, 640);
+      curY += 52;
+    }
+
+    // Refined minimalist wish copy in classic airy serif (centered between snowflakes)
+    const rawMsg = (message || DEFAULT_MESSAGE).replace(/\s+/g, ' ').trim();
+    let fontSize = rawMsg.length > 210 ? 20 : rawMsg.length > 130 ? 22 : 25;
+    ctx.fillStyle = slateMid;
+    ctx.font = `500 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0.5px';
+    let lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, 560, 6);
+    if (lines.length > 5 && fontSize > 19) {
+      fontSize = 19;
+      ctx.font = `500 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+      lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, 580, 6);
+    }
+    const lineStep = Math.round(fontSize * 1.44);
+    lines.forEach((line, i) => ctx.fillText(line, cx, curY + i * lineStep, 620));
+
+    // Delicate tracked bottom signature
+    const sigY = Math.min(706, Math.max(628, curY + lines.length * lineStep + 34));
+    ctx.fillStyle = slateMain;
+    ctx.font = '500 17px "Cinzel", "Cormorant Garamond", Georgia, serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '3.4px';
+    ctx.fillText(`FROM  ${cleanSender.toUpperCase()}`, cx, sigY, 520);
+    ctx.restore();
+  }
+
+  // Layout 4: Royal Velvet — Vintage Plaid, Speckled Cream Cardstock & Tied Crimson Velvet Bow
+  function renderCrimsonCard(ctx, { sender, receiver, message, isSpecial }) {
+    const W = 1200;
+    const H = 800;
+
+    // Deterministic RNG so preview and downloaded PNG match identically
+    let seed = 20261225;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    // --- 1. Diagonal Woven Green, Cream & Gold Plaid Fabric Background ---
+    ctx.fillStyle = '#f0ece1';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(-Math.PI / 4 + 0.08); // Classic angled tartan orientation like reference
+
+    const span = 1800;
+    const cell = 128;
+    const greenW = 54;
+    const goldOff1 = 84;
+    const goldOff2 = 93;
+
+    // Woven warp & weft green bands (multiply blends overlaps into rich deep pine)
+    ctx.globalCompositeOperation = 'multiply';
+    for (let pos = -span; pos <= span; pos += cell) {
+      // Vertical weave band
+      ctx.fillStyle = 'rgba(38, 66, 30, 0.80)';
+      ctx.fillRect(pos, -span, greenW, span * 2);
+      ctx.fillStyle = 'rgba(232, 230, 210, 0.14)';
+      ctx.fillRect(pos + greenW * 0.45, -span, 5, span * 2);
+      // Flanking hairline gold-olive accent threads in cream gap
+      ctx.fillStyle = 'rgba(196, 170, 86, 0.72)';
+      ctx.fillRect(pos + goldOff1, -span, 3.5, span * 2);
+      ctx.fillRect(pos + goldOff2, -span, 3.5, span * 2);
+      ctx.fillStyle = 'rgba(58, 84, 42, 0.48)';
+      ctx.fillRect(pos + greenW + 6, -span, 2, span * 2);
+      ctx.fillRect(pos - 8, -span, 2, span * 2);
+
+      // Horizontal weave band
+      ctx.fillStyle = 'rgba(38, 66, 30, 0.80)';
+      ctx.fillRect(-span, pos, span * 2, greenW);
+      ctx.fillStyle = 'rgba(232, 230, 210, 0.14)';
+      ctx.fillRect(-span, pos + greenW * 0.45, span * 2, 5);
+      ctx.fillStyle = 'rgba(196, 170, 86, 0.72)';
+      ctx.fillRect(-span, pos + goldOff1, span * 2, 3.5);
+      ctx.fillRect(-span, pos + goldOff2, span * 2, 3.5);
+      ctx.fillStyle = 'rgba(58, 84, 42, 0.48)';
+      ctx.fillRect(-span, pos + greenW + 6, span * 2, 2);
+      ctx.fillRect(-span, pos - 8, span * 2, 2);
+    }
+
+    // Fine linen cross-hatch twill thread texture over the entire cloth
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = 'rgba(255, 252, 244, 0.25)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (let t = -span; t <= span; t += 5) {
+      ctx.moveTo(t, -span);
+      ctx.lineTo(t, span);
+      ctx.moveTo(-span, t);
+      ctx.lineTo(span, t);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(20, 34, 14, 0.13)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let t = -span + 2.5; t <= span; t += 5) {
+      ctx.moveTo(t, -span);
+      ctx.lineTo(t, span);
+      ctx.moveTo(-span, t);
+      ctx.lineTo(span, t);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Gentle vignette over outer plaid tablecloth so cream card pops
+    const clothVig = ctx.createRadialGradient(W / 2, H / 2, 360, W / 2, H / 2, 820);
+    clothVig.addColorStop(0, 'rgba(255, 252, 245, 0.04)');
+    clothVig.addColorStop(1, 'rgba(14, 24, 10, 0.22)');
+    ctx.fillStyle = clothVig;
+    ctx.fillRect(0, 0, W, H);
+
+    // --- 2. Centered Rounded Speckled Cream Cotton Cardstock ---
+    const cardX = 122;
+    const cardY = 42;
+    const cardW = 956;
+    const cardH = 716;
+    const cardR = 32;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(14, 24, 10, 0.30)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 10;
+    drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, cardR);
+    const paperGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW * 0.6, cardY + cardH);
+    paperGrad.addColorStop(0, '#f3efe5');
+    paperGrad.addColorStop(0.5, '#ede7db');
+    paperGrad.addColorStop(1, '#e7e0d2');
+    ctx.fillStyle = paperGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Clip organic recycled paper grain strictly inside cardstock (no bokeh circles!)
+    ctx.save();
+    drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, cardR);
+    ctx.clip();
+
+    // Very subtle diagonal warm paper tone variation
+    const toneWash = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
+    toneWash.addColorStop(0, 'rgba(255, 253, 248, 0.16)');
+    toneWash.addColorStop(0.5, 'rgba(218, 208, 190, 0.05)');
+    toneWash.addColorStop(1, 'rgba(196, 184, 162, 0.12)');
+    ctx.fillStyle = toneWash;
+    ctx.fillRect(cardX, cardY, cardW, cardH);
+
+    // Recycled cotton flecks & tiny dark organic paper speckles (matches reference texture)
+    for (let i = 0; i < 2400; i++) {
+      const px = cardX + rand() * cardW;
+      const py = cardY + rand() * cardH;
+      const pr = 0.4 + rand() * 0.95;
+      const pick = rand();
+      if (pick < 0.56) {
+        ctx.fillStyle = `rgba(148, 134, 114, ${(0.07 + rand() * 0.13).toFixed(2)})`;
+      } else if (pick < 0.84) {
+        ctx.fillStyle = `rgba(92, 80, 64, ${(0.09 + rand() * 0.19).toFixed(2)})`;
+      } else if (pick < 0.95) {
+        ctx.fillStyle = `rgba(255, 253, 248, ${(0.25 + rand() * 0.30).toFixed(2)})`;
+      } else {
+        // Occasional slightly elongated dark cotton fleck
+        ctx.fillStyle = `rgba(110, 96, 76, ${(0.12 + rand() * 0.16).toFixed(2)})`;
+        ctx.fillRect(px, py, 1.4 + rand() * 2.2, 0.9 + rand() * 0.8);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle fine paper fibers
+    ctx.lineWidth = 0.65;
+    for (let i = 0; i < 160; i++) {
+      const fx = cardX + rand() * cardW;
+      const fy = cardY + rand() * cardH;
+      const ang = rand() * Math.PI * 2;
+      const len = 3 + rand() * 10;
+      ctx.strokeStyle =
+        rand() < 0.52 ? 'rgba(130, 116, 98, 0.13)' : 'rgba(255, 252, 246, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + Math.cos(ang) * len, fy + Math.sin(ang) * len);
       ctx.stroke();
     }
 
-    // Envelope stationery fold crease lines across top corners
-    ctx.strokeStyle = 'rgba(148, 102, 42, 0.16)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(44, 44);
-    ctx.lineTo(600, 225);
-    ctx.lineTo(1156, 44);
+    // Crisp subtle cardstock inner bevel highlight
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
+    ctx.lineWidth = 2.2;
+    drawRoundedRectPath(ctx, cardX + 1.1, cardY + 1.1, cardW - 2.2, cardH - 2.2, cardR - 1);
     ctx.stroke();
+    ctx.restore();
 
-    // Antique gold deckle border
-    ctx.strokeStyle = '#a47228';
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(44, 44, 1112, 712);
-    ctx.strokeStyle = 'rgba(164, 114, 40, 0.45)';
+    // Subtle warm edge stroke around cardstock
+    ctx.strokeStyle = 'rgba(130, 114, 92, 0.20)';
     ctx.lineWidth = 1.2;
-    ctx.strokeRect(56, 56, 1088, 688);
-
-    // Botanical pine sprig illustration lower-left corner
-    drawCardPineTree(ctx, 132, 725, 130, '#2a4d3b', 'rgba(255,250,240,0.65)');
-    drawCardPineTree(ctx, 186, 732, 86, '#39634d', 'rgba(255,250,240,0.65)');
-
-    // Formal Stationery Letterhead (left-aligned editorial letter x = 132)
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#9c6b21';
-    ctx.font = '600 15px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText(
-      isSpecial ? 'PRIVATE CORRESPONDENCE  ·  DECEMBER 25, 2026' : 'FROM THE WINTER DESK  ·  DECEMBER 25, 2026',
-      132,
-      128
-    );
-
-    ctx.strokeStyle = 'rgba(156, 107, 33, 0.42)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(132, 144);
-    ctx.lineTo(1068, 144);
+    drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, cardR);
     ctx.stroke();
 
-    ctx.fillStyle = '#3d1911';
-    ctx.font = 'italic 700 54px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText(`Dearest ${receiver},`, 132, 224, 920);
+    // --- 3. Deep Velvet Crimson Typography ---
+    const crimsonMain = '#8d0b12';
+    const crimsonDeep = '#76080e';
+    const cx = W / 2;
 
-    // Illuminated Gold Drop Cap for first character of the wish message
-    const rawMsg = (message || DEFAULT_MESSAGE).trim();
-    const firstChar = (rawMsg.charAt(0) || 'M').toUpperCase();
-    const restMsg = rawMsg.slice(1);
-
-    drawRoundedRectPath(ctx, 132, 266, 74, 74, 10);
-    ctx.fillStyle = '#9c1b29';
-    ctx.fill();
-    ctx.strokeStyle = '#c8943c';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-
+    // "CHRISTMAS" tall condensed high-contrast serif (clean spacing beneath "Merry")
+    ctx.save();
+    ctx.translate(cx, 266);
+    ctx.scale(0.73, 1.24);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#fdf4dc';
-    ctx.font = '700 48px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText(firstChar, 169, 320);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = crimsonMain;
+    ctx.font = '400 106px "Bodoni Moda", "Cormorant Garamond", "Playfair Display", Georgia, serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+    ctx.fillText('CHRISTMAS', 0, 0);
+    ctx.restore();
 
-    // Remaining paragraph wrapped nicely beside & below drop cap
-    ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(54, 34, 24, 0.92)';
-    ctx.font = '400 27px "Crimson Pro", Georgia, serif';
-    const firstPartLines = wrapCanvasText(ctx, restMsg, 835, 2);
-    firstPartLines.forEach((line, idx) => {
-      ctx.fillText(line, 224, 298 + idx * 38);
-    });
+    // "Merry" ornate calligraphic script hovering gracefully just atop CHRISTMAS
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = crimsonMain;
+    ctx.font = '400 106px "Pinyon Script", "Great Vibes", "Alex Brush", cursive';
+    ctx.fillText('Merry', cx - 10, 146);
+    ctx.restore();
 
-    // Compute remaining words that came after those 2 lines beside Drop Cap
-    const consumedWords = firstPartLines.join(' ').trim().split(/\s+/).filter(Boolean).length;
-    const remainingWords = restMsg.split(/\s+/).filter(Boolean).slice(consumedWords).join(' ');
-    if (remainingWords) {
-      const lowerLines = wrapCanvasText(ctx, remainingWords, 925, 5);
-      lowerLines.forEach((line, idx) => {
-        ctx.fillText(line, 132, 378 + idx * 39);
-      });
+    // Subtitle: "AND HAPPY NEW YEAR!" (bold crisp tracked sans)
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = crimsonDeep;
+    ctx.font = '700 20px "Plus Jakarta Sans", "Outfit", sans-serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '3.5px';
+    ctx.fillText('AND HAPPY NEW YEAR!', cx, 304);
+    ctx.restore();
+
+    // Personal salutation line for the receiver (keeps card personalized & faithful)
+    const cleanReceiver = (receiver || '').trim();
+    const cleanSender = (sender || '').trim() || 'A Friend';
+    const salutationText = isSpecial && cleanReceiver
+      ? `Dearest ${cleanReceiver},`
+      : cleanReceiver
+        ? `For ${cleanReceiver},`
+        : '';
+
+    const rawMsg = (message || DEFAULT_MESSAGE).replace(/\s+/g, ' ').trim();
+    const useLongStyle = rawMsg.length > 185;
+    let bodyTopY = 350;
+
+    if (salutationText) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = crimsonMain;
+      ctx.font = '600 italic 25px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(salutationText, cx, bodyTopY, 720);
+      ctx.restore();
+      bodyTopY += 38;
+    } else {
+      bodyTopY += 12;
     }
 
-    ctx.fillStyle = 'rgba(92, 62, 42, 0.78)';
-    ctx.font = '600 16px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('FOREVER WITH WARMTH,', 272, 616);
+    // Flowing slanted crimson script wish body (generous clearance above velvet bow)
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = crimsonDeep;
+    let lines;
+    let step;
+    if (useLongStyle) {
+      ctx.font = 'italic 500 24px "Cormorant Garamond", Georgia, serif';
+      lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, 740, 6);
+      step = lines.length > 4 ? 30 : 34;
+      if (lines.length > 5) {
+        ctx.font = 'italic 500 22px "Cormorant Garamond", Georgia, serif';
+        lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, 760, 6);
+      }
+    } else {
+      ctx.font = '400 34px "Pinyon Script", "Great Vibes", "Alex Brush", cursive';
+      lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, 740, 5);
+      step = lines.length > 4 ? 34 : 38;
+      if (lines.length > 4) {
+        ctx.font = '400 30px "Pinyon Script", "Great Vibes", "Alex Brush", cursive';
+      }
+    }
 
-    ctx.fillStyle = '#9c1828';
-    ctx.font = '400 66px "Parisienne", cursive';
-    ctx.fillText(sender, 272, 686, 620);
+    const availBottom = 508;
+    const blockH = (lines.length - 1) * step;
+    const centerY = (bodyTopY + availBottom) / 2;
+    const firstLineY = Math.max(bodyTopY, centerY - blockH / 2 + 6);
+    lines.forEach((line, i) => ctx.fillText(line, cx, firstLineY + i * step, 790));
+    ctx.restore();
 
-    drawCardWaxSeal(ctx, 972, 650, '#9c1828', '#df3d4f');
+    // --- 4. Iconic Edge-to-Edge Crimson Velvet Ribbon Band (Full Width like Reference) ---
+    const ribY = 588;
+    const ribH = 29;
+    const ribLeft = 0;
+    const ribRight = W;
+    const ribW = W;
+
+    // Soft cast shadow onto both cream cardstock & outer plaid fabric
+    ctx.save();
+    ctx.shadowColor = 'rgba(34, 4, 6, 0.34)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = '#5e060b';
+    ctx.fillRect(ribLeft, ribY, ribW, ribH);
+    ctx.restore();
+
+    // Plush velvet sheen across horizontal band
+    const bandGrad = ctx.createLinearGradient(0, ribY, 0, ribY + ribH);
+    bandGrad.addColorStop(0, '#5a0509');
+    bandGrad.addColorStop(0.20, '#ab1a22');
+    bandGrad.addColorStop(0.48, '#7a090f');
+    bandGrad.addColorStop(0.78, '#b51f27');
+    bandGrad.addColorStop(1, '#4a0307');
+    ctx.fillStyle = bandGrad;
+    ctx.fillRect(ribLeft, ribY, ribW, ribH);
+
+    // Subtle folded edge crease lines where ribbon crosses left & right cardstock edges
+    ctx.fillStyle = 'rgba(20, 2, 4, 0.28)';
+    ctx.fillRect(cardX - 5, ribY, 5, ribH);
+    ctx.fillRect(cardX + cardW, ribY, 5, ribH);
+    ctx.fillStyle = 'rgba(255, 196, 192, 0.14)';
+    ctx.fillRect(0, ribY + 1.5, W, 1.4);
+    ctx.fillRect(0, ribY + ribH - 2.6, W, 1.4);
+
+    // Fine velvet nap micro-texture across full ribbon band
+    for (let i = 0; i < 820; i++) {
+      const rx = ribLeft + rand() * ribW;
+      const ry = ribY + rand() * ribH;
+      ctx.fillStyle =
+        rand() < 0.5 ? 'rgba(255, 165, 160, 0.08)' : 'rgba(28, 2, 4, 0.14)';
+      ctx.fillRect(rx, ry, 1.2 + rand() * 3, 1.1);
+    }
+
+    // Gentle shadow pinch underneath bow center
+    const pinchShadow = ctx.createRadialGradient(cx, ribY + ribH / 2, 6, cx, ribY + ribH / 2, 96);
+    pinchShadow.addColorStop(0, 'rgba(24, 2, 4, 0.56)');
+    pinchShadow.addColorStop(1, 'transparent');
+    ctx.fillStyle = pinchShadow;
+    ctx.fillRect(cx - 100, ribY, 200, ribH);
+
+    // --- 5. Sleek Realistic Hand-Tied Crimson Velvet Bow (Open Loops showing Cream Card!) ---
+    const bx = cx;
+    const by = ribY + ribH / 2;
+
+    const addVelvetNap = (x0, y0, w, h, count) => {
+      for (let i = 0; i < count; i++) {
+        ctx.fillStyle =
+          rand() < 0.5 ? 'rgba(255, 185, 180, 0.09)' : 'rgba(28, 2, 4, 0.15)';
+        ctx.fillRect(x0 + rand() * w, y0 + rand() * h, 1.6, 1.3);
+      }
+    };
+
+    // Ribbon Tails (steeper graceful drape + sharp angled ribbon-cut ends)
+    const drawTail = (pathFn, gradPts, highlightFn) => {
+      ctx.save();
+      ctx.shadowColor = 'rgba(32, 3, 5, 0.30)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 6;
+      pathFn();
+      const g = ctx.createLinearGradient(...gradPts);
+      g.addColorStop(0, '#510408');
+      g.addColorStop(0.32, '#9a141b');
+      g.addColorStop(0.68, '#be232c');
+      g.addColorStop(1, '#580509');
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      pathFn();
+      ctx.clip();
+      highlightFn();
+      addVelvetNap(bx - 165, by, 330, 128, 180);
+      ctx.restore();
+    };
+
+    // Left draping tail (steeper diagonal, sharp cut tip)
+    drawTail(
+      () => {
+        ctx.beginPath();
+        ctx.moveTo(bx - 8, by + 6);
+        ctx.quadraticCurveTo(bx - 74, by + 44, bx - 134, by + 84);
+        ctx.lineTo(bx - 132, by + 114);
+        ctx.quadraticCurveTo(bx - 68, by + 72, bx + 4, by + 20);
+        ctx.closePath();
+      },
+      [bx - 136, by + 112, bx - 4, by + 12],
+      () => {
+        ctx.strokeStyle = 'rgba(255, 170, 165, 0.25)';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(bx - 10, by + 12);
+        ctx.quadraticCurveTo(bx - 70, by + 48, bx - 128, by + 90);
+        ctx.stroke();
+      }
+    );
+
+    // Right draping tail (slightly varied hand-tied angle)
+    drawTail(
+      () => {
+        ctx.beginPath();
+        ctx.moveTo(bx + 8, by + 6);
+        ctx.quadraticCurveTo(bx + 76, by + 40, bx + 132, by + 78);
+        ctx.lineTo(bx + 140, by + 105);
+        ctx.quadraticCurveTo(bx + 70, by + 68, bx - 4, by + 20);
+        ctx.closePath();
+      },
+      [bx + 4, by + 12, bx + 142, by + 100],
+      () => {
+        ctx.strokeStyle = 'rgba(255, 175, 170, 0.24)';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(bx + 12, by + 12);
+        ctx.quadraticCurveTo(bx + 72, by + 44, bx + 130, by + 85);
+        ctx.stroke();
+      }
+    );
+
+    // Open-centered Left Loop (back dark ribbon strap peeking inside loop opening!)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(bx - 10, by - 4);
+    ctx.bezierCurveTo(bx - 54, by - 64, bx - 112, by - 78, bx - 126, by - 52);
+    ctx.bezierCurveTo(bx - 134, by - 36, bx - 114, by - 10, bx - 74, by + 1);
+    ctx.bezierCurveTo(bx - 100, by - 12, bx - 114, by - 34, bx - 104, by - 48);
+    ctx.bezierCurveTo(bx - 92, by - 62, bx - 48, by - 44, bx - 10, by + 5);
+    ctx.closePath();
+    const lBackG = ctx.createLinearGradient(bx - 128, by - 68, bx - 12, by);
+    lBackG.addColorStop(0, '#3a0306');
+    lBackG.addColorStop(0.55, '#66080d');
+    lBackG.addColorStop(1, '#2b0204');
+    ctx.fillStyle = lBackG;
+    ctx.fill();
+    ctx.restore();
+
+    // Left Loop Front Arch (sleek velvet band wrapping gracefully to knot)
+    ctx.save();
+    ctx.shadowColor = 'rgba(32, 3, 5, 0.28)';
+    ctx.shadowBlur = 9;
+    ctx.shadowOffsetY = 4;
+    ctx.beginPath();
+    ctx.moveTo(bx - 12, by - 5);
+    ctx.bezierCurveTo(bx - 48, by - 56, bx - 98, by - 82, bx - 120, by - 60);
+    ctx.bezierCurveTo(bx - 138, by - 40, bx - 126, by + 14, bx - 16, by + 10);
+    ctx.lineTo(bx - 14, by - 2);
+    ctx.bezierCurveTo(bx - 98, by + 4, bx - 120, by - 26, bx - 108, by - 47);
+    ctx.bezierCurveTo(bx - 96, by - 66, bx - 50, by - 40, bx - 14, by + 4);
+    ctx.closePath();
+    const lFrontG = ctx.createLinearGradient(bx - 132, by - 64, bx - 16, by + 10);
+    lFrontG.addColorStop(0, '#62060b');
+    lFrontG.addColorStop(0.32, '#ba222a');
+    lFrontG.addColorStop(0.62, '#8b0b12');
+    lFrontG.addColorStop(0.9, '#c62c35');
+    lFrontG.addColorStop(1, '#4e0408');
+    ctx.fillStyle = lFrontG;
+    ctx.fill();
+    ctx.restore();
+
+    // Left loop soft highlight glint
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 198, 194, 0.30)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx - 116, by - 52);
+    ctx.bezierCurveTo(bx - 100, by - 76, bx - 56, by - 54, bx - 28, by - 18);
+    ctx.stroke();
+    ctx.restore();
+
+    // Open-centered Right Loop (taller & airy like reference hand-tied bow!)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(bx + 10, by - 4);
+    ctx.bezierCurveTo(bx + 54, by - 76, bx + 110, by - 88, bx + 126, by - 60);
+    ctx.bezierCurveTo(bx + 138, by - 38, bx + 116, by - 6, bx + 72, by + 3);
+    ctx.bezierCurveTo(bx + 100, by - 10, bx + 116, by - 36, bx + 106, by - 54);
+    ctx.bezierCurveTo(bx + 94, by - 72, bx + 50, by - 52, bx + 10, by + 4);
+    ctx.closePath();
+    const rBackG = ctx.createLinearGradient(bx + 12, by - 8, bx + 130, by - 76);
+    rBackG.addColorStop(0, '#2c0204');
+    rBackG.addColorStop(0.55, '#68080e');
+    rBackG.addColorStop(1, '#3a0306');
+    ctx.fillStyle = rBackG;
+    ctx.fill();
+    ctx.restore();
+
+    // Right Loop Front Arch (sleek velvet band wrapping outward & back)
+    ctx.save();
+    ctx.shadowColor = 'rgba(32, 3, 5, 0.28)';
+    ctx.shadowBlur = 9;
+    ctx.shadowOffsetY = 4;
+    ctx.beginPath();
+    ctx.moveTo(bx + 12, by - 6);
+    ctx.bezierCurveTo(bx + 52, by - 66, bx + 104, by - 92, bx + 124, by - 66);
+    ctx.bezierCurveTo(bx + 142, by - 42, bx + 128, by + 16, bx + 14, by + 10);
+    ctx.lineTo(bx + 14, by - 2);
+    ctx.bezierCurveTo(bx + 102, by + 4, bx + 122, by - 30, bx + 110, by - 54);
+    ctx.bezierCurveTo(bx + 96, by - 74, bx + 52, by - 48, bx + 14, by + 4);
+    ctx.closePath();
+    const rFrontG = ctx.createLinearGradient(bx + 16, by + 10, bx + 136, by - 74);
+    rFrontG.addColorStop(0, '#500408');
+    rFrontG.addColorStop(0.28, '#c62c35');
+    rFrontG.addColorStop(0.58, '#8a0a11');
+    rFrontG.addColorStop(0.86, '#bc232b');
+    rFrontG.addColorStop(1, '#580509');
+    ctx.fillStyle = rFrontG;
+    ctx.fill();
+    ctx.restore();
+
+    // Right loop soft highlight glint
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 198, 194, 0.30)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx + 26, by - 22);
+    ctx.bezierCurveTo(bx + 56, by - 66, bx + 100, by - 84, bx + 118, by - 58);
+    ctx.stroke();
+    ctx.restore();
+
+    // Center tied velvet knot (compact & plush)
+    ctx.save();
+    ctx.shadowColor = 'rgba(28, 2, 4, 0.44)';
+    ctx.shadowBlur = 9;
+    ctx.shadowOffsetY = 4;
+    ctx.beginPath();
+    ctx.moveTo(bx - 16, by - 14);
+    ctx.quadraticCurveTo(bx, by - 19, bx + 16, by - 14);
+    ctx.quadraticCurveTo(bx + 22, by, bx + 16, by + 15);
+    ctx.quadraticCurveTo(bx, by + 19, bx - 16, by + 15);
+    ctx.quadraticCurveTo(bx - 22, by, bx - 16, by - 14);
+    ctx.closePath();
+
+    const knotGrad = ctx.createRadialGradient(bx - 4, by - 6, 2, bx, by + 1, 22);
+    knotGrad.addColorStop(0, '#c82b34');
+    knotGrad.addColorStop(0.45, '#8c0b12');
+    knotGrad.addColorStop(1, '#3e0306');
+    ctx.fillStyle = knotGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Subtle knot pinch creases
+    ctx.strokeStyle = 'rgba(42, 2, 4, 0.40)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(bx - 12, by - 8);
+    ctx.quadraticCurveTo(bx - 1, by - 2, bx + 12, by - 7);
+    ctx.moveTo(bx - 11, by + 7);
+    ctx.quadraticCurveTo(bx + 1, by + 2, bx + 11, by + 8);
+    ctx.stroke();
+
+    // --- 6. Subtle Sender Attribution Footer (replaces @reallygreatsite) ---
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(118, 12, 18, 0.88)';
+    ctx.font = '500 17px "Outfit", "Plus Jakarta Sans", sans-serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '1.2px';
+    ctx.fillText(`From ${cleanSender}  ·  2026`, cx, 728, 600);
+    ctx.restore();
+  }
+
+  // Layout 5: Pine Wreath — Minimalist Stone-Grey Recycled Paper & Pine-Green Vintage Engraving Santa
+  function renderEmeraldCard(ctx, { sender, receiver, message, isSpecial }) {
+    const W = 1200;
+    const H = 800;
+
+    // Deterministic RNG so preview and PNG download look identical
+    let seed = 20261226;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    // --- 1. Cool Stone-Grey Recycled Cotton Paper Backdrop ---
+    const paperGrad = ctx.createLinearGradient(0, 0, W, H);
+    paperGrad.addColorStop(0, '#e5e5e0');
+    paperGrad.addColorStop(0.55, '#dfdfda');
+    paperGrad.addColorStop(1, '#d6d7d1');
+    ctx.fillStyle = paperGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle organic paper speckles, pulp flecks & dark cotton fibers (matches reference)
+    for (let i = 0; i < 3400; i++) {
+      const px = rand() * W;
+      const py = rand() * H;
+      const pick = rand();
+      if (pick < 0.56) {
+        ctx.fillStyle = `rgba(128, 128, 118, ${(0.06 + rand() * 0.14).toFixed(2)})`;
+        ctx.fillRect(px, py, 1.2 + rand() * 1.4, 1.2 + rand() * 1.2);
+      } else if (pick < 0.84) {
+        ctx.fillStyle = `rgba(74, 76, 68, ${(0.09 + rand() * 0.22).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, 0.45 + rand() * 1.0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = `rgba(255, 255, 252, ${(0.22 + rand() * 0.34).toFixed(2)})`;
+        ctx.fillRect(px, py, 1.2 + rand() * 1.8, 1.1 + rand() * 1.1);
+      }
+    }
+
+    // Scattered short recycled paper hair fibers
+    ctx.lineWidth = 0.7;
+    for (let i = 0; i < 200; i++) {
+      const fx = rand() * W;
+      const fy = rand() * H;
+      const ang = rand() * Math.PI * 2;
+      const len = 3 + rand() * 11;
+      ctx.strokeStyle =
+        rand() < 0.6 ? 'rgba(92, 92, 82, 0.16)' : 'rgba(255, 255, 252, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + Math.cos(ang) * len, fy + Math.sin(ang) * len);
+      ctx.stroke();
+    }
+
+    // --- 2. Vintage Green Screenprint Engraving Santa (Bottom-Right Corner) ---
+    const santaImg = window.PINE_SANTA_IMAGE;
+    if (santaImg && santaImg.complete && santaImg.naturalWidth > 0) {
+      const drawW = 588;
+      const drawH = Math.round((drawW * santaImg.naturalHeight) / santaImg.naturalWidth);
+      const sx = W - drawW + 10;
+      const sy = H - drawH + 4;
+      ctx.save();
+      ctx.globalAlpha = 0.96;
+      ctx.drawImage(santaImg, sx, sy, drawW, drawH);
+      ctx.restore();
+    }
+
+    // --- 3. Modern Lowercase Pine-Green Headline + Rule Line ---
+    const pineInk = '#347a4e';
+    const pineDark = '#2d6e45';
+
+    ctx.save();
+    ctx.fillStyle = pineInk;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '400 138px "Outfit", "Plus Jakarta Sans", sans-serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '-4px';
+    ctx.fillText('merry', 112, 168);
+    ctx.fillText('christmas', 246, 286);
+
+    // Bold minimalist horizontal accent bar beside "merry"
+    ctx.fillRect(548, 128, 536, 7);
+    ctx.restore();
+
+    // --- 4. Editorial All-Caps Left Wish Block (clean clearance from Santa!) ---
+    const cleanReceiver = (receiver || '').trim();
+    const cleanSender = (sender || '').trim() || 'A Friend';
+    const leftX = 116;
+    const maxW = 472;
+    const bodyText = (message || DEFAULT_MESSAGE).replace(/\s+/g, ' ').trim().toUpperCase();
+    const salutation = cleanReceiver
+      ? (isSpecial ? `DEAREST ${cleanReceiver.toUpperCase()},` : `FOR ${cleanReceiver.toUpperCase()},`)
+      : '';
+
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = pineDark;
+
+    let curY = 368;
+    if (salutation) {
+      ctx.font = '500 22px "Outfit", "Plus Jakarta Sans", sans-serif';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0.8px';
+      ctx.fillText(salutation, leftX, curY, maxW);
+      curY += 34;
+    }
+
+    let fontSize = bodyText.length > 200 ? 18 : bodyText.length > 130 ? 20 : 25;
+    ctx.font = `400 ${fontSize}px "Outfit", "Plus Jakarta Sans", sans-serif`;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.2px';
+    let lines = wrapCanvasText(ctx, bodyText, maxW, 8);
+    if (lines.length > 6 && fontSize > 17) {
+      fontSize = 17;
+      ctx.font = `400 ${fontSize}px "Outfit", "Plus Jakarta Sans", sans-serif`;
+      lines = wrapCanvasText(ctx, bodyText, maxW, 8);
+    }
+    const lineStep = Math.round(fontSize * 1.18);
+    lines.forEach((line, i) => ctx.fillText(line, leftX, curY + i * lineStep, maxW));
+    ctx.restore();
+
+    // --- 5. Delicate Handwritten Signature (Replaces "Ketut Susilo's family") ---
+    const sigBaseY = Math.min(676, Math.max(545, curY + lines.length * lineStep + 62));
+    ctx.save();
+    ctx.translate(leftX + 4, sigBaseY);
+    ctx.rotate(-0.07);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = pineDark;
+    ctx.font = '400 72px "Sacramento", "Alex Brush", cursive';
+    ctx.fillText(cleanSender, 0, 0, 410);
+    ctx.font = '400 32px "Caveat", "Sacramento", cursive';
+    ctx.fillText('Christmas 2026', 6, 38, 280);
+    ctx.restore();
+  }
+
+  // Layout 6: Gold Parchment — Tea-Stained Watercolor Parchment, Champagne Baubles, Santa Hat & Christmas Tree
+  function renderParchmentCard(ctx, { sender, receiver, message, isSpecial }) {
+    const W = 1200;
+    const H = 800;
+
+    // Deterministic RNG so preview & PNG download match identically
+    let seed = 20261227;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    // --- 1. Warm Tea-Stained Watercolor Parchment Backdrop ---
+    const bg = ctx.createRadialGradient(580, 390, 90, 600, 400, 820);
+    bg.addColorStop(0, '#f8f1e4');
+    bg.addColorStop(0.58, '#efe1c9');
+    bg.addColorStop(0.88, '#e3ceb0');
+    bg.addColorStop(1, '#d3b690');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Soft sepia/tea watercolor blooms along corners & edges (matches reference warmth)
+    [
+      [1140, 90, 290, 'rgba(182, 134, 84, 0.24)'],
+      [1160, 290, 220, 'rgba(198, 156, 108, 0.16)'],
+      [1080, 740, 250, 'rgba(186, 146, 98, 0.22)'],
+      [620, 620, 260, 'rgba(202, 162, 118, 0.14)'],
+      [84, 70, 240, 'rgba(176, 138, 92, 0.16)'],
+      [96, 730, 260, 'rgba(184, 142, 92, 0.18)'],
+      [960, 195, 190, 'rgba(255, 252, 246, 0.42)'], // light paper bloom behind headline
+    ].forEach(([wx, wy, wr, wc]) => {
+      const g = ctx.createRadialGradient(wx, wy, 10, wx, wy, wr);
+      g.addColorStop(0, wc);
+      g.addColorStop(0.65, wc.replace(/[\d.]+\)$/, '0.06)'));
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(wx, wy, wr, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Subtle organic paper grain specks
+    for (let i = 0; i < 1200; i++) {
+      const px = rand() * W;
+      const py = rand() * H;
+      ctx.fillStyle =
+        rand() < 0.6
+          ? `rgba(148, 108, 66, ${(0.04 + rand() * 0.08).toFixed(2)})`
+          : `rgba(255, 252, 244, ${(0.12 + rand() * 0.18).toFixed(2)})`;
+      ctx.fillRect(px, py, 1.3, 1.3);
+    }
+
+    // --- 2. Double Antique-Gold Hairline Border Frame ---
+    ctx.strokeStyle = '#be9a58';
+    ctx.lineWidth = 2.1;
+    ctx.strokeRect(58, 42, 1084, 716);
+    ctx.strokeStyle = 'rgba(190, 154, 88, 0.64)';
+    ctx.lineWidth = 1.25;
+    ctx.strokeRect(69, 53, 1062, 694);
+
+    // --- 3. Watercolor Holiday Illustrations (Bauble Clusters + Decorated Tree) ---
+    const art = window.PARCHMENT_ART_ASSETS;
+    if (art) {
+      if (art.topLeft && art.topLeft.complete && art.topLeft.naturalWidth > 0) {
+        const w = 415;
+        const h = Math.round((w * art.topLeft.naturalHeight) / art.topLeft.naturalWidth);
+        ctx.drawImage(art.topLeft, 0, 0, w, h);
+      }
+      if (art.bottomLeft && art.bottomLeft.complete && art.bottomLeft.naturalWidth > 0) {
+        const w = 326;
+        const h = Math.round((w * art.bottomLeft.naturalHeight) / art.bottomLeft.naturalWidth);
+        ctx.drawImage(art.bottomLeft, 0, H - h + 6, w, h);
+      }
+      if (art.tree && art.tree.complete && art.tree.naturalWidth > 0) {
+        const w = 324;
+        const h = Math.round((w * art.tree.naturalHeight) / art.tree.naturalWidth);
+        ctx.drawImage(art.tree, W - w - 34, H - h - 18, w, h);
+      }
+    }
+
+    // Delicate scattered metallic gold flecks along left border area
+    [
+      [148, 344, 2.5], [166, 376, 3.2], [116, 404, 2.2], [194, 412, 2.6],
+      [252, 316, 3.0], [292, 358, 2.1], [312, 416, 3.4], [134, 466, 2.2],
+      [218, 488, 2.8], [344, 528, 2.4], [386, 616, 3.2], [358, 668, 2.6],
+      [982, 162, 2.6], [1048, 210, 3.0], [1018, 294, 2.2],
+    ].forEach(([dx, dy, dr]) => {
+      const gg = ctx.createRadialGradient(dx - dr * 0.3, dy - dr * 0.3, 0.3, dx, dy, dr);
+      gg.addColorStop(0, '#fff4cf');
+      gg.addColorStop(0.55, '#c99b49');
+      gg.addColorStop(1, '#7a541d');
+      ctx.fillStyle = gg;
+      ctx.beginPath();
+      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // --- 4. Warm Chestnut-Brown Serif Headline ("Merry Christmas", correctly spelled!) ---
+    const brownInk = '#74360c';
+    const hx = 636;
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = brownInk;
+    ctx.font = '700 80px "Libre Baskerville", "Merriweather", Georgia, serif';
+    ctx.fillText('Merry', hx, 184);
+    ctx.font = '700 78px "Libre Baskerville", "Merriweather", Georgia, serif';
+    ctx.fillText('Christmas', hx, 274);
+
+    // Measure exact M and s anchor positions for the Santa hat & mini red ornament
+    const merryW = ctx.measureText('Merry').width;
+    const xmasW = ctx.measureText('Christmas').width;
+    ctx.restore();
+
+    // Playful Red-and-White Santa Hat perched atop the "M" of "Merry"
+    const hatX = hx - merryW * 0.44;
+    const hatY = 128;
+    ctx.save();
+    ctx.translate(hatX, hatY);
+    ctx.rotate(-0.24);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // Red velvet cap
+    ctx.fillStyle = '#cf1e24';
+    ctx.strokeStyle = '#33120b';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-26, 2);
+    ctx.bezierCurveTo(-18, -32, 10, -40, 28, -22);
+    ctx.bezierCurveTo(38, -12, 40, -6, 36, 4);
+    ctx.quadraticCurveTo(6, -4, -26, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Soft highlight fold inside hat
+    ctx.fillStyle = 'rgba(255, 190, 170, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(2, -18, 12, 6, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    // Fluffy curved white brim
+    ctx.fillStyle = '#fffdf8';
+    ctx.beginPath();
+    ctx.moveTo(-30, 0);
+    ctx.bezierCurveTo(-10, -10, 14, -10, 32, 0);
+    ctx.bezierCurveTo(36, 10, 28, 18, 14, 15);
+    ctx.bezierCurveTo(0, 19, -16, 16, -28, 13);
+    ctx.bezierCurveTo(-36, 11, -35, 4, -30, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Left drooping tip & pom-pom
+    ctx.fillStyle = '#cf1e24';
+    ctx.beginPath();
+    ctx.moveTo(-22, -16);
+    ctx.quadraticCurveTo(-40, -24, -44, -4);
+    ctx.quadraticCurveTo(-36, 2, -26, -6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fffdf8';
+    ctx.beginPath();
+    ctx.arc(-44, 0, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Tiny glossy hanging red bauble dangling from bottom of the "s" in "Christmas"
+    const orbX = hx + xmasW * 0.455;
+    const orbY = 304;
+    ctx.save();
+    ctx.strokeStyle = '#9e7030';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(orbX, 276);
+    ctx.lineTo(orbX, orbY - 12);
+    ctx.stroke();
+    ctx.fillStyle = '#c89b44';
+    ctx.fillRect(orbX - 4, orbY - 14, 8, 5);
+    const og = ctx.createRadialGradient(orbX - 4, orbY - 4, 1.5, orbX, orbY, 13);
+    og.addColorStop(0, '#ff686d');
+    og.addColorStop(0.45, '#cb161f');
+    og.addColorStop(1, '#6e080d');
+    ctx.fillStyle = og;
+    ctx.beginPath();
+    ctx.arc(orbX, orbY, 12.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 240, 240, 0.72)';
+    ctx.beginPath();
+    ctx.ellipse(orbX - 4.5, orbY - 4.5, 3.4, 2.2, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // --- 5. Warm Centered Wish Copy Block & Signature (Clear of Baubles & Tree!) ---
+    const cleanReceiver = (receiver || '').trim();
+    const cleanSender = (sender || '').trim() || 'A Friend';
+    const textCX = 602;
+    const maxW = 474;
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+
+    let curY = 352;
+    if (cleanReceiver) {
+      ctx.fillStyle = brownInk;
+      ctx.font = 'italic 600 28px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(isSpecial ? `Dearest ${cleanReceiver},` : `Dear ${cleanReceiver},`, textCX, curY, maxW);
+      curY += 38;
+    }
+
+    const rawMsg = (message || DEFAULT_MESSAGE).replace(/\s+/g, ' ').trim();
+    let fontSize = rawMsg.length > 210 ? 19.5 : rawMsg.length > 140 ? 21.5 : 24;
+    ctx.fillStyle = '#4e2912';
+    ctx.font = `400 ${fontSize}px "Outfit", "Crimson Pro", sans-serif`;
+    let lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, maxW, 7);
+    if (lines.length > 6 && fontSize > 18) {
+      fontSize = 18;
+      ctx.font = `400 ${fontSize}px "Outfit", "Crimson Pro", sans-serif`;
+      lines = wrapCanvasText(ctx, message || DEFAULT_MESSAGE, maxW, 7);
+    }
+    const lineStep = Math.round(fontSize * 1.44);
+    lines.forEach((line, i) => ctx.fillText(line, textCX, curY + i * lineStep, maxW));
+
+    const sigY = Math.min(682, Math.max(598, curY + lines.length * lineStep + 42));
+    ctx.fillStyle = brownInk;
+    ctx.font = '400 52px "Parisienne", "Alex Brush", cursive';
+    ctx.fillText(cleanSender, textCX, sigY, 410);
+    ctx.font = '600 13px "Outfit", sans-serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '2.4px';
+    ctx.fillStyle = 'rgba(116, 54, 12, 0.72)';
+    ctx.fillText('CHRISTMAS  ·  2026', textCX, sigY + 26, 360);
+    ctx.restore();
   }
 
   function renderKeepsakeCardToCanvas(canvas, { sender, receiver, message, isSpecial = false, styleId }) {
@@ -2575,14 +3893,34 @@
           'italic 500 29px "EB Garamond"',
           '400 68px "Great Vibes"',
           '700 48px "Space Grotesk"',
+          '400 138px "Outfit"',
+          '500 22px "Outfit"',
+          '400 72px "Sacramento"',
+          '400 32px "Caveat"',
           '400 24px "Outfit"',
           '700 64px "Caveat"',
           '400 50px "Berkshire Swash"',
           '400 22px "Merriweather"',
           '700 58px "Dancing Script"',
+          '400 108px "Bodoni Moda"',
+          '400 118px "Pinyon Script"',
+          '400 35px "Pinyon Script"',
+          '700 21px "Plus Jakarta Sans"',
+          '600 italic 26px "Cormorant Garamond"',
+          '500 17px "Outfit"',
           '700 54px "Playfair Display"',
+          'italic 700 118px "Lobster Two"',
+          'italic 700 38px "Lobster Two"',
+          '700 28px "Plus Jakarta Sans"',
+          '500 28px "Caveat"',
+          '700 80px "Libre Baskerville"',
+          '700 78px "Libre Baskerville"',
+          '400 52px "Parisienne"',
           'italic 400 23px "Libre Baskerville"',
+          '400 112px "Alex Brush"',
           '400 66px "Alex Brush"',
+          '500 20px "Cinzel"',
+          '500 22px "Cormorant Garamond"',
           'italic 700 52px "Philosopher"',
           'italic 400 26px "Lora"',
           '400 68px "Sacramento"',
@@ -2591,6 +3929,17 @@
           '400 66px "Parisienne"',
         ];
         await Promise.allSettled(specs.map((s) => document.fonts.load(s)));
+      }
+      if (window.PINE_SANTA_IMAGE && !window.PINE_SANTA_IMAGE.complete) {
+        await window.PINE_SANTA_IMAGE.decode().catch(() => {});
+      }
+      if (window.PARCHMENT_ART_ASSETS) {
+        const imgs = Object.values(window.PARCHMENT_ART_ASSETS).filter((im) => im && !im.complete);
+        if (imgs.length) await Promise.allSettled(imgs.map((im) => im.decode().catch(() => {})));
+      }
+      if (window.ANTARCTIC_ART_ASSETS) {
+        const imgs = Object.values(window.ANTARCTIC_ART_ASSETS).filter((im) => im && !im.complete);
+        if (imgs.length) await Promise.allSettled(imgs.map((im) => im.decode().catch(() => {})));
       }
     } catch {
       // ignore font loading timeout

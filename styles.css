@@ -2487,42 +2487,52 @@ body.theme-aurora .sig-name {
 }
 
 .card-style-pill[data-card-style='gold'] {
-  font-family: 'Cinzel', serif;
-  border-color: rgba(234, 185, 92, 0.4);
+  font-family: 'Playfair Display', 'Cinzel', serif;
+  font-weight: 700;
+  background: rgba(239, 245, 252, 0.94);
+  border-color: rgba(4, 48, 143, 0.65);
+  color: #04308f;
 }
 
 .card-style-pill[data-card-style='antarctic'] {
-  font-family: 'Space Grotesk', sans-serif;
-  border-color: rgba(140, 226, 255, 0.42);
-  color: #b8ecff;
+  font-family: 'Lobster Two', 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(195, 52, 50, 0.62);
+  color: #b82f2d;
 }
 
 .card-style-pill[data-card-style='snowy'] {
-  font-family: 'Berkshire Swash', Georgia, serif;
-  border-color: rgba(214, 238, 255, 0.42);
-  color: #ebf6ff;
+  font-family: 'Alex Brush', 'Pinyon Script', cursive;
+  font-size: 0.88rem;
+  background: rgba(248, 250, 254, 0.96);
+  border-color: rgba(118, 132, 162, 0.68);
+  color: #3a4760;
 }
 
 .card-style-pill[data-card-style='crimson'] {
-  font-family: 'Playfair Display', serif;
-  font-style: italic;
-  border-color: rgba(236, 128, 146, 0.42);
-  color: #ffc8ce;
+  font-family: 'Bodoni Moda', 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+  background: rgba(242, 236, 224, 0.94);
+  border-color: rgba(143, 15, 21, 0.72);
+  color: #840b11;
 }
 
 .card-style-pill[data-card-style='emerald'] {
-  font-family: 'Philosopher', serif;
-  font-weight: 700;
-  border-color: rgba(125, 243, 204, 0.42);
-  color: #b7f7e0;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 500;
+  background: rgba(226, 226, 222, 0.94);
+  border-color: rgba(52, 120, 77, 0.72);
+  color: #2c6b43;
 }
 
 .card-style-pill[data-card-style='parchment'] {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 0.78rem;
-  background: rgba(250, 241, 222, 0.9);
-  color: #542818;
-  border-color: rgba(186, 142, 72, 0.75);
+  font-family: 'Libre Baskerville', 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(246, 236, 218, 0.96);
+  color: #74370e;
+  border-color: rgba(186, 146, 78, 0.78);
 }
 
 .card-style-pill:hover {
