@@ -4054,65 +4054,122 @@
     return chosenId;
   }
 
+  function getAllCardArtImages() {
+    const list = [];
+    if (window.PINE_SANTA_IMAGE) list.push(window.PINE_SANTA_IMAGE);
+    if (window.PARCHMENT_ART_ASSETS) {
+      Object.values(window.PARCHMENT_ART_ASSETS).forEach((im) => {
+        if (im) list.push(im);
+      });
+    }
+    if (window.ANTARCTIC_ART_ASSETS) {
+      Object.values(window.ANTARCTIC_ART_ASSETS).forEach((im) => {
+        if (im) list.push(im);
+      });
+    }
+    return list;
+  }
+
+  function waitForCardImage(img, timeoutMs = 4500) {
+    if (!img) return Promise.resolve();
+    const waitLoad = new Promise((resolve) => {
+      if (img.complete && img.naturalWidth > 0) {
+        resolve();
+        return;
+      }
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        img.removeEventListener('load', finish);
+        img.removeEventListener('error', finish);
+        resolve();
+      };
+      img.addEventListener('load', finish, { once: true });
+      img.addEventListener('error', finish, { once: true });
+      if (img.complete && img.naturalWidth === 0) {
+        // Trigger one clean re-decode on mobile WebViews that reported complete before decoding data URI
+        const savedSrc = img.getAttribute('src') || img.src;
+        if (savedSrc) img.src = savedSrc;
+      }
+      window.setTimeout(finish, timeoutMs);
+    });
+    return waitLoad.then(() => {
+      if (img.naturalWidth > 0 && typeof img.decode === 'function') {
+        return img.decode().catch(() => {});
+      }
+      return undefined;
+    });
+  }
+
+  // Repaint inline Save Wish preview automatically if any card image finishes loading late on mobile
+  getAllCardArtImages().forEach((img) => {
+    if (img.complete && img.naturalWidth > 0) return;
+    img.addEventListener(
+      'load',
+      () => {
+        if (state.currentChapter === 5) renderInlineSaveCardPreview();
+      },
+      { once: true }
+    );
+  });
+
   async function ensureCardFontsLoaded() {
     try {
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-        const specs = [
-          '700 54px "Cinzel"',
-          'italic 500 29px "EB Garamond"',
-          '400 68px "Great Vibes"',
-          '700 48px "Space Grotesk"',
-          '400 138px "Outfit"',
-          '500 22px "Outfit"',
-          '400 72px "Sacramento"',
-          '400 32px "Caveat"',
-          '400 24px "Outfit"',
-          '700 64px "Caveat"',
-          '400 50px "Berkshire Swash"',
-          '400 22px "Merriweather"',
-          '700 58px "Dancing Script"',
-          '400 108px "Bodoni Moda"',
-          '400 118px "Pinyon Script"',
-          '400 35px "Pinyon Script"',
-          '700 21px "Plus Jakarta Sans"',
-          '600 italic 26px "Cormorant Garamond"',
-          '500 17px "Outfit"',
-          '700 54px "Playfair Display"',
-          'italic 700 118px "Lobster Two"',
-          'italic 700 38px "Lobster Two"',
-          '700 28px "Plus Jakarta Sans"',
-          '500 28px "Caveat"',
-          '700 80px "Libre Baskerville"',
-          '700 78px "Libre Baskerville"',
-          '400 52px "Parisienne"',
-          'italic 400 23px "Libre Baskerville"',
-          '400 112px "Alex Brush"',
-          '400 66px "Alex Brush"',
-          '500 20px "Cinzel"',
-          '500 22px "Cormorant Garamond"',
-          'italic 700 52px "Philosopher"',
-          'italic 400 26px "Lora"',
-          '400 68px "Sacramento"',
-          'italic 700 54px "Cormorant Garamond"',
-          '400 27px "Crimson Pro"',
-          '400 66px "Parisienne"',
-        ];
-        await Promise.allSettled(specs.map((s) => document.fonts.load(s)));
-      }
-      if (window.PINE_SANTA_IMAGE && !window.PINE_SANTA_IMAGE.complete) {
-        await window.PINE_SANTA_IMAGE.decode().catch(() => {});
-      }
-      if (window.PARCHMENT_ART_ASSETS) {
-        const imgs = Object.values(window.PARCHMENT_ART_ASSETS).filter((im) => im && !im.complete);
-        if (imgs.length) await Promise.allSettled(imgs.map((im) => im.decode().catch(() => {})));
-      }
-      if (window.ANTARCTIC_ART_ASSETS) {
-        const imgs = Object.values(window.ANTARCTIC_ART_ASSETS).filter((im) => im && !im.complete);
-        if (imgs.length) await Promise.allSettled(imgs.map((im) => im.decode().catch(() => {})));
-      }
+      const assetImgs = getAllCardArtImages();
+      const fontsPromise = (async () => {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+          const specs = [
+            '700 54px "Cinzel"',
+            'italic 500 29px "EB Garamond"',
+            '400 68px "Great Vibes"',
+            '700 48px "Space Grotesk"',
+            '400 138px "Outfit"',
+            '500 22px "Outfit"',
+            '400 72px "Sacramento"',
+            '400 32px "Caveat"',
+            '400 24px "Outfit"',
+            '700 64px "Caveat"',
+            '400 50px "Berkshire Swash"',
+            '400 22px "Merriweather"',
+            '700 58px "Dancing Script"',
+            '400 108px "Bodoni Moda"',
+            '400 118px "Pinyon Script"',
+            '400 35px "Pinyon Script"',
+            '700 21px "Plus Jakarta Sans"',
+            '600 italic 26px "Cormorant Garamond"',
+            '500 17px "Outfit"',
+            '700 54px "Playfair Display"',
+            'italic 700 118px "Lobster Two"',
+            'italic 700 38px "Lobster Two"',
+            '700 28px "Plus Jakarta Sans"',
+            '500 28px "Caveat"',
+            '700 80px "Libre Baskerville"',
+            '700 78px "Libre Baskerville"',
+            '400 52px "Parisienne"',
+            'italic 400 23px "Libre Baskerville"',
+            '400 112px "Alex Brush"',
+            '400 66px "Alex Brush"',
+            '500 20px "Cinzel"',
+            '500 22px "Cormorant Garamond"',
+            'italic 700 52px "Philosopher"',
+            'italic 400 26px "Lora"',
+            '400 68px "Sacramento"',
+            'italic 700 54px "Cormorant Garamond"',
+            '400 27px "Crimson Pro"',
+            '400 66px "Parisienne"',
+          ];
+          await Promise.allSettled(specs.map((s) => document.fonts.load(s)));
+        }
+      })();
+
+      await Promise.allSettled([
+        fontsPromise,
+        ...assetImgs.map((img) => waitForCardImage(img)),
+      ]);
     } catch {
-      // ignore font loading timeout
+      // ignore font/image loading timeout
     }
   }
 
