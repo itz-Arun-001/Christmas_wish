@@ -889,8 +889,8 @@
             <button type="button" id="lanternBtn" class="action-btn action-primary">
               <span>✨</span> Release Lantern
             </button>
-            <button type="button" id="downloadCardBtn" class="action-btn action-primary">
-              <span>🖼</span> Save Card
+            <button type="button" id="goToSaveWishBtn" class="action-btn action-primary">
+              <span>🖼</span> Save Wish →
             </button>
             <button type="button" id="leaveReplyToggleBtn" class="action-btn action-secondary">
               <span>💌</span> Leave a Wish for <span class="dynamic-sender">Sender</span>
@@ -904,18 +904,6 @@
             <button type="button" id="shareLinkBtn" class="action-btn action-secondary">
               <span>🔗</span> Copy Link
             </button>
-          </div>
-
-          <!-- Download Keepsake Card Art Style Picker -->
-          <div class="card-style-strip" id="cardStyleSelector" role="group" aria-label="Downloadable card style">
-            <span class="card-style-label">Save Card Style:</span>
-            <button type="button" class="card-style-pill active" data-card-style="gold">Midnight Gold</button>
-            <button type="button" class="card-style-pill" data-card-style="antarctic">Antarctic Polar</button>
-            <button type="button" class="card-style-pill" data-card-style="snowy">Snowy Alpine</button>
-            <button type="button" class="card-style-pill" data-card-style="crimson">Royal Velvet</button>
-            <button type="button" class="card-style-pill" data-card-style="emerald">Pine Wreath</button>
-            <button type="button" class="card-style-pill" data-card-style="parchment">Gold Parchment</button>
-            <button type="button" class="card-style-preview-btn" id="previewCardStyleBtn">👁 Preview</button>
           </div>
 
           <!-- Quick Festive Reaction Sparks -->
@@ -953,6 +941,57 @@
           </div>
         </article>
       </section>
+
+      <!-- SCENE 5: SEPARATE SAVE WISH / DOWNLOAD CARDS SECTION -->
+      <section class="scene-layer scene-save-wish" id="sceneSaveWish" aria-label="Save Wish Card Studio">
+        <article class="save-wish-card" id="saveWishCard">
+          <div class="finale-foil-sheen" aria-hidden="true"></div>
+          <div class="corner corner-tl" aria-hidden="true"></div>
+          <div class="corner corner-tr" aria-hidden="true"></div>
+          <div class="corner corner-bl" aria-hidden="true"></div>
+          <div class="corner corner-br" aria-hidden="true"></div>
+
+          <p class="save-wish-eyebrow">✦ Keepsake Card Studio ✦</p>
+          <h2 class="save-wish-heading">Save Your Christmas Wish</h2>
+          <p class="save-wish-subtitle">
+            Choose a card design below to preview it live with your names and wish, then download it as a high-resolution PNG.
+          </p>
+
+          <div class="wish-carousel-nav hidden save-wish-carousel" id="saveWishCarouselNav">
+            <button type="button" class="carousel-btn" id="savePrevWishBtn" aria-label="Previous wish">← Prev</button>
+            <span class="wish-counter" id="saveWishCounter">Wish 1 of 1</span>
+            <button type="button" class="carousel-btn" id="saveNextWishBtn" aria-label="Next wish">Next →</button>
+          </div>
+
+          <div class="save-wish-preview-frame">
+            <canvas id="inlineCardPreviewCanvas" width="1200" height="800"></canvas>
+          </div>
+
+          <div class="card-style-strip save-wish-style-strip" id="cardStyleSelector" role="group" aria-label="Downloadable card style">
+            <span class="card-style-label">Choose Style:</span>
+            <button type="button" class="card-style-pill active" data-card-style="gold">Midnight Gold</button>
+            <button type="button" class="card-style-pill" data-card-style="antarctic">Antarctic Polar</button>
+            <button type="button" class="card-style-pill" data-card-style="snowy">Snowy Alpine</button>
+            <button type="button" class="card-style-pill" data-card-style="crimson">Royal Velvet</button>
+            <button type="button" class="card-style-pill" data-card-style="emerald">Pine Wreath</button>
+            <button type="button" class="card-style-pill" data-card-style="parchment">Gold Parchment</button>
+          </div>
+
+          <div class="wish-toast save-wish-toast" id="saveWishToast" aria-live="polite"></div>
+
+          <div class="save-wish-actions">
+            <button type="button" id="backToWishBtn" class="action-btn action-secondary">
+              <span>←</span> Back to Your Wish
+            </button>
+            <button type="button" id="previewCardStyleBtn" class="action-btn action-secondary">
+              <span>👁</span> Full Preview
+            </button>
+            <button type="button" id="downloadCardBtn" class="action-btn action-primary">
+              <span>⬇</span> Download Card (PNG)
+            </button>
+          </div>
+        </article>
+      </section>
     </div>
 
     <!-- Bottom Cinema Timeline & Skip Control -->
@@ -962,6 +1001,7 @@
         <span class="chapter-pill" data-chapter="2">II. Evergreen</span>
         <span class="chapter-pill" data-chapter="3">III. Unwrap</span>
         <span class="chapter-pill" data-chapter="4">IV. Your Wish</span>
+        <span class="chapter-pill" data-chapter="5">V. Save Wish</span>
       </div>
       <div class="timeline-track" aria-hidden="true">
         <div class="timeline-fill" id="timelineFill"></div>
@@ -1247,7 +1287,7 @@
   <script src="snow-effect.js"></script>
   <script>
     SnowEffect({
-      selector: '.stage-active .keepsake-card:not(.unsealing), .stage-active .scene-visible .cinematic-caption, .stage-active .scene-visible .gift-whisper, .stage-active .scene-visible .finale-card, .studio-modal:not(.hidden) .studio-panel, .studio-modal:not(.hidden) .stat-card',
+      selector: '.stage-active .keepsake-card:not(.unsealing), .stage-active .scene-visible .cinematic-caption, .stage-active .scene-visible .gift-whisper, .stage-active .scene-visible .finale-card, .stage-active .scene-visible .save-wish-card, .studio-modal:not(.hidden) .studio-panel, .studio-modal:not(.hidden) .stat-card',
       flakeColor: '#ffffff',
       capColor: '#ffffff',
       maxCap: 14,

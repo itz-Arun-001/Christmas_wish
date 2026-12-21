@@ -2635,6 +2635,131 @@ body.theme-aurora .sig-name {
   justify-content: flex-start;
 }
 
+/* Separate Save Wish / Download Cards Section (Chapter V) */
+.scene-save-wish {
+  inset: 0;
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(234, 185, 92, 0.45) transparent;
+  padding: calc(var(--cinema-bar-height) + 54px) 16px calc(var(--cinema-bar-height) + 64px);
+  transform: none !important;
+}
+
+.save-wish-card {
+  position: relative;
+  width: min(860px, 100%);
+  margin: 0 auto;
+  padding: clamp(20px, 2.8vw, 32px) clamp(18px, 3.6vw, 36px);
+  border-radius: 24px;
+  text-align: center;
+  background: linear-gradient(160deg, rgba(14, 28, 41, 0.92) 0%, rgba(7, 15, 24, 0.96) 100%);
+  border: 1px solid rgba(234, 185, 92, 0.42);
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.72),
+    0 0 60px rgba(234, 185, 92, 0.16),
+    inset 0 1px 0 rgba(255, 241, 194, 0.25);
+  backdrop-filter: blur(18px);
+}
+
+.save-wish-eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.76rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  opacity: 0.9;
+}
+
+.save-wish-heading {
+  margin: 0 0 8px;
+  font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.45rem, 3.2vw, 2.1rem);
+  font-weight: 600;
+  color: #fff3d1;
+}
+
+.save-wish-subtitle {
+  margin: 0 auto 14px;
+  max-width: 560px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(250, 245, 235, 0.78);
+}
+
+.save-wish-carousel {
+  margin: 0 auto 12px;
+  justify-content: center;
+}
+
+.save-wish-preview-frame {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(234, 185, 92, 0.34);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56);
+  background: #0a1420;
+}
+
+#inlineCardPreviewCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.save-wish-style-strip {
+  margin-top: 8px;
+  gap: 7px;
+}
+
+.save-wish-toast {
+  margin-top: 8px;
+}
+
+.save-wish-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+body.theme-antarctic .save-wish-card {
+  background: linear-gradient(160deg, rgba(11, 34, 52, 0.9) 0%, rgba(5, 16, 28, 0.95) 100%);
+  border-color: rgba(158, 226, 255, 0.48);
+}
+
+body.theme-snowy .save-wish-card {
+  background: linear-gradient(160deg, rgba(19, 39, 56, 0.9) 0%, rgba(9, 20, 31, 0.95) 100%);
+  border-color: rgba(214, 238, 255, 0.46);
+}
+
+body.theme-crimson .save-wish-card {
+  background: linear-gradient(160deg, rgba(39, 13, 22, 0.92) 0%, rgba(15, 6, 10, 0.96) 100%);
+  border-color: rgba(242, 165, 145, 0.45);
+}
+
+body.theme-aurora .save-wish-card {
+  background: linear-gradient(160deg, rgba(10, 35, 41, 0.9) 0%, rgba(5, 15, 23, 0.95) 100%);
+  border-color: rgba(125, 243, 214, 0.42);
+}
+
+@media (max-width: 680px) {
+  .save-wish-card {
+    padding: 18px 14px;
+    border-radius: 20px;
+  }
+
+  .save-wish-actions .action-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
 /* Reaction Sparks Bar */
 .reaction-bar {
   margin-top: 9px;
@@ -2942,6 +3067,7 @@ body.theme-aurora .sig-name {
 
   .keepsake-card,
   .finale-card,
+  .save-wish-card,
   .studio-panel,
   .cinematic-caption,
   .gift-whisper,

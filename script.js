@@ -125,6 +125,7 @@
     2: document.getElementById('sceneTree'),
     3: document.getElementById('sceneGift'),
     4: document.getElementById('sceneFinale'),
+    5: document.getElementById('sceneSaveWish'),
   };
 
   const wishTypeBadge = document.getElementById('wishTypeBadge');
@@ -145,7 +146,15 @@
   const cardPreviewModal = document.getElementById('cardPreviewModal');
   const closeCardPreviewBtn = document.getElementById('closeCardPreviewBtn');
   const cardPreviewCanvas = document.getElementById('cardPreviewCanvas');
+  const inlineCardPreviewCanvas = document.getElementById('inlineCardPreviewCanvas');
   const confirmDownloadCardBtn = document.getElementById('confirmDownloadCardBtn');
+  const goToSaveWishBtn = document.getElementById('goToSaveWishBtn');
+  const backToWishBtn = document.getElementById('backToWishBtn');
+  const saveWishCarouselNav = document.getElementById('saveWishCarouselNav');
+  const savePrevWishBtn = document.getElementById('savePrevWishBtn');
+  const saveNextWishBtn = document.getElementById('saveNextWishBtn');
+  const saveWishCounter = document.getElementById('saveWishCounter');
+  const saveWishToast = document.getElementById('saveWishToast');
   const reactionBtns = Array.from(document.querySelectorAll('.reaction-btn'));
 
   const lanternBtn = document.getElementById('lanternBtn');
@@ -1597,6 +1606,18 @@
         });
       }
     }
+
+    if (saveWishCarouselNav) {
+      const hasMultiple = list.length > 1;
+      saveWishCarouselNav.classList.toggle('hidden', !hasMultiple);
+      if (hasMultiple && saveWishCounter) {
+        saveWishCounter.textContent = `Wish ${state.wishIndex + 1} of ${list.length}`;
+      }
+    }
+
+    if (state.currentChapter === 5) {
+      renderInlineSaveCardPreview();
+    }
   }
 
   function applyNamesToDOM() {
@@ -1610,11 +1631,16 @@
   }
 
   function showToast(message) {
-    wishToast.textContent = message;
-    wishToast.classList.add('visible');
+    [wishToast, saveWishToast].forEach((el) => {
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('visible');
+    });
     window.clearTimeout(showToast._timer);
     showToast._timer = window.setTimeout(() => {
-      wishToast.classList.remove('visible');
+      [wishToast, saveWishToast].forEach((el) => {
+        if (el) el.classList.remove('visible');
+      });
     }, 3400);
   }
 
@@ -1667,7 +1693,7 @@
       document.body.classList.remove('cinema-mode');
       document.body.classList.add('finale-mode');
       if (scenes[4]) scenes[4].scrollTop = 0;
-      timelineFill.style.width = '100%';
+      timelineFill.style.width = '86%';
       spawnBurst(state.width * 0.5, state.height * 0.38, 86, 0.72);
       for (let i = 0; i < 4; i++) {
         scheduleTimer(() => spawnLantern(), i * 320);
@@ -1681,6 +1707,13 @@
         }
       }, 450);
       scheduleTimer(() => enableSantaAutoRoam(), 350);
+    } else if (chapterNumber === 5) {
+      document.body.classList.remove('cinema-mode');
+      document.body.classList.add('finale-mode');
+      if (scenes[5]) scenes[5].scrollTop = 0;
+      timelineFill.style.width = '100%';
+      renderInlineSaveCardPreview();
+      enableSantaAutoRoam();
     }
   }
 
@@ -1712,6 +1745,16 @@
     cinemaStage.setAttribute('aria-hidden', 'false');
     document.body.classList.add('cinema-zoom');
     activateChapter(4);
+  }
+
+  function jumpToSaveWish() {
+    clearAllTimers();
+    applyNamesToDOM();
+    gateStage.classList.remove('stage-active');
+    cinemaStage.classList.add('stage-active');
+    cinemaStage.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('cinema-zoom');
+    activateChapter(5);
   }
 
   // =========================================================================
@@ -4094,6 +4137,20 @@
     link.remove();
   }
 
+  async function renderInlineSaveCardPreview() {
+    if (!inlineCardPreviewCanvas) return;
+    await ensureCardFontsLoaded();
+    const current = state.wishList && state.wishList[state.wishIndex];
+    const isSpecial = Boolean(current && current.type === 'personal');
+    renderKeepsakeCardToCanvas(inlineCardPreviewCanvas, {
+      sender: state.sender,
+      receiver: state.receiver,
+      message: state.message,
+      isSpecial,
+      styleId: state.activeCardStyle,
+    });
+  }
+
   async function renderPreviewCanvasModal() {
     if (!cardPreviewCanvas) return;
     await ensureCardFontsLoaded();
@@ -4592,7 +4649,9 @@
     pill.style.cursor = 'pointer';
     pill.addEventListener('click', () => {
       const ch = Number(pill.dataset.chapter);
-      if (ch === 4) {
+      if (ch === 5) {
+        jumpToSaveWish();
+      } else if (ch === 4) {
         jumpToFinale();
       } else {
         clearAllTimers();
@@ -4670,7 +4729,7 @@
   // Catch falling parachute gifts or click sky anywhere to fire a colorful firecracker at that spot
   window.addEventListener('click', (e) => {
     if (state.introActive) return;
-    if (e.target.closest('button, a, input, textarea, label, .keepsake-card, .finale-card, .studio-panel, .hud-bar, .cinema-controls, .card-preview-dialog, .intro-stage')) {
+    if (e.target.closest('button, a, input, textarea, label, .keepsake-card, .finale-card, .save-wish-card, .studio-panel, .hud-bar, .cinema-controls, .card-preview-dialog, .intro-stage')) {
       return;
     }
 
@@ -4717,6 +4776,9 @@
     });
     if (cardPreviewModal && cardPreviewModal.open) {
       renderPreviewCanvasModal();
+    }
+    if (state.currentChapter === 5) {
+      renderInlineSaveCardPreview();
     }
   }
 
@@ -4844,7 +4906,36 @@
     showToast(`Your Christmas wish was sent privately to ${state.sender}!`);
   });
 
-  downloadCardBtn.addEventListener('click', downloadKeepsakeCard);
+  if (goToSaveWishBtn) {
+    goToSaveWishBtn.addEventListener('click', () => {
+      audio.playSparkleSweep();
+      jumpToSaveWish();
+    });
+  }
+
+  if (backToWishBtn) {
+    backToWishBtn.addEventListener('click', () => {
+      jumpToFinale();
+    });
+  }
+
+  if (savePrevWishBtn) {
+    savePrevWishBtn.addEventListener('click', () => {
+      state.wishIndex -= 1;
+      renderCurrentWish();
+    });
+  }
+
+  if (saveNextWishBtn) {
+    saveNextWishBtn.addEventListener('click', () => {
+      state.wishIndex += 1;
+      renderCurrentWish();
+    });
+  }
+
+  if (downloadCardBtn) {
+    downloadCardBtn.addEventListener('click', downloadKeepsakeCard);
+  }
 
   shareLinkBtn.addEventListener('click', async () => {
     let shareUrl = window.location.href;
