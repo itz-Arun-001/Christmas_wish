@@ -4507,9 +4507,18 @@
     });
   }
 
+  function getLockedSenderName() {
+    return formatName(
+      (state.serverConfig && state.serverConfig.defaultSender) ||
+        HOST_CONFIG.defaultSender ||
+        'Arun'
+    );
+  }
+
   wishGateForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const sender = formatName(senderInput.value);
+    const sender = getLockedSenderName();
+    senderInput.value = sender;
     const receiver = formatName(receiverInput.value);
     const passcode = passcodeInput ? passcodeInput.value : '';
 
@@ -4518,11 +4527,8 @@
     if (passcodeInput) passcodeInput.classList.remove('input-invalid');
     formError.textContent = '';
 
-    if (!sender || !receiver) {
-      const missing = [];
-      if (!sender) missing.push(senderInput);
-      if (!receiver) missing.push(receiverInput);
-      triggerGateError('Please enter both the sender name and receiver name to unseal your wish.', missing);
+    if (!receiver) {
+      triggerGateError('Please enter your name to unseal your wish.', [receiverInput]);
       return;
     }
 
@@ -5037,7 +5043,9 @@
 
     gateStage.classList.add('stage-active');
     gateStage.setAttribute('aria-hidden', 'false');
-    senderInput.focus();
+    senderInput.value = getLockedSenderName();
+    senderInput.readOnly = true;
+    receiverInput.focus();
   });
 
   // =========================================================================
@@ -6348,7 +6356,10 @@ void main() {
 
     state.activeEnvelope = parseWishToken(rawToken);
     formError.textContent = '';
-    senderInput.value = '';
+    const lockedSender = getLockedSenderName();
+    senderInput.value = lockedSender;
+    senderInput.readOnly = true;
+    senderInput.setAttribute('aria-readonly', 'true');
     receiverInput.value = '';
     if (passcodeInput) passcodeInput.value = '';
 
@@ -6380,15 +6391,16 @@ void main() {
         lockStatusBadge.classList.add('hidden');
         passcodeGroup.classList.add('hidden');
         gateTitle.textContent = 'A Christmas Wish For You';
-        gateSubtitle.textContent = 'Confirm your names below and break the wax seal to begin.';
-        senderInput.value = env.s || '';
+        gateSubtitle.textContent = `Confirm your name below and break the wax seal to open your wish from ${lockedSender}.`;
+        senderInput.value = lockedSender;
         receiverInput.value = env.r || '';
       } else {
         lockStatusBadge.classList.remove('hidden');
-        lockStatusBadge.querySelector('span:last-child').textContent = 'Private Wish · Locked to Intended Names';
+        lockStatusBadge.querySelector('span:last-child').textContent = `Private Wish · From ${lockedSender}`;
         gateTitle.textContent = 'Unlock Your Private Wish';
         gateSubtitle.textContent =
-          'This wish is sealed exclusively for you. Enter the sender name and your name to open it.';
+          `This wish is sealed exclusively for you by ${lockedSender}. Enter your name below to open it.`;
+        senderInput.value = lockedSender;
         passcodeGroup.classList.toggle('hidden', env.p !== 1);
       }
 
@@ -6422,7 +6434,7 @@ void main() {
       lockStatusBadge.querySelector('span:last-child').textContent = 'Host Locked · Invited Friends Only';
       gateTitle.textContent = 'Unlock Your Private Wish';
       gateSubtitle.textContent =
-        'Enter the sender name and your invited receiver name to break the wax seal.';
+        `Enter your invited receiver name to break the wax seal and open your wish from ${lockedSender}.`;
       gateHint.classList.add('hidden');
       inlineStudioBtn.classList.toggle('hidden', Boolean(HOST_CONFIG.studioPin) && !forceStudio);
       if (HOST_CONFIG.studioPin && !forceStudio) {
@@ -6433,17 +6445,12 @@ void main() {
       gateHint.classList.add('hidden');
       gateTitle.textContent = 'Unseal Your Christmas Wish';
       gateSubtitle.textContent =
-        'Enter the sender’s name and your name below to break the wax seal and begin the story.';
+        `Enter your name below to break the wax seal and open your wish from ${lockedSender}.`;
       inlineStudioBtn.classList.remove('hidden');
       openStudioBtn.classList.remove('hidden');
 
-      const fromParam = params.get('from');
       const toParam = params.get('to');
-      if (fromParam) {
-        senderInput.value = formatName(fromParam);
-      } else if (defaultSenderVal) {
-        senderInput.value = formatName(defaultSenderVal);
-      }
+      senderInput.value = lockedSender;
       if (toParam) {
         receiverInput.value = formatName(toParam);
       }

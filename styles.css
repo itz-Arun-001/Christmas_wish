@@ -501,6 +501,22 @@ body.intro-mode .hud-brand {
   box-shadow: 0 0 0 3px rgba(234, 185, 92, 0.16);
 }
 
+.input-shell-locked input,
+.input-shell-locked input:focus {
+  border-color: rgba(234, 185, 92, 0.36);
+  background: rgba(18, 28, 40, 0.62);
+  color: var(--gold-bright);
+  font-weight: 600;
+  cursor: not-allowed;
+  box-shadow: none;
+  user-select: none;
+}
+
+.input-shell-locked .input-icon {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
 .input-shell input.input-invalid {
   border-color: #ff6b7a;
   box-shadow: 0 0 0 3px rgba(255, 107, 122, 0.18);

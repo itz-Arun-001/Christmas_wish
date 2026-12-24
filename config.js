@@ -5,7 +5,7 @@
  */
 window.CHRISTMAS_WISH_CONFIG = {
   // 1. Your default name as the sender (e.g. "Arun")
-  defaultSender: '',
+  defaultSender: 'Arun',
 
   // 2. PIN to protect the Sender-Only Portal (Inbox, Visitor Counts, Friends & Wishes).
   //    Change this to your own secret PIN in Render Environment Variables (STUDIO_PIN).

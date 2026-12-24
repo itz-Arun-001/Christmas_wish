@@ -24,7 +24,7 @@ function loadFileConfig() {
 
 const FILE_CONFIG = loadFileConfig();
 const STUDIO_PIN = String(process.env.STUDIO_PIN || FILE_CONFIG.studioPin || '2512').trim();
-const DEFAULT_SENDER = String(process.env.DEFAULT_SENDER || FILE_CONFIG.defaultSender || '').trim();
+const DEFAULT_SENDER = String(process.env.DEFAULT_SENDER || FILE_CONFIG.defaultSender || 'Arun').trim();
 const ALLOW_UNLISTED_DEFAULTS =
   process.env.ALLOW_UNLISTED_DEFAULTS !== undefined
     ? process.env.ALLOW_UNLISTED_DEFAULTS !== 'false'
@@ -247,7 +247,7 @@ app.get('/api/link-status', async (req, res) => {
 
 // Check whether a sender+receiver pair from an older link was removed from the friend list
 app.post('/api/check-friend-removed', async (req, res) => {
-  const sender = formatName(req.body?.sender);
+  const sender = formatName(DEFAULT_SENDER || 'Arun');
   const receiver = formatName(req.body?.receiver);
   if (!sender || !receiver) {
     return res.json({ removed: false });
@@ -279,14 +279,14 @@ app.post('/api/check-friend-removed', async (req, res) => {
   }
 });
 
-// Unlock root-URL wish check (server-side keeps other friends' wishes private)
+// Unlock root-URL wish check (server-side keeps other friends' wishes private; sender is locked to host)
 app.post('/api/unlock', async (req, res) => {
-  const sender = formatName(req.body?.sender);
+  const sender = formatName(DEFAULT_SENDER || 'Arun');
   const receiver = formatName(req.body?.receiver);
   const passcode = String(req.body?.passcode || '').trim();
 
-  if (!sender || !receiver) {
-    return res.status(400).json({ ok: false, error: 'Please enter both sender and receiver names.' });
+  if (!receiver) {
+    return res.status(400).json({ ok: false, error: 'Please enter your receiver name.' });
   }
 
   try {
@@ -353,9 +353,9 @@ app.post('/api/unlock', async (req, res) => {
   }
 });
 
-// Record visitor open & increment visit count in Neon
+// Record visitor open & increment visit count in Neon (sender strictly locked to host)
 app.post('/api/visits', async (req, res) => {
-  const sender = formatName(req.body?.sender).slice(0, 60);
+  const sender = formatName(DEFAULT_SENDER || 'Arun').slice(0, 60);
   const receiver = formatName(req.body?.receiver).slice(0, 60);
   const accessTier = String(req.body?.accessTier || 'Opened').slice(0, 40);
 
@@ -387,9 +387,9 @@ app.post('/api/visits', async (req, res) => {
   }
 });
 
-// Record when a visitor saves/downloads their PNG keepsake card
+// Record when a visitor saves/downloads their PNG keepsake card (sender strictly locked to host)
 app.post('/api/card-saved', async (req, res) => {
-  const sender = formatName(req.body?.sender).slice(0, 60);
+  const sender = formatName(DEFAULT_SENDER || 'Arun').slice(0, 60);
   const receiver = formatName(req.body?.receiver).slice(0, 60);
   const accessTier = String(req.body?.accessTier || 'Opened').slice(0, 40);
 
@@ -418,10 +418,10 @@ app.post('/api/card-saved', async (req, res) => {
   }
 });
 
-// Save receiver-to-sender private reply in Neon
+// Save receiver-to-sender private reply in Neon (recipient strictly locked to host)
 app.post('/api/replies', async (req, res) => {
   const fromReceiver = formatName(req.body?.fromReceiver).slice(0, 60);
-  const toSender = formatName(req.body?.toSender).slice(0, 60);
+  const toSender = formatName(DEFAULT_SENDER || 'Arun').slice(0, 60);
   const wishText = String(req.body?.wishText || '').trim().slice(0, 600);
 
   if (!fromReceiver || !toSender || !wishText) {

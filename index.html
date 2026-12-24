@@ -171,23 +171,26 @@
           </div>
           <h1 class="gate-title" id="gateTitle">Unseal Your Christmas Wish</h1>
           <p class="gate-subtitle" id="gateSubtitle">
-            Enter the sender&rsquo;s name and your name below to break the wax seal and begin the story.
+            Enter your name below to break the wax seal and open your Christmas wish from Arun.
           </p>
           <p class="gate-hint hidden" id="gateHint"></p>
 
           <form id="wishGateForm" class="wish-form" novalidate>
             <div class="input-grid">
               <div class="field-group">
-                <label for="senderInput">Sender Name <span class="label-hint">(From / My Name)</span></label>
-                <div class="input-shell">
-                  <span class="input-icon" aria-hidden="true">✦</span>
+                <label for="senderInput">Sender Name <span class="label-hint">(Locked by Host)</span></label>
+                <div class="input-shell input-shell-locked" title="Sender is locked to Arun">
+                  <span class="input-icon" aria-hidden="true">🔒</span>
                   <input
                     type="text"
                     id="senderInput"
                     name="sender"
-                    placeholder="e.g. Arun"
+                    value="Arun"
                     maxlength="36"
                     autocomplete="off"
+                    readonly
+                    aria-readonly="true"
+                    tabindex="-1"
                     required
                   />
                 </div>
@@ -201,7 +204,7 @@
                     type="text"
                     id="receiverInput"
                     name="receiver"
-                    placeholder="e.g. Priya"
+                    placeholder="Enter your name"
                     maxlength="36"
                     autocomplete="off"
                     required
@@ -1283,7 +1286,7 @@
   <script src="pine-santa-asset.js?v=2"></script>
   <script src="parchment-art-asset.js?v=2"></script>
   <script src="antarctic-art-asset.js?v=2"></script>
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
   <script src="snow-effect.js"></script>
   <script>
     SnowEffect({
